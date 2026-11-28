@@ -123,6 +123,17 @@ describe("DiffView", () => {
     expect(container.querySelector("pre")).toHaveAttribute("tabindex", "0");
   });
 
+  it("turns the fold chevron only for an open file, and lets every file's name wrap after its folder", () => {
+    // Every rule that turns the chevron is scoped to an open file
+    for (const [, selector] of css.matchAll(/([^{}]*)\{[^}]*transform: rotate\(90deg\)/g))
+      expect((selector ?? "").replace(/\/\*[\s\S]*?\*\//g, "").trim()).toBe(
+        ".pb-diff-file[data-open] .pb-diff-chevron",
+      );
+    expect(css).toMatch(/\.pb-diff-file\[data-open\] \.pb-diff-chevron \{\s*transform: rotate\(90deg\);/);
+    // The name's flex rule applies to every file, open or folded
+    expect(css).toMatch(/(^|\n)\.pb-diff-name \{\s*flex: 0 1 auto;/);
+  });
+
   it("draws nothing for no files", () => {
     const { container } = render(<DiffView files={[]} />);
     expect(container.firstElementChild?.childElementCount).toBe(0);
