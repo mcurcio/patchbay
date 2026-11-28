@@ -1,3 +1,9 @@
+## [0.12.1](https://github.com/mcurcio/patchbay/compare/v0.12.0...v0.12.1) (2026-11-28)
+
+### Bug Fixes
+
+* **graph:** a refused drop's status line says the reason alone ([#20](https://github.com/mcurcio/patchbay/issues/20)) ([c9cedce](https://github.com/mcurcio/patchbay/commit/c9cedce0fe4dbeaf90253ac875cd365590f5a026))
+
 ## [0.12.0](https://github.com/mcurcio/patchbay/compare/v0.11.0...v0.12.0) (2026-11-28)
 
 ### Features
