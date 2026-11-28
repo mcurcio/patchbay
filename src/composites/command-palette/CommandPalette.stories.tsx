@@ -130,6 +130,49 @@ export const Typing: Story = {
   },
 };
 
+/** The same commands with other names to be found by; a keyword is shown only on a row that matched through it. */
+const withKeywords: Command[] = commands.map((command) => {
+  const keywords: Record<string, string[]> = {
+    delete: ["remove", "erase"],
+    fit: ["frame all", "show everything"],
+    "zoom-in": ["magnify", "enlarge"],
+    "zoom-out": ["shrink"],
+    keys: ["shortcuts", "help"],
+  };
+  const own = keywords[command.id];
+  return own === undefined ? command : { ...command, keywords: own };
+});
+
+/**
+ * Typing a word that is no command's label but is a command's keyword: the row is listed below the label matches, its
+ * keyword on a quieter line ("also: shortcuts") with the matched letters marked, so the person sees why it is there.
+ */
+export const KeywordMatch: Story = {
+  args: { commands: withKeywords },
+  play: async ({ args, userEvent }) => {
+    await expect(document.querySelector(".pb-palette-keyword")).toBeNull();
+    await userEvent.keyboard("sh");
+    const options = screen.getAllByRole("option");
+    // "Show the keys" matches by its label, first; "Fit view" and "Zoom out" by their keywords, below it.
+    await expect(options[0]?.querySelector(".pb-palette-label")).toHaveTextContent("Show the keys");
+    await expect(options[0]?.querySelector(".pb-palette-keyword")).toBeNull();
+    const shrink = screen.getByRole("option", { name: /^Zoom out\s*also: shrink/ });
+    await expect([...shrink.querySelectorAll(".pb-palette-keyword mark")].map((mark) => mark.textContent)).toEqual([
+      "sh",
+    ]);
+    await expect(screen.getByRole("option", { name: /^Fit view\s*also: show everything/ })).toBeInTheDocument();
+    await userEvent.clear(screen.getByRole("combobox"));
+    await userEvent.keyboard("shrink{Enter}");
+    await expect(args.commands[5]?.run).toHaveBeenCalled();
+  },
+};
+
+/** The keyword rows under the example harbor brand in dark, for the accessibility check's contrast. */
+export const KeywordMatchHarborDark: Story = { ...KeywordMatch, globals: { brand: "harbor", theme: "dark" } };
+
+/** And under the example ember brand in light. */
+export const KeywordMatchEmberLight: Story = { ...KeywordMatch, globals: { brand: "ember", theme: "light" } };
+
 /** Anchored at a point (where a press on the canvas was), kept inside the window. */
 export const Anchored: Story = { args: { at: { x: 120, y: 60 } } };
 

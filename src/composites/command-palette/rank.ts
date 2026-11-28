@@ -1,7 +1,8 @@
 // The command palette's ranking (docs/components.md#commands-and-keys): a query matches a label when its letters appear
 // in the label in order, in any case, not necessarily together ("adn" matches "Add a node"). Of the ways the letters
 // can be found, the best is kept: letters at the start of a word and letters next to each other score more, gaps and
-// a late start score less. Pure, so the palette and an app's tests share it.
+// a late start score less. A command whose label does not match may still match through one of its keywords, ranked
+// below a label match of the same score. Pure, so the palette and an app's tests share it.
 
 /** Where a query's letters fell in a label, and how good the match is. */
 export type SubsequenceMatch = {
@@ -89,46 +90,81 @@ export function matchSubsequence(text: string, query: string): SubsequenceMatch 
 }
 
 /** What ranking needs of a command. */
-export type Rankable = { label: string; group: string };
+export type Rankable = { label: string; group: string; keywords?: readonly string[] };
 
-/** A command that matched, with where its letters fell. */
-export type RankedCommand<C extends Rankable> = { command: C; indices: number[]; score: number };
+/** The keyword a command matched through, when its label did not match, with where the query's letters fell in it. */
+export type KeywordMatch = { text: string; indices: number[] };
+
+/**
+ * A command that matched, with where its letters fell in its label. `keyword` is set when the label did not match and
+ * a keyword did: `indices` is then empty and `score` is the keyword's.
+ */
+export type RankedCommand<C extends Rankable> = {
+  command: C;
+  indices: number[];
+  score: number;
+  keyword?: KeywordMatch;
+};
 
 /** One group's matching commands. */
 export type RankedGroup<C extends Rankable> = { group: string; items: RankedCommand<C>[] };
 
+/** How a command matched: through its label, else through its best keyword (the first given of equal scores). */
+function matchCommand(command: Rankable, query: string): Omit<RankedCommand<Rankable>, "command"> | undefined {
+  const label = matchSubsequence(command.label, query);
+  if (label !== undefined) return { indices: label.indices, score: label.score };
+  let best: { text: string; match: SubsequenceMatch } | undefined;
+  for (const text of command.keywords ?? []) {
+    const match = matchSubsequence(text, query);
+    if (match !== undefined && (best === undefined || match.score > best.match.score)) best = { text, match };
+  }
+  if (best === undefined) return undefined;
+  return { indices: [], score: best.match.score, keyword: { text: best.text, indices: best.match.indices } };
+}
+
+type Ordered<C extends Rankable> = RankedCommand<C> & { order: number };
+
+/** Higher score first, and of equal scores a label match before a keyword match; 0 when neither is ahead. */
+function byMatch(a: RankedCommand<Rankable>, b: RankedCommand<Rankable>): number {
+  return b.score - a.score || Number(a.keyword !== undefined) - Number(b.keyword !== undefined);
+}
+
 /**
- * The commands whose labels match the query, in groups. With an empty query every command is kept, in the order given
- * and its groups in the order they first appear; with one, each group's commands go best first and the groups by
- * their best command, ties kept in the order given. Groups with no match are left out.
+ * The commands that match the query, in groups. A command matches through its label, or, when the label does not
+ * match, through one of its keywords. With an empty query every command is kept, in the order given and its groups in
+ * the order they first appear, and keywords are not consulted. With one, each group's commands go by score, best
+ * first; of equal scores a label match goes before a keyword match, then the order given. The groups go by their best
+ * command, compared the same way, then by where they first appear. Groups with no match are left out.
  */
 export function rankCommands<C extends Rankable>(commands: readonly C[], query: string): RankedGroup<C>[] {
-  const groups = new Map<string, { first: number; items: (RankedCommand<C> & { order: number })[] }>();
+  const groups = new Map<string, { first: number; items: Ordered<C>[] }>();
   commands.forEach((command, order) => {
-    const match = matchSubsequence(command.label, query);
+    const match = matchCommand(command, query);
     if (match === undefined) return;
     let group = groups.get(command.group);
     if (group === undefined) {
       group = { first: order, items: [] };
       groups.set(command.group, group);
     }
-    group.items.push({ command, indices: match.indices, score: match.score, order });
+    group.items.push({ command, ...match, order });
   });
-  const byScore = (a: { score: number; order: number }, b: { score: number; order: number }) =>
-    b.score - a.score || a.order - b.order;
   return [...groups.entries()]
     .map(([group, { first, items }]) => {
-      const sorted = [...items].sort(byScore);
-      return { group, first, items: sorted, top: sorted[0]?.score ?? 0 };
+      const sorted = [...items].sort((a, b) => byMatch(a, b) || a.order - b.order);
+      return { group, first, items: sorted };
     })
-    .sort((a, b) => b.top - a.top || a.first - b.first)
+    .sort((a, b) => {
+      // Every group kept has a match.
+      const [top, other] = [a.items[0], b.items[0]];
+      return (top !== undefined && other !== undefined ? byMatch(top, other) : 0) || a.first - b.first;
+    })
     .map(({ group, items }) => ({
       group,
-      items: items.map(({ command, indices, score }) => ({ command, indices, score })),
+      items: items.map(({ order: _order, ...item }) => item),
     }));
 }
 
-/** The label cut into runs, each marked or not, so the matched letters can be drawn in <mark>. */
+/** The text (a label or a keyword) cut into runs, each marked or not, so the matched letters can be drawn in <mark>. */
 export function markRuns(label: string, indices: readonly number[]): { text: string; marked: boolean }[] {
   const marked = new Set(indices);
   const runs: { text: string; marked: boolean }[] = [];

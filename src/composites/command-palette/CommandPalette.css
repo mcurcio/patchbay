@@ -1,7 +1,8 @@
 /* The command palette (CommandPalette.tsx): a raised box over a scrim, centred near the top of the window, or, when
    anchored at a point, placed there by its inline style over a clear layer. A search field over a list of commands in
    groups; the active one is on the sunken surface with an accent bar at its start, and the matched letters are in the
-   accent and bold, so a match never rests on colour alone. */
+   accent and bold, so a match never rests on colour alone. A row found through a keyword says which on a quieter line
+   under its label, its matched letters marked the same way. */
 .pb-palette-layer {
   position: fixed;
   inset: 0;
@@ -112,6 +113,7 @@
 }
 
 .pb-palette-label,
+.pb-palette-keyword,
 .pb-palette-hint {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -121,22 +123,23 @@
 /* The active row is written out whole, wrapping, so a label or hint cut in its resting row is read without hovering
    (docs/foundations.md#type, F20; U47); the touch block below writes every row out, as a tap runs a row without making it
    active first. */
-.pb-palette-option[aria-selected="true"] :is(.pb-palette-label, .pb-palette-hint) {
+.pb-palette-option[aria-selected="true"] :is(.pb-palette-label, .pb-palette-keyword, .pb-palette-hint) {
   overflow: visible;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
-.pb-palette-label mark {
+:is(.pb-palette-label, .pb-palette-keyword) mark {
   color: var(--pb-accent);
   font-weight: 600;
   background: transparent;
 }
 
-.pb-palette-option[aria-disabled="true"] .pb-palette-label mark {
+.pb-palette-option[aria-disabled="true"] :is(.pb-palette-label, .pb-palette-keyword) mark {
   color: inherit;
 }
 
+.pb-palette-keyword,
 .pb-palette-hint {
   font-size: var(--pb-text-sm);
   color: var(--pb-muted);
@@ -188,6 +191,7 @@
   }
 
   .pb-palette-label,
+  .pb-palette-keyword,
   .pb-palette-hint {
     overflow: visible;
     white-space: normal;
@@ -217,7 +221,7 @@
     outline-offset: -2px;
   }
 
-  .pb-palette-label mark {
+  :is(.pb-palette-label, .pb-palette-keyword) mark {
     text-decoration: underline;
   }
 }

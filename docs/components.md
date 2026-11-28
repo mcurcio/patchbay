@@ -363,18 +363,20 @@ folded away), `onDismiss(id)`, `onHold?(held)`, `placement?`, `labels?` (its wor
 ### Commands and keys
 
 **`CommandPalette`**: a search field over the app's commands, in a portal on `<body>`. `open`,
-`onClose`, `commands: { id, label, group, keys?, hint?, run, disabled? }[]`, `at?: { x, y }`,
+`onClose`, `commands: { id, label, keywords?, group, keys?, hint?, run, disabled? }[]`, `at?: { x, y }`,
 `platform?` (the keys' platform), `labels?` (its words, [rule 8](#rules-every-component-keeps):
 `palette`, its name, "Commands"; `placeholder`, "Type a command"; `empty`, "No commands";
-`noMatch(query)`, "No command matches “query”"; `keyNames`, `keyLabel`'s `names` for the keys,
-none by default) and `className?`.
+`noMatch(query)`, "No command matches “query”"; `matchedKeyword(keyword)`, the line of a row found
+through a keyword, given the keyword with its matched letters marked, "also: keyword"; `keyNames`,
+`keyLabel`'s `names` for the keys, none by default) and `className?`.
 
 - **Commands.** Each is listed under its `group`, the groups in the order they first appear. `keys`
   (a key string or several, as [`useShortcuts`](#useshortcuts) takes them) is drawn through
   `keyLabel` and given as `aria-keyshortcuts`; the palette binds nothing. `hint` is a quieter
   second line (what the command does, or what it acts on), shown but not matched. A `disabled`
   command is listed, dimmed and `aria-disabled`; the keys skip it and a press on it does nothing.
-  An option's name is its words as shown: the label, the hint and the keys.
+  An option's name is its words as shown: the label, a matched keyword's line, the hint and the
+  keys.
 - **Long rows.** A label or hint too long for its row ends in an ellipsis at rest, and the active
   row writes both out whole, wrapping, so the keyboard reads a cut row by moving to it
   ([F20](foundations.md#type)); on touch every row is written out, as a tap runs a row without
@@ -388,6 +390,17 @@ none by default) and `className?`.
   rests on colour alone. An empty query lists every command as given. `rankCommands(commands,
   query)`, `matchSubsequence(text, query)` and `markRuns(label, indices)` are the same steps,
   exported and pure.
+- **Keywords.** `keywords` are other words a command may be found by (another name, a synonym).
+  The label is matched first; only a command whose label does not match is tried against its
+  keywords, the same way, and the best-scoring keyword is kept (the first given of equal scores).
+  The ranking rule, within a group and between groups alike: higher score first; of equal scores a
+  label match before a keyword match; then the order given (for groups, where each first appears).
+  So a keyword match goes below every label match that scores the same or more, and above one that
+  scores less. A row found through a keyword keeps its label unmarked and shows a quieter line under
+  it, `labels.matchedKeyword` around the keyword with its matched letters marked as a label's are;
+  that line is part of the option's name, so a screen reader hears the same words. Keywords are
+  never shown otherwise, and an empty query does not consult them. `rankCommands` gives such a
+  row's `keyword: { text, indices }`.
 - **Keyboard.** The focus stays in the field, a `combobox` controlling the `listbox`; the active
   command is its `aria-activedescendant`, the first enabled match after every keystroke and kept
   by `id` while the commands change. The arrows move one (wrapping at the ends), Page Up and Page

@@ -1,6 +1,7 @@
 // A command palette (docs/components.md#commands-and-keys): a search field over a list of the app's commands, drawn in a
 // portal on <body>, centred near the top of the window or anchored at a point and kept inside it. Typing ranks the
-// commands by their labels (rank.ts), the matched letters in <mark>; the arrows, Page Up and Page Down, Home and End
+// commands by their labels, or by a keyword when the label does not match (rank.ts), the matched letters in <mark>; a
+// row found through a keyword says which on a quieter line; the arrows, Page Up and Page Down, Home and End
 // move the active command and Enter runs it. The field is a combobox and the list a listbox, so the focus stays in the
 // field the whole time. Escape, Tab, a press outside and the focus leaving ask the app to close it; closing gives the
 // focus back to what had it before.
@@ -25,6 +26,11 @@ export type Command = {
   id: string;
   /** What the command is called; the query is matched against it. */
   label: string;
+  /**
+   * Other words it may be found by (another name, a synonym), matched when the label does not match and ranked below a
+   * label match of the same score. Shown only on a row found through one, the keyword through `labels.matchedKeyword`.
+   */
+  keywords?: readonly string[];
   /** The heading it is listed under; groups are shown in the order they first appear. */
   group: string;
   /** Its key string, or several, shown through keyLabel ("Mod+K"); the palette does not bind them. */
@@ -66,6 +72,11 @@ export interface CommandPaletteLabels {
   empty: ReactNode;
   /** Shown when the query matches none: "No command matches “query”". */
   noMatch: (query: string) => ReactNode;
+  /**
+   * The quieter line of a row found through a keyword, given the keyword with its matched letters marked:
+   * "also: keyword".
+   */
+  matchedKeyword: (keyword: ReactNode) => ReactNode;
   /** Replaces keyLabel's words for keys and modifiers ("Escape", "Ctrl"); none by default, keyLabel's own. */
   keyNames: Readonly<Record<string, string>>;
 }
@@ -75,6 +86,7 @@ export const defaultCommandPaletteLabels: CommandPaletteLabels = {
   placeholder: "Type a command",
   empty: "No commands",
   noMatch: (query) => `No command matches “${query}”`,
+  matchedKeyword: (keyword) => <>also: {keyword}</>,
   keyNames: {},
 };
 
@@ -102,6 +114,11 @@ export function placePalette(
 
 /** How many rows Page Up and Page Down move when the list's rows cannot be measured. */
 const fallbackPage = 8;
+
+/** The text with the matched letters in <mark>. */
+function marked(text: string, indices: readonly number[]): ReactNode {
+  return markRuns(text, indices).map((part, at) => (part.marked ? <mark key={at}>{part.text}</mark> : part.text));
+}
 
 function useWindowSize(watch: boolean) {
   const read = () => ({ width: window.innerWidth, height: window.innerHeight });
@@ -308,7 +325,7 @@ function OpenPalette({ onClose, commands, at, platform, labels, className }: Omi
                 <div id={headingId} className="pb-palette-heading" role="presentation">
                   {group.group}
                 </div>
-                {group.items.map(({ command, indices }) => {
+                {group.items.map(({ command, indices, keyword }) => {
                   const id = optionId(command);
                   const keys =
                     command.keys === undefined ? [] : typeof command.keys === "string" ? [command.keys] : command.keys;
@@ -335,11 +352,12 @@ function OpenPalette({ onClose, commands, at, platform, labels, className }: Omi
                       }}
                     >
                       <span className="pb-palette-text">
-                        <span className="pb-palette-label">
-                          {markRuns(command.label, indices).map((part, at) =>
-                            part.marked ? <mark key={at}>{part.text}</mark> : part.text,
-                          )}
-                        </span>
+                        <span className="pb-palette-label">{marked(command.label, indices)}</span>
+                        {keyword !== undefined && (
+                          <span className="pb-palette-keyword">
+                            {words.matchedKeyword(marked(keyword.text, keyword.indices))}
+                          </span>
+                        )}
                         {command.hint !== undefined && <span className="pb-palette-hint">{command.hint}</span>}
                       </span>
                       {keys.length > 0 && (
