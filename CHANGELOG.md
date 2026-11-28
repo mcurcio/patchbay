@@ -1,3 +1,9 @@
+## [0.13.0](https://github.com/mcurcio/patchbay/compare/v0.12.1...v0.13.0) (2026-11-28)
+
+### Features
+
+* **icons:** a full icon set on Lucide, and patchbay's own glyphs drawn from it ([#21](https://github.com/mcurcio/patchbay/issues/21)) ([8099db0](https://github.com/mcurcio/patchbay/commit/8099db055284bba45f0202921bf50d5317479d84))
+
 ## [0.12.1](https://github.com/mcurcio/patchbay/compare/v0.12.0...v0.12.1) (2026-11-28)
 
 ### Bug Fixes
