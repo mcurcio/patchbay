@@ -140,7 +140,7 @@ export const RefusedDrop: Story = {
     const side = await measuredHandle(canvasElement, "mix", "side");
     await fireEvent.mouseMove(document, centre(side));
     await fireEvent.mouseUp(document, centre(side));
-    await waitFor(() => expect(line).toHaveTextContent("Not connected: Takes control, not audio"));
+    await waitFor(() => expect(line).toHaveTextContent(/^Takes control, not audio$/));
     await expect(canvasElement.querySelectorAll(".pb-wire")).toHaveLength(0);
     await dragFromLeft(canvasElement);
     await expect(line).toBeEmptyDOMElement();

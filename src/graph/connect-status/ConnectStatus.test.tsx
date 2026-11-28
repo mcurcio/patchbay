@@ -126,13 +126,13 @@ describe("ConnectStatus", () => {
         <ConnectStatus value={null} refused={refused} />
       </Canvas>,
     );
-    expect(status()).toHaveTextContent("Not connected: Takes control, not audio");
+    expect(status()).toHaveTextContent(/^Takes control, not audio$/);
     rerender(
       <Canvas>
         <ConnectStatus value={null} refused={{ port: refused.port }} />
       </Canvas>,
     );
-    expect(status()).toHaveTextContent("Not connected: that port refuses the wire");
+    expect(status()).toHaveTextContent(/^Not connected$/);
   });
 
   it("takes the app's words, and its class beside its own", () => {
@@ -156,7 +156,8 @@ describe("ConnectStatus", () => {
     expect(connectStatusWords(dragging, null, port)).toBe("Takes control, not audio");
     // While a wire is dragged, a refusal from the last drag is not said.
     expect(connectStatusWords(dragging, { port }, null)).toBe("");
-    expect(connectStatusWords(null, { port, reason: "No" }, null)).toBe("Not connected: No");
+    expect(connectStatusWords(null, { port, reason: "No" }, null)).toBe("No");
+    expect(connectStatusWords(null, { port }, null)).toBe("Not connected");
     expect(connectStatusWords(null, null, null)).toBe("");
     expect(defaultConnectStatusLabels.refuses(undefined)).toBe("This port refuses the wire");
   });
