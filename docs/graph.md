@@ -279,7 +279,7 @@ use, so it never says what they do not.
 | `value` | `useConnectHints`'s `value`: the drag in progress, or `null` |
 | `refused` | `useConnectHints`'s `refused`: the last refused drop, or `null` |
 | `position?` | Its place, React Flow's `PanelPosition`: `"bottom-center"` by default. One it does not know is passed on, and React Flow places nothing |
-| `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)): `refuses(reason)`, over a refusing port, the rule's reason or "This port refuses the wire"; `notConnected(reason)`, after a refused drop, "Not connected: " and the reason or "that port refuses the wire"; `defaultConnectStatusLabels` |
+| `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)): `refuses(reason)`, over a refusing port, the rule's reason or "This port refuses the wire"; `notConnected(reason)`, after a refused drop, the reason alone or "Not connected" when the rule gave none; `defaultConnectStatusLabels` |
 | `className?` | Added to the panel's `pb-connect-status` |
 
 - **What it says.** During a drag, for the handle React Flow's connection state has under the drag

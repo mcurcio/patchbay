@@ -11,13 +11,13 @@ import "./ConnectStatus.css";
 export interface ConnectStatusLabels {
   /** Over a port that refuses the wire: the rule's reason, or "This port refuses the wire" when it gave none. */
   refuses: (reason: string | undefined) => string;
-  /** After a drop the rule refused: "Not connected: " and the reason, or "Not connected: that port refuses the wire". */
+  /** After a drop the rule refused: the rule's reason alone, or "Not connected" when it gave none. */
   notConnected: (reason: string | undefined) => string;
 }
 
 export const defaultConnectStatusLabels: ConnectStatusLabels = {
   refuses: (reason) => reason ?? "This port refuses the wire",
-  notConnected: (reason) => `Not connected: ${reason ?? "that port refuses the wire"}`,
+  notConnected: (reason) => reason ?? "Not connected",
 };
 
 export type ConnectStatusProps = {
