@@ -1,10 +1,11 @@
 // The theme switch: one button that cycles system, light and dark. Its word is shown beside the icon, and its
 // accessible name always says the choice, so it is never just a glyph; the icon is SVG, since a font may lack a ◐
-// character. The choice is the app's (useTheme keeps it); the switch only says it and asks for the next. At phone
+// character. The choice is the app's (useTheme keeps it); the switch only says it and asks for the next, in the cycle
+// the hooks layer's nextTheme holds, so the switch and useTheme can never disagree. At phone
 // width the word gives way to the icon alone, and the name still says the choice. It is a neutral Button, so its face,
 // hover, focus ring, touch size and forced-colours edge are Button's.
 import type { ComponentPropsWithRef } from "react";
-import type { ThemeChoice } from "../../hooks/use-theme/useTheme";
+import { type ThemeChoice, nextTheme } from "../../hooks";
 import { Button } from "../button";
 import { Glyph } from "../glyph";
 import "./ThemeSwitch.css";
@@ -33,13 +34,6 @@ export const defaultThemeSwitchLabels: ThemeSwitchLabels = {
   next: "next:",
 };
 
-const order: readonly ThemeChoice[] = ["system", "light", "dark"];
-
-/** The choice a press moves to: system, light, dark and back. */
-function following(choice: ThemeChoice): ThemeChoice {
-  return order[(order.indexOf(choice) + 1) % order.length] ?? "system";
-}
-
 export type ThemeSwitchProps = Omit<ComponentPropsWithRef<"button">, "children" | "onClick" | "type" | "title"> & {
   /** The theme now. */
   choice: ThemeChoice;
@@ -52,7 +46,7 @@ export type ThemeSwitchProps = Omit<ComponentPropsWithRef<"button">, "children" 
 /** The switch's tooltip: what the theme is, then the one a press moves to ("Theme: light, next: dark"). */
 export function themeSwitchTitle(choice: ThemeChoice, labels: ThemeSwitchLabels = defaultThemeSwitchLabels): string {
   const hint = choice === "system" ? ` (${labels.systemHint})` : "";
-  return `${labels.theme}: ${labels[choice]}${hint}, ${labels.next} ${labels[following(choice)]}`;
+  return `${labels.theme}: ${labels[choice]}${hint}, ${labels.next} ${labels[nextTheme(choice)]}`;
 }
 
 export function ThemeSwitch({ choice, onChoose, labels, className, ...rest }: ThemeSwitchProps) {
@@ -65,7 +59,7 @@ export function ThemeSwitch({ choice, onChoose, labels, className, ...rest }: Th
       title={themeSwitchTitle(choice, words)}
       aria-label={`${words.theme}: ${words[choice]}`}
       onClick={() => {
-        onChoose(following(choice));
+        onChoose(nextTheme(choice));
       }}
     >
       <Glyph className="pb-theme-switch-icon">

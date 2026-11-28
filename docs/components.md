@@ -118,7 +118,8 @@ diff's fold chevron, the drawer's chevron and the canvas tools are drawn with it
 name is "Theme: dark", its tooltip says the choice and the one a press moves to, "Theme: light, next: dark"
 (`themeSwitchTitle`). Below 600 px the
 word gives way to the icon alone. 36 px on touch. The choice is the app's, kept by
-[`useTheme`](#usetheme).
+[`useTheme`](#usetheme); a press asks for `nextTheme(choice)`, the hooks layer's cycle, so the
+switch and the hook share one order.
 
 ### State
 

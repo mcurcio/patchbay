@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { nextTheme, themeChoices } from "../../hooks";
 import { ThemeSwitch, themeSwitchTitle } from "./ThemeSwitch";
 import css from "./ThemeSwitch.css?raw";
 
@@ -22,6 +23,19 @@ describe("ThemeSwitch", () => {
     rerender(<ThemeSwitch choice="dark" onChoose={onChoose} />);
     await user.click(screen.getByRole("button"));
     expect(onChoose.mock.calls).toEqual([["light"], ["dark"], ["system"]]);
+  });
+
+  it("moves through useTheme's cycle: every choice asks for nextTheme's, and the tooltip names it", async () => {
+    const user = userEvent.setup();
+    const onChoose = vi.fn();
+    const { rerender } = render(<ThemeSwitch choice={themeChoices[0] ?? "system"} onChoose={onChoose} />);
+    for (const choice of themeChoices) {
+      rerender(<ThemeSwitch choice={choice} onChoose={onChoose} />);
+      await user.click(screen.getByRole("button"));
+      expect(onChoose).toHaveBeenLastCalledWith(nextTheme(choice));
+      expect(themeSwitchTitle(choice)).toMatch(new RegExp(`next: ${nextTheme(choice)}$`));
+    }
+    expect(onChoose).toHaveBeenCalledTimes(themeChoices.length);
   });
 
   it("is pressed from the keyboard", async () => {
