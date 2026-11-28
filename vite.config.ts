@@ -14,7 +14,7 @@ import pkg from "./package.json" with { type: "json" };
 const src = (path: string) => fileURLToPath(new URL(`./src/${path}`, import.meta.url));
 
 /** The JS layers, each a subpath export of its own ("@mcurcio/patchbay/primitives"). */
-const layers = ["primitives", "composites", "shell", "graph", "hooks"] as const;
+const layers = ["icons", "primitives", "composites", "shell", "graph", "hooks"] as const;
 
 /**
  * Every JS entry, each a subpath export of its own: the layers, and "testing", the checks an app runs in its own tests
@@ -22,9 +22,12 @@ const layers = ["primitives", "composites", "shell", "graph", "hooks"] as const;
  */
 const entries = [...layers, "testing"] as const;
 
-/** Every peer dependency, and anything under one ("react/jsx-runtime"), stays an import. */
-const peers = Object.keys(pkg.peerDependencies);
-const external = (id: string) => peers.some((peer) => id === peer || id.startsWith(`${peer}/`));
+/**
+ * Every peer dependency and dependency, and anything under one ("react/jsx-runtime"), stays an import: an app installs
+ * each once, and its bundler dedupes it and keeps only what the app uses (lucide-react's icons, docs/icons.md).
+ */
+const imported = [...Object.keys(pkg.peerDependencies), ...Object.keys(pkg.dependencies)];
+const external = (id: string) => imported.some((name) => id === name || id.startsWith(`${name}/`));
 
 /**
  * The token and base stylesheets ship as written, not bundled: an app loads tokens.css, then its own

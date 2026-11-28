@@ -6,6 +6,7 @@ example brands, light and dark; the props' own doc comments (in each `Name.tsx`)
 for every field.
 
 ```ts
+import { SearchGlyph } from "@mcurcio/patchbay/icons";
 import { Button, Field, TextInput } from "@mcurcio/patchbay/primitives";
 import { useLiveValue, useMediaBreakpoint, usePersistentState, useShortcuts, useTheme, useToasts } from "@mcurcio/patchbay/hooks";
 ```
@@ -64,6 +65,13 @@ Common prop names mean the same everywhere:
 Components built on a native element (`Button`, `TextInput`, `Select`, `Checkbox`, `Field`,
 `Splitter`, `Toolbar`, `Panel`, `Spinner`, `ThemeSwitch`, and `RadioGroup` to its fieldset) pass
 every other native prop through, `ref` included (React 19's `ref` as a prop).
+
+## Icons (`/icons`)
+
+The icon set: about 120 `<Name>Glyph` components, each a Lucide icon drawn on the glyph grid
+([F50](foundations.md#glyphs)), hidden from screen readers unless named by `title`. How an icon
+draws, how it is named, and every icon: [`icons.md`](icons.md). It is the lowest layer; the others
+draw with it.
 
 ## Primitives (`/primitives`)
 

@@ -223,4 +223,5 @@ Reduced motion: [ux-rules](ux-rules.md#reduced-motion).
   caps, in `currentColor`, so an app's own glyphs sit beside patchbay's. **Built:**
   [`Glyph`](components.md#actions), which CloseGlyph, ThemeSwitch, DiffView, AppShell and
   CanvasTools draw with, and which an app draws its own with; IconButton and ToolGroup set a text
-  glyph at 16 px, the same box.
+  glyph at 16 px, the same box; and the icon set ([`icons.md`](icons.md)), Lucide's icons drawn at
+  16 px with a 1.75 absolute stroke.

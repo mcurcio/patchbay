@@ -13,7 +13,7 @@ app keeps its own look, and accessible components that work from the keyboard an
 patchbay draws and handles interaction. Your app keeps its data, its protocol and its editing
 model: components take props and report what the person did through callbacks.
 
-**Status:** early (0.x). The tokens, the primitives, the first composites and hooks, the level
+**Status:** early (0.x). The tokens, the icon set, the primitives, the first composites and hooks, the level
 meter, the graph layer (node box, port rows, wires, connection hints, canvas tools) and the app
 shell are built; the rest is designed in
 [`docs/design/patchbay.md`](docs/design/patchbay.md) and not built yet. Expect
@@ -27,7 +27,10 @@ npm install @mcurcio/patchbay react react-dom
 
 React 19 is a peer dependency. The graph layer (`@mcurcio/patchbay/graph`) also needs
 `@xyflow/react` 12 (12.1.0 or newer), and the code views can highlight [knobly](https://github.com/mcurcio/knobly)
-text if you install `knobly`; both are optional, needed only by the parts that use them.
+text if you install `knobly`; both are optional, needed only by the parts that use them. The icon
+set (`@mcurcio/patchbay/icons`) draws [Lucide](https://lucide.dev)'s icons through `lucide-react`
+(ISC), patchbay's one dependency, which your package manager installs with it; it is not bundled
+into patchbay, so your bundler keeps only the icons you import.
 
 ### Browsers
 
@@ -81,6 +84,7 @@ write a brand; [`examples/brands/`](examples/brands/) has two worked examples.
   with `@mcurcio/patchbay/testing`'s `checkBrandContrast` to hold your brand to them in your own tests
 - [`docs/components.md`](docs/components.md): every built component and hook, with props, keyboard
   and touch behaviour
+- [`docs/icons.md`](docs/icons.md): the icon set, how an icon draws and is named, and every icon
 - [Storybook](https://mcurcio.github.io/patchbay/): every component's states under each example
   brand and theme, and the design language's foundations and patterns shown live (`pnpm storybook`
   in a clone)

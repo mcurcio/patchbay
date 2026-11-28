@@ -13,7 +13,7 @@ It is a public, standalone project: nothing in it may name or assume a particula
 machine or person's setup. Examples use neutral data; anything that varies between apps is a prop,
 a token or a brand. `README.md` is for users, `CONTRIBUTING.md` for contributors.
 
-The tokens, the primitives, the first composites and hooks, the shell (`AppShell`) and the graph
+The tokens, the icon set, the primitives, the first composites and hooks, the shell (`AppShell`) and the graph
 layer (`Meter`, `NodeBox`, `PortRow`, `Wire`, `GhostWire`, `useConnectHints`, `connectTargets`,
 `ConnectStatus`, `EmptyCanvas`, `EmptyCanvasHint`, `GhostNode`, `CanvasTools`, `useAddAt`, `useContextAt`,
 `useFollowFit`) are built;
@@ -31,7 +31,9 @@ layer (`Meter`, `NodeBox`, `PortRow`, `Wire`, `GhostWire`, `useConnectHints`, `c
   maps its data onto patchbay's props. Brands belong to the apps; `examples/brands/` holds neutral
   examples only.
 - **Dependencies:** React, React DOM, `@xyflow/react` and `knobly` are peer dependencies, never
-  bundled. Adding any other runtime dependency needs the owner's yes.
+  bundled. `lucide-react` (the icon set, [`docs/icons.md`](docs/icons.md)) is the one runtime
+  dependency (owner, 2026-11-28), kept an import in the build like the peers, never bundled. Adding
+  any other runtime dependency needs the owner's yes.
 
 ## Docs
 
@@ -65,15 +67,15 @@ pnpm test-storybook            # Vitest's "storybook" project: every story in he
                                # (its play function, and the a11y check, which fails on a violation)
 ```
 
-- **Layout.** One folder per layer under `src/` (`tokens`, `primitives`, `composites`,
+- **Layout.** One folder per layer under `src/` (`tokens`, `icons`, `primitives`, `composites`,
   `shell`, `graph`, `hooks`), each JS layer with its `index.ts` entry, and `src/testing/`
   (`/testing`, the checks an app runs in its own tests: pure functions, no test runner, no
-  component). A component is four files beside each other: `Name.tsx`, `Name.css` (tokens only,
+  component). `icons` is the lowest JS layer and imports no other; every other layer may import it. A component is four files beside each other: `Name.tsx`, `Name.css` (tokens only,
   classes prefixed `pb-`), `Name.stories.tsx` (its states) and `Name.test.tsx` (its behaviour).
 - **The package.** `vite.config.ts` builds one ES module per layer (`dist/<layer>.js`) with its CSS
   beside it (`dist/<layer>.css`, which the module imports itself), and `dist/testing.js`, and
   copies `tokens.css` and `base.css` as written. Peer dependencies (React, React DOM,
-  `@xyflow/react`, `knobly`) are never bundled. `package.json`'s `exports` names each subpath. A
+  `@xyflow/react`, `knobly`) and dependencies (`lucide-react`) are never bundled. `package.json`'s `exports` names each subpath. A
   layer that uses another imports it through that layer's index (`import { IconButton } from
   "../../primitives"`), which the build keeps an import of `./primitives.js`, so each component
   ships once; reaching past another layer's index fails the build.
