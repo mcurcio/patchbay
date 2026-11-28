@@ -55,8 +55,8 @@ The catalogue from `main` is published at https://mcurcio.github.io/patchbay/
 - **A component is four files** in its folder: `Name.tsx`, `Name.css` (tokens only, classes
   prefixed `pb-`), `Name.stories.tsx` (every state) and `Name.test.tsx` (its behaviour). Export it
   and its props type from the layer's `index.ts`.
-- **Tokens only.** No colour, radius, shadow or duration in a component; the token tests fail on
-  one. A new token goes in `tokens.css` with its dark value, and must keep 4.5:1 contrast.
+- **Tokens only.** No colour, radius, shadow or duration in a component, nor a size a size token
+  holds ([`docs/tokens.md`](docs/tokens.md#the-tokens)); the token tests fail on one. A new token goes in `tokens.css` with its dark value, and must keep 4.5:1 contrast.
 - **Docs move with the code.** A change to a component changes its section in
   [`docs/components.md`](docs/components.md) in the same pull request. Designs for unbuilt parts
   live in `docs/design/`; when you build one, move what lasts into the library docs and delete it

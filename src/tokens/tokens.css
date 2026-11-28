@@ -83,6 +83,18 @@
   --pb-row: 22px;
   --pb-bar: 44px;
 
+  /* Sizes: a control's height (and an icon button's or a tool's side), the glyph box, a tick box or radio and its size
+     on touch, a field's inline label column, the touch targets (and those packed edge to edge), a text field's text on
+     touch. The touch ones are what the components' own touch rules use, so a brand that sets them keeps the query. */
+  --pb-control: 28px;
+  --pb-glyph: 16px;
+  --pb-check: 16px;
+  --pb-check-touch: 20px;
+  --pb-label-column: 130px;
+  --pb-touch-target: 36px;
+  --pb-touch-target-packed: 40px;
+  --pb-text-touch: 16px;
+
   /* Node geometry: a node box's fixed sizes, the same values as the constants /graph exports (NODE_WIDTH and the
      rest), since an app lays its nodes out from those before they render. A brand may not set these; the tests hold
      each equal to its constant and fail on a brand that sets one. */

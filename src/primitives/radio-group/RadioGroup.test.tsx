@@ -118,9 +118,9 @@ describe("RadioGroup", () => {
 
   it("has rows at least 36 px tall with 16 px words on a touch screen", () => {
     const touch = /@media \(hover: none\) and \(pointer: coarse\)\s*\{([\s\S]*?)\n\}/.exec(css);
-    expect(touch?.[1]).toMatch(/\.pb-radio-row\s*\{[^}]*min-height:\s*36px/);
-    expect(touch?.[1]).toMatch(/font-size:\s*16px/);
-    expect(touch?.[1]).toMatch(/\.pb-radio\s*\{[^}]*width:\s*20px/);
+    expect(touch?.[1]).toMatch(/\.pb-radio-row\s*\{[^}]*min-height:\s*var\(--pb-touch-target\)/);
+    expect(touch?.[1]).toMatch(/font-size:\s*var\(--pb-text-touch\)/);
+    expect(touch?.[1]).toMatch(/\.pb-radio\s*\{[^}]*width:\s*var\(--pb-check-touch\)/);
   });
 
   it("has nothing to stop under reduced motion: no animation or transition", () => {

@@ -87,7 +87,7 @@ describe("DiagnosticList", () => {
 
   it("grows each row to a full target on touch, and keeps the marks under forced colours", () => {
     expect(css).toMatch(
-      /@media \(hover: none\) and \(pointer: coarse\) \{\s*\.pb-diagnostic-go \{\s*min-height: 36px;/,
+      /@media \(hover: none\) and \(pointer: coarse\) \{\s*\.pb-diagnostic-go \{\s*min-height: var\(--pb-touch-target\);/,
     );
     expect(css).toMatch(/@media \(forced-colors: active\)[^@]*CanvasText/);
     expect(css).toMatch(/-webkit-tap-highlight-color: transparent;/);

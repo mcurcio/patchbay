@@ -91,12 +91,12 @@
 
   .pb-splitter[data-orientation="vertical"]::before {
     inset-block: 0;
-    inset-inline: -15px;
+    inset-inline: calc((6px - var(--pb-touch-target)) / 2);
   }
 
   .pb-splitter[data-orientation="horizontal"]::before {
     inset-inline: 0;
-    inset-block: -15px;
+    inset-block: calc((6px - var(--pb-touch-target)) / 2);
   }
 }
 

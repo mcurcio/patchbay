@@ -1,8 +1,8 @@
 /* A tick box (Checkbox.tsx): the platform's own box, ticked in the accent, with its words beside it. */
 .pb-checkbox {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: var(--pb-check);
+  height: var(--pb-check);
   margin: 0;
   accent-color: var(--pb-accent);
   cursor: pointer;
@@ -26,7 +26,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--pb-space-3);
-  min-height: 28px;
+  min-height: var(--pb-control);
   font-family: var(--pb-font-ui);
   font-size: var(--pb-text-md);
   color: var(--pb-text);
@@ -42,12 +42,12 @@
 /* A finger: a bigger box, and a row at least 36 px tall with 16 px words. */
 @media (hover: none) and (pointer: coarse) {
   .pb-checkbox {
-    width: 20px;
-    height: 20px;
+    width: var(--pb-check-touch);
+    height: var(--pb-check-touch);
   }
 
   .pb-checkbox-row {
-    min-height: 36px;
-    font-size: 16px;
+    min-height: var(--pb-touch-target);
+    font-size: var(--pb-text-touch);
   }
 }

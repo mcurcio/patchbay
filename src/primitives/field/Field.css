@@ -10,7 +10,7 @@
 }
 
 .pb-field[data-layout="inline"] {
-  grid-template-columns: 130px minmax(0, 1fr);
+  grid-template-columns: var(--pb-label-column) minmax(0, 1fr);
   column-gap: var(--pb-space-4);
   align-items: baseline;
 }

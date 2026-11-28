@@ -1,7 +1,8 @@
 // The tokens, themes and brands (docs/tokens.md): tokens.css's three sets (light, the system's dark, the chosen dark)
 // and each example brand's (examples/brands/, which hold a brand to the rules an app's own brand must keep), every
 // text, tone, on-strong and code pair at 4.5:1 for the base and each example brand in each theme (through the check
-// apps run, @mcurcio/patchbay/testing), and no colour, duration, radius or shadow of its own in a component.
+// apps run, @mcurcio/patchbay/testing), the touch sizes at a finger's minimums, and no colour, duration, radius, shadow
+// or size a size token holds of its own in a component.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
@@ -96,6 +97,27 @@ describe("the tokens", () => {
     const set = [...customProperties(findBlock(cssBlocks(tokensCss), null, ".react-flow")).keys()];
     expect(set.length).toBeGreaterThan(0);
     expect(set.filter((name) => !read.has(name))).toEqual([]);
+  });
+});
+
+// A finger's minimums (docs/foundations.md#density-and-touch, F36; F18): the touch targets and a text field's text on
+// touch, which iOS Safari zooms into below 16 px. A brand may set them larger, never smaller.
+describe("the touch sizes", () => {
+  const minimums = new Map([
+    ["--pb-touch-target", 36],
+    ["--pb-touch-target-packed", 40],
+    ["--pb-text-touch", 16],
+    ["--pb-check-touch", 20],
+  ]);
+  const cases = [{ name: "base", sets: null }, ...brands.map((brand) => ({ name: brand.name, sets: brand }))];
+
+  it.each(cases)("keep a finger's minimums: $name", ({ sets }) => {
+    const tokens = tokensInForce(base, sets, "light");
+    const small = [...minimums]
+      .map(([name, least]) => [name, least, resolveToken(tokens, tokens.get(name) ?? "")] as const)
+      .filter(([, least, value]) => !/^\d+px$/.test(value) || Number.parseFloat(value) < least)
+      .map(([name, least, value]) => `${name} is ${value}, under ${least}px`);
+    expect(small).toEqual([]);
   });
 });
 
@@ -258,6 +280,27 @@ describe("the components", () => {
       for (const match of stripComments(text).matchAll(/\b(?:box|text)-shadow\s*:\s*([^;}]+)/g)) {
         const value = (match[1] ?? "").trim();
         if (value !== "none" && !/^var\(--pb-[\w-]+\)$/.test(value)) failures.push(`${file}: ${match[0]}`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  // The sizes the size tokens hold (docs/tokens.md#the-tokens, Sizes) are written through them, so a brand's value
+  // reaches every component and the literals cannot come back.
+  it("write the control, glyph, tick box, label column, touch target and touch text sizes through their tokens", () => {
+    const sizes = /^(min-|max-)?(width|height|inline-size|block-size)$/;
+    const failures: string[] = [];
+    for (const [file, text] of sources) {
+      if (!file.endsWith(".css")) continue;
+      for (const block of cssBlocks(text)) {
+        const touch = block.media?.includes("pointer: coarse") === true;
+        for (const [property, value] of block.declarations) {
+          const at = `${file}: ${block.selector} { ${property}: ${value} }`;
+          if (sizes.test(property) && /(?<![\w.])(16|20|28)px\b/.test(value)) failures.push(at);
+          else if (sizes.test(property) && touch && /(?<![\w.])(36|40)px\b/.test(value)) failures.push(at);
+          else if (property === "font-size" && /(?<![\w.])16px\b/.test(value)) failures.push(at);
+          else if (property === "grid-template-columns" && /\d+px\b/.test(value)) failures.push(at);
+        }
       }
     }
     expect(failures).toEqual([]);

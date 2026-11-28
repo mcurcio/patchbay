@@ -328,7 +328,7 @@ describe("CommandPalette", () => {
   });
 
   it("keeps touch sizes, stops under reduced motion and keeps the active command under forced colours", () => {
-    expect(css).toMatch(/@media \(hover: none\) and \(pointer: coarse\)[^@]*font-size: 16px/);
+    expect(css).toMatch(/@media \(hover: none\) and \(pointer: coarse\)[^@]*font-size: var\(--pb-text-touch\)/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[^@]*animation: none/);
     expect(css).toMatch(/@media \(forced-colors: active\)[^@]*Highlight/);
   });

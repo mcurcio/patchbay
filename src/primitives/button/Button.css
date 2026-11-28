@@ -8,7 +8,7 @@
   justify-content: center;
   gap: var(--pb-space-2);
   box-sizing: border-box;
-  min-height: 28px;
+  min-height: var(--pb-control);
   margin: 0;
   padding: 0 var(--pb-space-3);
   font-family: var(--pb-font-ui);
@@ -129,7 +129,7 @@
 @media (hover: none) and (pointer: coarse) {
   .pb-button,
   .pb-button[data-size="sm"] {
-    min-height: 36px;
+    min-height: var(--pb-touch-target);
   }
 }
 

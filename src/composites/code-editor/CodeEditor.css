@@ -166,10 +166,10 @@
   .pb-code-gutter-mark[data-mark]::after {
     content: "";
     position: absolute;
-    inset-block-start: calc(50% - 18px);
-    inset-inline-start: calc(50% - 18px);
-    width: 36px;
-    height: 36px;
+    inset-block-start: calc(50% - var(--pb-touch-target) / 2);
+    inset-inline-start: calc(50% - var(--pb-touch-target) / 2);
+    width: var(--pb-touch-target);
+    height: var(--pb-touch-target);
   }
 }
 

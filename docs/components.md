@@ -24,8 +24,10 @@ focus ring, so none needs `base.css`.
 3. **Slots over flags.** What one app has and another lacks goes in a slot (`actions`, `detail`),
    a `ReactNode`, never a boolean per feature.
 4. **Tokens only.** No colour, radius, shadow or duration outside the token files; a test fails on
-   one ([`tokens.md`](tokens.md#the-tests)). Sizes in px (a 28 px button, a 36 px touch target) are
-   written in the component's stylesheet.
+   one ([`tokens.md`](tokens.md#the-tests)). A control's height, the glyph box, a tick box, a
+   field's label column, the touch targets and the touch text are size tokens (a 28 px button is
+   `--pb-control`, a 36 px touch target `--pb-touch-target`); other sizes in px are written in the
+   component's stylesheet.
 5. **Controlled.** Open state, sizes, choices and values are props with change callbacks; a
    component keeps state of its own only where the app never needs it (a splitter's drag in
    progress, the toolbar's tab stop).

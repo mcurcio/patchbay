@@ -37,6 +37,7 @@ and a dark value; the rest are the same in both themes.
 | Shape | `--pb-radius-box` (8 px), `--pb-radius-control` (6 px), `--pb-radius-pill`, `--pb-shadow`, `--pb-shadow-lifted` | Boxes; controls and text boxes; pills; a resting and a lifted shadow |
 | Motion | `--pb-motion-fast` (120 ms), `--pb-motion-slow` (180 ms), `--pb-motion-pulse` (2 s), `--pb-motion-flow` (1 s), `--pb-motion-spin` (0.8 s) | Hover and selection; what slides; a pulsing dot; a wire's flow; the busy spinner's turn |
 | Density | `--pb-space-1` … `--pb-space-5` (2, 4, 8, 12, 16 px), `--pb-row` (22 px), `--pb-bar` (44 px) | Spacing steps; a compact control's height; the top bar's height |
+| Sizes | `--pb-control` (28 px), `--pb-glyph` (16 px), `--pb-check` (16 px), `--pb-check-touch` (20 px), `--pb-label-column` (130 px), `--pb-touch-target` (36 px), `--pb-touch-target-packed` (40 px), `--pb-text-touch` (16 px) | A control's height at `size="md"` and an icon button's or a tool's side (list rows people press are as tall); the glyph box ([F50](foundations.md#glyphs)), which a text glyph is set at; a tick box's or radio's side, and on touch; `Field`'s inline label column; the least a target is on touch, and the least for targets packed edge to edge (a tool group's, the palette's rows) ([F36](foundations.md#density-and-touch)); a text field's text on touch ([F18](foundations.md#type)) |
 | Node geometry | `--pb-node-width` (240 px), `--pb-node-header` (46 px), `--pb-node-line` (22 px), `--pb-node-row` (22 px), `--pb-node-pad` (8 px), `--pb-node-footer` (28 px), `--pb-node-handle` (10 px), `--pb-node-handle-hit` (20 px, 32 px on touch) | A node box's fixed sizes, equal to the constants `/graph` exports for layout code ([`graph.md`](graph.md#geometry)). A brand may not set them |
 | Type | `--pb-font-ui`, `--pb-font-code`, `--pb-text-sm` (12 px), `--pb-text-md` (13 px), `--pb-code-size` (12 px) | The faces; the two text sizes; the code boxes' size |
 
@@ -47,6 +48,11 @@ adds tokens of its own.
   so their glyphs line up. On a touch screen (`(hover: none) and (pointer: coarse)`) it is 16 px,
   as iOS Safari zooms the page when a smaller text field takes the focus; there
   `--pb-node-handle-hit` is 32 px too.
+- **Touch sizes.** `--pb-touch-target`, `--pb-touch-target-packed`, `--pb-check-touch` and
+  `--pb-text-touch` are what the components' own touch rules (`(hover: none) and (pointer: coarse)`)
+  set, so they are tokens of their own rather than one token redefined under the query: a brand's
+  `:root[data-brand]` block would win over a redefinition inside the query and lose the touch size.
+  A brand may raise them, never lower them: 16 px is the least text iOS Safari does not zoom into.
 - **Reduced motion.** Under `prefers-reduced-motion: reduce`, `--pb-motion-fast` and
   `--pb-motion-slow` are 0 ms. The pulse, flow and spin keep their durations: a component stops
   those infinite animations itself under reduced motion, since one at 0 s would churn rather than
@@ -96,7 +102,7 @@ Every rule is under the brand's attribute, in up to three blocks that mirror the
   for, so a brand sets none of them.
 - **Few overrides.** A brand may override any other `--pb-` token, but usually touches few: the accent,
   the type (`--pb-font-ui`, `--pb-font-code` and the sizes), the density (the spacing steps,
-  `--pb-row`, `--pb-bar`), and, in dark, the surfaces, lines and text where its canvas differs. A
+  `--pb-row`, `--pb-bar`, `--pb-control`), and, in dark, the surfaces, lines and text where its canvas differs. A
   state hue changes only where the app's domain needs one. Each override says why in a comment.
 - **It keeps the contrast rule.** Every text, tone, change, on-strong and code token stays at
   4.5:1 on each surface it is drawn on, in light and in dark, with the brand's values in force
@@ -186,5 +192,11 @@ blanks stylesheets otherwise) and fails:
   duration of its own (`120ms`, `0.8s`), a radius other than a token or `0`, a shadow other than
   a token or `none`, or a font weight above 600 (`bold` included); or when a component sets a
   radius, shadow, transition or animation in an inline style. `base.css` is held to the stylesheet rules.
+- when a component stylesheet writes a size the [size tokens](#the-tokens) hold as a literal: a
+  width or height (`min-`, `max-`, `inline-size` and `block-size` included) of 16, 20 or 28 px; one
+  of 36 or 40 px inside the touch query; a `font-size` of 16 px; or a `grid-template-columns` with a
+  px length;
+- naming the token, when `--pb-touch-target` is under 36 px, `--pb-touch-target-packed` under 40,
+  `--pb-check-touch` under 20 or `--pb-text-touch` under 16, for the base and each example brand.
 
 A failing pair changes the value, not the rule.

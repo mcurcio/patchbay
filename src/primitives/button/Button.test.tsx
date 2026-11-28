@@ -243,6 +243,6 @@ describe("Button", () => {
 
   it("is at least 36 px tall on touch", () => {
     const touch = /@media \(hover: none\) and \(pointer: coarse\)\s*\{([\s\S]*?)\n\}/.exec(css);
-    expect(touch?.[1]).toMatch(/min-height: 36px/);
+    expect(touch?.[1]).toMatch(/min-height: var\(--pb-touch-target\)/);
   });
 });
