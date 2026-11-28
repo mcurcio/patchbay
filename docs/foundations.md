@@ -206,8 +206,8 @@ Reduced motion: [ux-rules](ux-rules.md#reduced-motion).
   paint ([`components.md`](components.md#usetheme)).
 - **F46. One theme switch.** [`ThemeSwitch`](components.md#actions) cycles system, light and dark,
   named by the choice; an app uses it and its words rather than a switch of its own. **Built:**
-  ThemeSwitch, drawn with a neutral Button. **Not yet:** ThemeSwitch keeps its own theme cycle:
-  pb-nx9.22.
+  ThemeSwitch, drawn with a neutral Button, which asks for `useTheme`'s `nextTheme`, so the two
+  share one cycle.
 - **F47. A brand overrides tokens and adds none,** each override with its reason, and passes the
   contrast check apps run from `/testing` ([`tokens.md`](tokens.md#writing-a-brand)).
 - **F48. React Flow follows the tokens.** Its `--xy-*` variables point at them; its `colorMode` is

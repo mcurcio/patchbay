@@ -1,4 +1,5 @@
 import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as CommandPaletteStories from "../composites/command-palette/CommandPalette.stories";
 import * as CanvasToolsStories from "../graph/canvas-tools/CanvasTools.stories";
 import * as FollowFitStories from "../graph/follow-fit/useFollowFit.stories";
 
@@ -27,6 +28,9 @@ Zoom, Fit and Tidy, one Tab stop:
 
 <Canvas of={CanvasToolsStories.All} />
 
-## Not built yet
+## Going to a node by another word
 
-- Finding a node in the palette by more than its name (keywords): `pb-nx9.51`.
+Any command, a node's "Go to" one included, can carry `keywords`, other words it goes by; typing one lists it below the label
+matches, its keyword on a quieter line:
+
+<Canvas of={CommandPaletteStories.KeywordMatch} />

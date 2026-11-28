@@ -218,7 +218,8 @@ holds the view; don't animate a following fit (F32).
 
 **How:** the palette lists the nodes as commands ("Go to …"); choosing one selects it, moves the
 view to it over `--pb-motion-slow` and stops following (U63). A toast's Show action does the same.
-Finding a node by more than its name waits on palette keywords (pb-nx9.51).
+A command's `keywords` find a node by more than its name (another word it goes by); a row found that
+way shows the keyword ([`CommandPalette`](components.md#commands-and-keys), Keywords).
 
 **Do:** select what you go to, so the inspector shows it. **Don't:** keep following after a jump.
 
