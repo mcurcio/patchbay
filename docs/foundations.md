@@ -219,8 +219,9 @@ Reduced motion: [ux-rules](ux-rules.md#reduced-motion).
 
 - **F49. Glyphs are SVG, hidden from screen readers,** and the control's name carries their
   meaning ([`components.md`](components.md#actions), IconButton). **Built:** every glyph.
-- **F50. One glyph grid.** A glyph is drawn 12 px inside a 16 px box, at a 1.75 stroke with round
-  caps, in `currentColor`, so an app's own glyphs sit beside patchbay's. **Built:**
-  [`Glyph`](components.md#actions), which CloseGlyph, ThemeSwitch, DiffView, AppShell and
-  CanvasTools draw with, and which an app draws its own with; IconButton and ToolGroup set a text
-  glyph at 16 px, the same box.
+- **F50. One glyph grid.** patchbay's icons are Lucide's, drawn in a 16 px box with a 1.75 px
+  stroke whatever the box's size, round caps and joins, in `currentColor`; an app's own glyph
+  follows the same grid, drawn 12 px inside the 16 px box at the same stroke, so it sits beside
+  them. **Built:** the icon set ([`icons.md`](icons.md)), which CloseGlyph, ThemeSwitch, DiffView,
+  AppShell and CanvasTools draw with; [`Glyph`](components.md#actions), which an app draws its own
+  with; IconButton and ToolGroup set a text glyph at 16 px, the same box.

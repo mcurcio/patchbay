@@ -18,7 +18,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useMediaBreakpoint } from "../../hooks";
-import { Glyph, IconButton, Panel, Sheet, Splitter } from "../../primitives";
+import { ChevronDownGlyph, ChevronUpGlyph } from "../../icons";
+import { IconButton, Panel, Sheet, Splitter } from "../../primitives";
 import { clampDrawerHeight, clampInspectorWidth, drawerBounds, drawerMaxHeight, inspectorBounds } from "./bounds";
 import "./AppShell.css";
 
@@ -134,11 +135,7 @@ function useWindowHeight(): number {
 
 /** A chevron pointing up (show) or down (hide), in the current text colour. */
 function DrawerGlyph({ open }: { open: boolean }) {
-  return (
-    <Glyph>
-      <path d={open ? "M4 6l4 4 4-4" : "M4 10l4-4 4 4"} />
-    </Glyph>
-  );
+  return open ? <ChevronDownGlyph /> : <ChevronUpGlyph />;
 }
 
 /** The element focused inside a content's holder as it left one slot, focused again in the next. */

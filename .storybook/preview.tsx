@@ -70,6 +70,7 @@ const preview: Preview = {
             "Narrow and phone",
             "Keyboard and Escape",
           ],
+          "Icons",
           "Primitives",
           "Composites",
           "Shell",

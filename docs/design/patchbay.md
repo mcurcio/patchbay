@@ -67,11 +67,12 @@ Storybook is the catalogue, the documentation and the test surface.
 ## 6. Packaging and releases
 
 - **One package**, `@mcurcio/patchbay` on npm, ES modules with `.d.ts`, built with Vite's library
-  mode. Subpath exports: `tokens.css`, `base.css`, `primitives`, `composites`, `shell`, `graph`,
-  `hooks`. Each layer's CSS is a file of its own beside its JS. Brands are the app's own
+  mode. Subpath exports: `tokens.css`, `base.css`, `icons`, `primitives`, `composites`, `shell`,
+  `graph`, `hooks`. Each layer's CSS is a file of its own beside its JS. Brands are the app's own
   stylesheets ([`docs/tokens.md`](../tokens.md)); patchbay ships none.
 - **Peer dependencies:** React 19 and React DOM 19 for all; `@xyflow/react` 12 (12.1.0 or newer) for `/graph`;
-  `knobly`, optional, for `/composites`' built-in knobly highlighting. None is bundled.
+  `knobly`, optional, for `/composites`' built-in knobly highlighting. One dependency, `lucide-react`,
+  for `/icons` ([`docs/icons.md`](../icons.md)). None is bundled.
 - **Releases:** semantic-release on `main` from Conventional Commits, publishing to npm with
   provenance; how it works is in [`CONTRIBUTING.md`](../../CONTRIBUTING.md#releases).
 

@@ -3,7 +3,7 @@
 // under a heading that the person can fold away: the file's name, then its folder in quieter words, cut from the
 // start when space runs out, so the whole path is in words and not only in the tooltip (docs/ux-rules.md#feedback).
 import { useId, useState, type ComponentPropsWithRef } from "react";
-import { Glyph } from "../../primitives";
+import { ChevronRightGlyph } from "../../icons";
 import "./DiffView.css";
 
 export type DiffFile = {
@@ -123,9 +123,7 @@ export function DiffView({ diff, files, level = 3, collapsed, onToggle, classNam
                     toggle(file.path, !open);
                   }}
                 >
-                  <Glyph className="pb-diff-chevron">
-                    <path d="M6.5 4.5l3.5 3.5-3.5 3.5" />
-                  </Glyph>
+                  <ChevronRightGlyph className="pb-diff-chevron" />
                   <bdi className="pb-diff-name">{name}</bdi>
                   {/* Named by the file, then its folder: the space keeps the two words apart in the name. */}
                   {folder !== "" && " "}

@@ -15,7 +15,8 @@ import {
   useStoreApi,
 } from "@xyflow/react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
-import { Glyph, IconButton, ToolGroup } from "../../primitives";
+import { FitGlyph, GridGlyph, MapGlyph, ZoomInGlyph, ZoomOutGlyph } from "../../icons";
+import { IconButton, ToolGroup } from "../../primitives";
 import { slowMotionMs } from "./motion";
 import "./CanvasTools.css";
 
@@ -71,18 +72,13 @@ export type CanvasToolsProps<NodeType extends Node = Node> = {
   children?: ReactNode;
 };
 
-const glyph = (path: string) => (
-  <Glyph>
-    <path d={path} />
-  </Glyph>
-);
-
+/** Each tool's icon, from the icon set (docs/icons.md). */
 const glyphs = {
-  zoomIn: glyph("M3 8h10M8 3v10"),
-  zoomOut: glyph("M3 8h10"),
-  fit: glyph("M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"),
-  tidy: glyph("M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"),
-  minimap: glyph("M2 3.5h12v9H2zM8.5 8h3.5v2.5H8.5z"),
+  zoomIn: <ZoomInGlyph />,
+  zoomOut: <ZoomOutGlyph />,
+  fit: <FitGlyph />,
+  tidy: <GridGlyph />,
+  minimap: <MapGlyph />,
 };
 
 export function CanvasTools<NodeType extends Node = Node>({

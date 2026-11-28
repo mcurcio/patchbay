@@ -79,7 +79,7 @@
   transition: transform var(--pb-motion-fast) ease-out;
 }
 
-.pb-diff-file[data-open] /* The name wraps only once the folder has given up all its room: the folder shrinks first, a thousand to one. */
+/* The name wraps only once the folder has given up all its room: the folder shrinks first, a thousand to one. */
 .pb-diff-name {
   flex: 0 1 auto;
   min-width: 0;
@@ -100,7 +100,7 @@
   font-weight: 400;
 }
 
-.pb-diff-chevron {
+.pb-diff-file[data-open] .pb-diff-chevron {
   transform: rotate(90deg);
 }
 

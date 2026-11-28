@@ -38,6 +38,10 @@
   "exports": {
     "./tokens.css": "./dist/tokens.css",
     "./base.css": "./dist/base.css",
+    "./icons": {
+      "types": "./dist/types/icons/index.d.ts",
+      "default": "./dist/icons.js"
+    },
     "./primitives": {
       "types": "./dist/types/primitives/index.d.ts",
       "default": "./dist/primitives.js"
@@ -123,5 +127,8 @@
     "typescript-eslint": "^8.74.0",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
+  },
+  "dependencies": {
+    "lucide-react": "^1.82.0"
   }
 }

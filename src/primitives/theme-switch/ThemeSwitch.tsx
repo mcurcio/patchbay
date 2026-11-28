@@ -7,7 +7,7 @@
 import type { ComponentPropsWithRef } from "react";
 import { type ThemeChoice, nextTheme } from "../../hooks";
 import { Button } from "../button";
-import { Glyph } from "../glyph";
+import { ContrastGlyph } from "../../icons";
 import "./ThemeSwitch.css";
 
 export type { ThemeChoice };
@@ -62,10 +62,7 @@ export function ThemeSwitch({ choice, onChoose, labels, className, ...rest }: Th
         onChoose(nextTheme(choice));
       }}
     >
-      <Glyph className="pb-theme-switch-icon">
-        <circle cx="8" cy="8" r="6" />
-        <path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" stroke="none" />
-      </Glyph>
+      <ContrastGlyph className="pb-theme-switch-icon" />
       <span className="pb-theme-switch-word">{words[choice]}</span>
     </Button>
   );

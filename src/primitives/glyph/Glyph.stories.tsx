@@ -4,7 +4,8 @@ import { Banner, DiffView } from "../../composites";
 import { CanvasTools } from "../../graph";
 import { AppShell } from "../../shell";
 import { StoryCanvas } from "../../test/story-canvas";
-import { CloseGlyph, IconButton } from "../icon-button";
+import { CloseGlyph } from "../../icons";
+import { IconButton } from "../icon-button";
 import { ThemeSwitch } from "../theme-switch";
 import { ToolGroup } from "../tool-group";
 import { Glyph } from "./Glyph";
@@ -39,8 +40,9 @@ const diff = "@@ -1 +1 @@\n-gain 0.8\n+gain 1.2\n";
 
 /**
  * Every glyph patchbay draws, with an app's own beside them: the close glyph, the theme switch, a diff's fold chevron,
- * the drawer's chevron, the canvas tools, and a text glyph in a tool group. Each SVG is 16 px, and its shapes lie
- * within the middle 12 px.
+ * the drawer's chevron, the canvas tools (all from the icon set), an app's own Glyph, and a text glyph in a tool group.
+ * Each SVG is 16 px at a 1.75 px stroke; an app's Glyph's shapes lie within its middle 12 px, and an icon's within its
+ * Lucide grid's middle 20 of 24 units.
  */
 export const Every: Story = {
   render: () => (
@@ -78,20 +80,23 @@ export const Every: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const glyphs = [...canvasElement.querySelectorAll<SVGSVGElement>("svg.pb-glyph")];
+    const glyphs = [...canvasElement.querySelectorAll<SVGSVGElement>("svg.pb-glyph, svg.pb-icon")];
     // Close, theme, lock, the banner's Dismiss, the diff's chevron, the drawer's, and five canvas tools.
     await expect(glyphs.length).toBeGreaterThanOrEqual(11);
+    await expect(canvasElement.querySelectorAll("svg.pb-glyph")).toHaveLength(1);
     for (const svg of glyphs) {
       const box = svg.getBoundingClientRect();
       await expect([box.width, box.height]).toEqual([16, 16]);
       await expect(getComputedStyle(svg).strokeWidth).toBe("1.75px");
       await expect(getComputedStyle(svg).strokeLinecap).toBe("round");
-      for (const shape of svg.querySelectorAll<SVGGraphicsElement>("path, circle")) {
+      // Glyph's 16 units, drawn from 2 to 14; Lucide's 24, drawn from 2 to 22.
+      const end = svg.classList.contains("pb-icon") ? 22 : 14;
+      for (const shape of svg.querySelectorAll<SVGGraphicsElement>("path, circle, rect, line, polyline, ellipse")) {
         const b = shape.getBBox();
         await expect(b.x).toBeGreaterThanOrEqual(1.99);
         await expect(b.y).toBeGreaterThanOrEqual(1.99);
-        await expect(b.x + b.width).toBeLessThanOrEqual(14.01);
-        await expect(b.y + b.height).toBeLessThanOrEqual(14.01);
+        await expect(b.x + b.width).toBeLessThanOrEqual(end + 0.01);
+        await expect(b.y + b.height).toBeLessThanOrEqual(end + 0.01);
       }
     }
     const text = canvasElement.querySelector(".pb-tool-group .pb-icon-button-glyph");

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor } from "storybook/test";
 import { tokenColor } from "../../test/token-color";
 import { underTouch } from "../../test/touch-rules";
-import { CloseGlyph } from "./CloseGlyph";
+import { CloseGlyph } from "../../icons";
 import { IconButton } from "./IconButton";
 
 const meta = {

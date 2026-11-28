@@ -484,9 +484,10 @@ const follow = useFollowFit({ key: layoutKey, onFitted });
   wheel on it zooms. React Flow moves the view by code for these, with no event, so `onViewMove`
   is how they reach `useFollowFit`. **Forced colours:** the
   frame in `CanvasText`.
-- The glyphs are drawn with [`Glyph`](components.md#actions), hidden from screen readers; each tool
-  is named by its word. A tool the app adds draws its glyph with `Glyph` too, so it sits beside
-  them.
+- The glyphs are the [icon set](icons.md)'s (`ZoomInGlyph`, `ZoomOutGlyph`, `FitGlyph`,
+  `GridGlyph`, `MapGlyph`), hidden from screen readers; each tool is named by its word. A tool the
+  app adds draws its glyph from the set, or with [`Glyph`](components.md#actions) when the set lacks
+  it, so it sits beside them.
 
 ## `useAddAt`
 

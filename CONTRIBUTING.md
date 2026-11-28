@@ -42,6 +42,7 @@ The catalogue from `main` is published at https://mcurcio.github.io/patchbay/
 | Path | Holds |
 |---|---|
 | `src/tokens/` | `tokens.css` (every `--pb-` token, light and dark), `base.css`, and the token tests |
+| `src/icons/` | `/icons`: the icon set, Lucide's icons on the glyph grid ([`docs/icons.md`](docs/icons.md)) |
 | `src/primitives/`, `src/composites/`, `src/shell/`, `src/graph/`, `src/hooks/` | One folder per component or hook |
 | `src/testing/` | `/testing`: the brand contrast check apps run in their own tests ([`docs/tokens.md`](docs/tokens.md#checking-a-brand)) |
 | `src/patterns/` | Storybook's Foundations and Patterns pages (MDX) and the stories only they show; not part of the package |
@@ -65,6 +66,11 @@ The catalogue from `main` is published at https://mcurcio.github.io/patchbay/
   (`pnpm test-storybook`), and a violation fails it. Check the keyboard path, touch targets
   ([`docs/foundations.md`](docs/foundations.md#density-and-touch)) and reduced motion, against the
   rules in [`docs/ux-rules.md`](docs/ux-rules.md).
+- **Dependencies.** React, React DOM, `@xyflow/react` and `knobly` are peer dependencies and
+  `lucide-react` (the icon set) the one dependency; none is bundled. A new runtime dependency needs
+  the maintainer's yes, so ask in an issue first.
+- **An icon** joins the set as a row in [`docs/icons.md`](docs/icons.md) and an export in
+  `src/icons/glyphs/glyphs.tsx`, named for what it is for; the set's test holds the two together.
 - Run `pnpm check` and `pnpm test-storybook` before you push; CI runs both on every pull request.
 
 ## Commits and pull requests
