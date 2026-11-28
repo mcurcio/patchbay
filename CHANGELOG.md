@@ -1,3 +1,9 @@
+## [0.12.0](https://github.com/mcurcio/patchbay/compare/v0.11.0...v0.12.0) (2026-11-28)
+
+### Features
+
+* command palette keywords, one theme cycle, and size tokens ([#19](https://github.com/mcurcio/patchbay/issues/19)) ([090e34d](https://github.com/mcurcio/patchbay/commit/090e34d16544ea3b65d445640679dbaac15b02df))
+
 ## [0.11.0](https://github.com/mcurcio/patchbay/compare/v0.10.0...v0.11.0) (2026-11-28)
 
 ### ⚠ BREAKING CHANGES
