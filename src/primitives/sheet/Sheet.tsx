@@ -6,7 +6,8 @@
 // placed absolutely, so its container (the app's workspace) is positioned; the app holds open, and chooses the side
 // (the inline end below 760 px, the bottom below 600 px).
 import { type KeyboardEvent, type ReactNode, type CSSProperties, useEffect, useId, useRef } from "react";
-import { CloseGlyph, IconButton } from "../icon-button";
+import { CloseGlyph } from "../../icons";
+import { IconButton } from "../icon-button";
 import "./Sheet.css";
 
 /**

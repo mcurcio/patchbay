@@ -8,7 +8,8 @@
 // beside it, or back to where it came from when none is left.
 import { type ComponentPropsWithRef, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ToastAction, ToastTone } from "../../hooks";
-import { Button, CloseGlyph, IconButton } from "../../primitives";
+import { CloseGlyph } from "../../icons";
+import { Button, IconButton } from "../../primitives";
 import "./Toaster.css";
 
 /** Where the stack sits; any other string is drawn inline. */

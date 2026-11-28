@@ -110,21 +110,23 @@ whose frame is the edge.
 It is the one look for Close (what the person opened: a dialog, a sheet, the inspector) and Dismiss
 (news that came by itself: a banner, a toast), always as the child of an `IconButton` named by the
 word ([U30](ux-rules.md#words)); `Dialog`, `Sheet`, `Banner` and `Toaster` draw theirs with it. It is
-drawn with `Glyph`.
+the icon set's (Lucide's `x`, [`icons.md`](icons.md)), offered from `/primitives` beside
+`IconButton` as well as from `/icons`: the same component.
 
 **`Glyph`**: the one glyph grid ([F50](foundations.md#glyphs)), for patchbay's glyphs and an app's own:
 an SVG 16 px square (`viewBox="0 0 16 16"`) whose `children`, its shapes, lie within the middle 12 px
 (2 to 14), stroked at 1.75 with round caps and joins in the current text colour, no fill unless a shape
 gives one, hidden from screen readers and never focused; `className` is added to its own `pb-glyph`,
 and other native `svg` props pass through. `GLYPH_BOX` (16), `GLYPH_DRAWN` (12) and `GLYPH_STROKE`
-(1.75) are its sizes. It does not shrink in a row of words. The close glyph, the theme switch's, a
-diff's fold chevron, the drawer's chevron and the canvas tools are drawn with it; a text glyph in an
-`IconButton` or a `ToolGroup` is set at 16 px, the same box.
+(1.75) are its sizes. It does not shrink in a row of words. It is for an app's own glyph, one the
+[icon set](icons.md) lacks; patchbay's own glyphs (the close glyph, the theme switch's, a diff's
+fold chevron, the drawer's chevron, the canvas tools) are the set's, at the same box and stroke. A
+text glyph in an `IconButton` or a `ToolGroup` is set at 16 px, the same box.
 
 **`ThemeSwitch`**: one button that cycles system, light and dark, drawn as a neutral `Button`
 (its face, hover, focus ring, touch height and forced colours). `choice`, `onChoose(next)`,
 `labels?` (its words, [rule 8](#rules-every-component-keeps): `theme`, `system`, `light`, `dark`,
-`systemHint`, `next`; `defaultThemeSwitchLabels`). It shows an icon and the choice's word; its
+`systemHint`, `next`; `defaultThemeSwitchLabels`). It shows an icon (`ContrastGlyph`) and the choice's word; its
 name is "Theme: dark", its tooltip says the choice and the one a press moves to, "Theme: light, next: dark"
 (`themeSwitchTitle`). Below 600 px the
 word gives way to the icon alone. 36 px on touch. The choice is the app's, kept by

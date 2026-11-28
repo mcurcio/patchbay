@@ -1,8 +1,9 @@
 // Glyph: the one grid (a 16 px box and viewBox, a 1.75 stroke with round caps and joins, the current colour), hidden
-// from screen readers, its shapes as given; and every glyph of patchbay's drawn on it.
+// from screen readers, its shapes as given; and the icon set, which patchbay's own glyphs come from, at the same box,
+// stroke, caps and colour.
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { CloseGlyph } from "../icon-button";
+import { CloseGlyph } from "../../icons";
 import { ThemeSwitch } from "../theme-switch";
 import { Glyph, GLYPH_BOX, GLYPH_DRAWN, GLYPH_STROKE } from "./Glyph";
 
@@ -55,8 +56,19 @@ describe("Glyph", () => {
     expect([GLYPH_BOX, GLYPH_DRAWN, GLYPH_STROKE]).toEqual([16, 12, 1.75]);
   });
 
-  it("is the grid CloseGlyph and ThemeSwitch draw on", () => {
-    onGrid(render(<CloseGlyph />).container.querySelector("svg"));
-    onGrid(render(<ThemeSwitch choice="dark" onChoose={() => {}} />).container.querySelector("svg"));
+  it("is the grid the icon set draws at, as CloseGlyph and ThemeSwitch do", () => {
+    for (const svg of [
+      render(<CloseGlyph />).container.querySelector("svg"),
+      render(<ThemeSwitch choice="dark" onChoose={() => {}} />).container.querySelector("svg"),
+    ]) {
+      expect(svg).toHaveClass("pb-icon");
+      expect(svg).toHaveAttribute("width", String(GLYPH_BOX));
+      expect(svg).toHaveAttribute("height", String(GLYPH_BOX));
+      expect(svg).toHaveAttribute("stroke-width", String(GLYPH_STROKE));
+      expect(svg).toHaveAttribute("stroke", "currentColor");
+      expect(svg).toHaveAttribute("stroke-linecap", "round");
+      expect(svg).toHaveAttribute("stroke-linejoin", "round");
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+    }
   });
 });

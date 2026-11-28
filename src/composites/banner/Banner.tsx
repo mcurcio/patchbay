@@ -4,7 +4,8 @@
 // read at once, every other tone's in the status, read when the reader is free. A tone it does not know is drawn
 // neutrally.
 import { type ComponentPropsWithRef, type ReactNode, useEffect, useState } from "react";
-import { CloseGlyph, IconButton } from "../../primitives";
+import { CloseGlyph } from "../../icons";
+import { IconButton } from "../../primitives";
 import "./Banner.css";
 
 /** The tones a banner draws; any other string is drawn neutrally. */

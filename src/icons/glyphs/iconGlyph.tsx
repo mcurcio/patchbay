@@ -21,6 +21,8 @@ export type IconGlyphProps = Omit<ComponentPropsWithRef<"svg">, "viewBox" | "wid
 
 /** Makes one icon of the set: the Lucide icon `Icon` drawn on the glyph grid, its component named `name`. */
 export function iconGlyph(Icon: LucideIcon, name: string) {
+  // Its own class as well as the set's, for an app's stylesheet: CloseGlyph's is pb-close-glyph.
+  const own = `pb-icon pb-${name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}`;
   function IconGlyph({ title, className, ...rest }: IconGlyphProps) {
     const named = title !== undefined || rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined;
     return (
@@ -29,7 +31,7 @@ export function iconGlyph(Icon: LucideIcon, name: string) {
         aria-hidden={named ? undefined : "true"}
         focusable="false"
         {...rest}
-        className={className === undefined ? "pb-icon" : `pb-icon ${className}`}
+        className={className === undefined ? own : `${own} ${className}`}
         size={BOX}
         strokeWidth={STROKE}
         nonScalingStroke

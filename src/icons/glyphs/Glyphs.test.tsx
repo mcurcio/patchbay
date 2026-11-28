@@ -57,7 +57,11 @@ describe("the icon set", () => {
       expect(svg, name).toHaveAttribute("aria-hidden", "true");
       expect(svg, name).toHaveAttribute("focusable", "false");
       expect(svg, name).not.toHaveAttribute("role");
-      expect(svg, name).toHaveClass("pb-icon", "mine");
+      expect(svg, name).toHaveClass(
+        "pb-icon",
+        `pb-${name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}`,
+        "mine",
+      );
     }
   });
 
@@ -80,5 +84,6 @@ describe("the icon set", () => {
     render(<icons.SearchGlyph ref={ref} data-testid="search" />);
     expect(ref.current).toBe(screen.getByTestId("search"));
     expect(icons.SearchGlyph.displayName).toBe("SearchGlyph");
+    expect(render(<icons.ZoomInGlyph />).container.querySelector("svg")).toHaveClass("pb-zoom-in-glyph");
   });
 });

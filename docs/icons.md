@@ -28,7 +28,8 @@ import { IconButton } from "@mcurcio/patchbay/primitives";
 - **Named when it stands alone.** An icon that means something by itself (a state mark beside a
   row, with no word) takes `title`: it is then an image (`role="img"`) named by the title, which is
   also its tooltip. `aria-label` or `aria-labelledby` name it the same way, without a tooltip.
-- `className` is added to its own `pb-icon` class (and Lucide's `lucide lucide-<name>`); other
+- `className` is added to its own classes: the set's `pb-icon`, the icon's own from its name
+  (`pb-close-glyph`, `pb-zoom-in-glyph`), and Lucide's `lucide lucide-<name>`; other
   native `svg` props, `ref` included, pass through. Its type is `IconGlyphProps`. It does not shrink
   in a row of words.
 - **Only what an app imports ships.** lucide-react is a dependency of patchbay's, not bundled into
@@ -37,7 +38,10 @@ import { IconButton } from "@mcurcio/patchbay/primitives";
 
 An icon the set lacks: draw it with `Glyph` (the same grid, at 16 units), or ask for it to join the
 set. A name in the set says what the icon is for (`AddGlyph`, `WarningGlyph`), not Lucide's name for
-its picture; the table gives both.
+its picture; the table gives both. patchbay's own controls draw with the set: `CloseGlyph` is
+`x`, the theme switch's is `ContrastGlyph`, a diff's fold is `ChevronRightGlyph` (turned when open),
+the drawer's are `ChevronUpGlyph` and `ChevronDownGlyph`, and the canvas tools are `ZoomInGlyph`,
+`ZoomOutGlyph`, `FitGlyph`, `GridGlyph` (tidy) and `MapGlyph` (minimap).
 
 ## The set
 
