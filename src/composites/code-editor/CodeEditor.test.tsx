@@ -229,11 +229,11 @@ describe("CodeEditor", () => {
   it("gives a mark a 36 px hit area on a touch screen, centred on it, while the mark drawn stays 7 px", () => {
     const touch = /@media \(hover: none\) and \(pointer: coarse\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
     const hit = /\.pb-code-gutter-mark\[data-mark\]::after \{([^}]*)\}/.exec(touch)?.[1] ?? "";
-    expect(hit).toMatch(/width: 36px/);
-    expect(hit).toMatch(/height: 36px/);
-    expect(hit).toMatch(/inset-block-start: calc\(50% - 18px\)/);
-    expect(hit).toMatch(/inset-inline-start: calc\(50% - 18px\)/);
-    expect(touch).not.toMatch(/\.pb-code-gutter-mark[^{]*\{[^}]*(?<!-)(width|height): (?!36px)/);
+    expect(hit).toMatch(/width: var\(--pb-touch-target\)/);
+    expect(hit).toMatch(/height: var\(--pb-touch-target\)/);
+    expect(hit).toMatch(/inset-block-start: calc\(50% - var\(--pb-touch-target\) \/ 2\)/);
+    expect(hit).toMatch(/inset-inline-start: calc\(50% - var\(--pb-touch-target\) \/ 2\)/);
+    expect(touch).not.toMatch(/\.pb-code-gutter-mark[^{]*\{[^}]*(?<!-)(width|height): (?!var\(--pb-touch-target\))/);
     const mark = /\.pb-code-gutter-mark \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(mark).toMatch(/position: relative/);
     expect(mark).toMatch(/width: 7px/);

@@ -234,6 +234,46 @@ describe("CommandPalette", () => {
     expect(activeName()).toBe("Save");
   });
 
+  it("lists a command found through a keyword below the label matches, saying which keyword, its letters marked", async () => {
+    const user = userEvent.setup();
+    const list: Command[] = [
+      { id: "delete", label: "Delete the selection", group: "Edit", keywords: ["remove", "erase"], run: vi.fn() },
+      { id: "rename", label: "Rename", group: "Edit", hint: "Give it a new name", run: vi.fn() },
+    ];
+    render(<CommandPalette open onClose={() => {}} commands={list} />);
+    // No keyword is shown before one is what matched.
+    expect(document.querySelector(".pb-palette-keyword")).toBeNull();
+    await user.keyboard("re");
+    const [rename, remove] = screen.getAllByRole("option");
+    expect(rename?.querySelector(".pb-palette-label")).toHaveTextContent("Rename");
+    expect(rename?.querySelector(".pb-palette-keyword")).toBeNull();
+    expect(remove?.querySelector(".pb-palette-label")).toHaveTextContent("Delete the selection");
+    // The label's marks are the label's own: none, as the label did not match.
+    expect(remove?.querySelector(".pb-palette-label mark")).toBeNull();
+    const keyword = remove?.querySelector(".pb-palette-keyword");
+    expect(keyword).toHaveTextContent("also: remove");
+    expect([...(keyword?.querySelectorAll("mark") ?? [])].map((mark) => mark.textContent)).toEqual(["re"]);
+    // A screen reader hears the same words.
+    expect(remove).toHaveAccessibleName(/^Delete the selection\s*also: remove$/);
+    await user.keyboard("{Backspace}{Backspace}del");
+    expect(document.querySelector(".pb-palette-keyword")).toBeNull();
+  });
+
+  it("says the keyword through labels.matchedKeyword", async () => {
+    const user = userEvent.setup();
+    render(
+      <CommandPalette
+        open
+        onClose={() => {}}
+        commands={[{ id: "delete", label: "Löschen", group: "Edit", keywords: ["remove"], run: () => {} }]}
+        labels={{ matchedKeyword: (keyword) => <>auch: {keyword}</> }}
+      />,
+    );
+    await user.keyboard("rem");
+    expect(screen.getByRole("option")).toHaveAccessibleName(/^Löschen\s*auch: remove$/);
+    expect(screen.getByRole("option").querySelector(".pb-palette-keyword mark")).toHaveTextContent("rem");
+  });
+
   it("takes its words through labels, English for the rest", () => {
     const { unmount } = render(
       <CommandPalette
@@ -288,7 +328,7 @@ describe("CommandPalette", () => {
   });
 
   it("keeps touch sizes, stops under reduced motion and keeps the active command under forced colours", () => {
-    expect(css).toMatch(/@media \(hover: none\) and \(pointer: coarse\)[^@]*font-size: 16px/);
+    expect(css).toMatch(/@media \(hover: none\) and \(pointer: coarse\)[^@]*font-size: var\(--pb-text-touch\)/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[^@]*animation: none/);
     expect(css).toMatch(/@media \(forced-colors: active\)[^@]*Highlight/);
   });
@@ -296,7 +336,7 @@ describe("CommandPalette", () => {
   it("writes the active row out whole, and every row on touch, where a tap runs a row before it is active", () => {
     // The rows are measured in Chromium by the LongRows story; here, that the rules are there.
     expect(css).toMatch(
-      /\[aria-selected="true"\] :is\(\.pb-palette-label, \.pb-palette-hint\) \{[^}]*white-space: normal/,
+      /\[aria-selected="true"\] :is\(\.pb-palette-label, \.pb-palette-keyword, \.pb-palette-hint\) \{[^}]*white-space: normal/,
     );
     expect(css).toMatch(
       /@media \(hover: none\) and \(pointer: coarse\)[^@]*\.pb-palette-hint \{[^}]*white-space: normal/,

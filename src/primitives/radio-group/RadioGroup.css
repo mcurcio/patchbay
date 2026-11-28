@@ -48,7 +48,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--pb-space-3);
-  min-height: 28px;
+  min-height: var(--pb-control);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -60,8 +60,8 @@
 
 .pb-radio {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: var(--pb-check);
+  height: var(--pb-check);
   margin: 0;
   accent-color: var(--pb-accent);
   cursor: pointer;
@@ -94,12 +94,12 @@
 /* A finger: a bigger radio, and rows at least 36 px tall with 16 px words. */
 @media (hover: none) and (pointer: coarse) {
   .pb-radio {
-    width: 20px;
-    height: 20px;
+    width: var(--pb-check-touch);
+    height: var(--pb-check-touch);
   }
 
   .pb-radio-row {
-    min-height: 36px;
-    font-size: 16px;
+    min-height: var(--pb-touch-target);
+    font-size: var(--pb-text-touch);
   }
 }

@@ -29,7 +29,7 @@
   gap: var(--pb-space-2);
   box-sizing: border-box;
   width: 100%;
-  min-height: 28px;
+  min-height: var(--pb-control);
   margin: 0;
   padding: var(--pb-space-1) var(--pb-space-2);
   font: inherit;
@@ -88,9 +88,9 @@
 /* On a touch screen each row is a full target, with 16 px words as the editor's are. */
 @media (hover: none) and (pointer: coarse) {
   .pb-diagnostic-go {
-    min-height: 36px;
+    min-height: var(--pb-touch-target);
     align-items: center;
-    font-size: 16px;
+    font-size: var(--pb-text-touch);
   }
 }
 

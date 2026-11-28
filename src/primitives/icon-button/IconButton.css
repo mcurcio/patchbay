@@ -2,9 +2,9 @@
    as in a tool group. On touch, where nothing hovers, it has its line-strong edge at rest, so it can be found
    (docs/foundations.md#density-and-touch, F40); a tool group's frame does that for its own. */
 .pb-button.pb-icon-button {
-  width: 28px;
-  min-width: 28px;
-  height: 28px;
+  width: var(--pb-control);
+  min-width: var(--pb-control);
+  height: var(--pb-control);
   padding: 0;
   background: transparent;
   border-color: transparent;
@@ -46,9 +46,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  font-size: 16px;
+  min-width: var(--pb-glyph);
+  height: var(--pb-glyph);
+  font-size: var(--pb-glyph);
   line-height: 1;
 }
 
@@ -56,9 +56,9 @@
 @media (hover: none) and (pointer: coarse) {
   .pb-button.pb-icon-button,
   .pb-button.pb-icon-button[data-size="sm"] {
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
+    width: var(--pb-touch-target);
+    min-width: var(--pb-touch-target);
+    height: var(--pb-touch-target);
   }
 
   .pb-button.pb-icon-button:not(:disabled, [data-tone="primary"]) {

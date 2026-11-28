@@ -30,7 +30,7 @@
   align-items: center;
   gap: var(--pb-space-2);
   max-width: 100%;
-  min-height: 28px;
+  min-height: var(--pb-control);
   padding: 0 var(--pb-space-2);
   border: 0;
   border-radius: var(--pb-radius-control);
@@ -162,8 +162,8 @@
 /* A finger: a heading button at least 36 px tall with 16 px words. */
 @media (hover: none) and (pointer: coarse) {
   .pb-diff-toggle {
-    min-height: 36px;
-    font-size: 16px;
+    min-height: var(--pb-touch-target);
+    font-size: var(--pb-text-touch);
   }
 }
 

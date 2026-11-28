@@ -55,7 +55,7 @@ describe("Select", () => {
 
   it("is 16 px on a touch screen", () => {
     const touch = /@media \(hover: none\) and \(pointer: coarse\)\s*\{([\s\S]*?)\n\}/.exec(css);
-    expect(touch?.[1]).toMatch(/font-size:\s*16px/);
-    expect(touch?.[1]).toMatch(/min-height:\s*36px/);
+    expect(touch?.[1]).toMatch(/font-size:\s*var\(--pb-text-touch\)/);
+    expect(touch?.[1]).toMatch(/min-height:\s*var\(--pb-touch-target\)/);
   });
 });

@@ -3,7 +3,7 @@
 .pb-text-input {
   box-sizing: border-box;
   width: 100%;
-  min-height: 28px;
+  min-height: var(--pb-control);
   margin: 0;
   padding: var(--pb-space-2) var(--pb-space-3);
   font-family: var(--pb-font-ui);
@@ -49,8 +49,8 @@
 /* A finger: 16 px text (iOS Safari zooms on focusing a smaller field) and a target at least 36 px tall. */
 @media (hover: none) and (pointer: coarse) {
   .pb-text-input {
-    min-height: 36px;
-    font-size: 16px;
+    min-height: var(--pb-touch-target);
+    font-size: var(--pb-text-touch);
   }
 }
 

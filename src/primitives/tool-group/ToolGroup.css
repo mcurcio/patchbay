@@ -16,13 +16,13 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 28px;
-  height: 28px;
+  width: var(--pb-control);
+  height: var(--pb-control);
   margin: 0;
   padding: 0;
   font-family: var(--pb-font-ui);
   /* A text glyph fills the one glyph box, as an SVG Glyph does (docs/foundations.md#glyphs, F50). */
-  font-size: 16px;
+  font-size: var(--pb-glyph);
   line-height: 1;
   color: var(--pb-text);
   background: transparent;
@@ -59,9 +59,9 @@
   .pb-tool-group button,
   .pb-tool-group .pb-button.pb-icon-button,
   .pb-tool-group .pb-button.pb-icon-button[data-size="sm"] {
-    min-width: 40px;
-    width: 40px;
-    height: 40px;
+    min-width: var(--pb-touch-target-packed);
+    width: var(--pb-touch-target-packed);
+    height: var(--pb-touch-target-packed);
   }
 }
 

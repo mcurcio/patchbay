@@ -40,6 +40,6 @@ describe("ToolGroup", () => {
   it("draws a pressed tool in the accent, and its tools 40 px on touch", () => {
     expect(css).toMatch(/button\[aria-pressed="true"\] \{\s*color: var\(--pb-accent\);/);
     const touch = /@media \(hover: none\) and \(pointer: coarse\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
-    expect(touch).toMatch(/width: 40px;\s*height: 40px;/);
+    expect(touch).toMatch(/width: var\(--pb-touch-target-packed\);\s*height: var\(--pb-touch-target-packed\);/);
   });
 });

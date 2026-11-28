@@ -65,8 +65,8 @@ describe("IconButton", () => {
 
   it("is a 36 px target on touch", () => {
     const touch = /@media \(hover: none\) and \(pointer: coarse\)\s*\{([\s\S]*?)\n\}/.exec(css);
-    expect(touch?.[1]).toMatch(/width: 36px/);
-    expect(touch?.[1]).toMatch(/height: 36px/);
+    expect(touch?.[1]).toMatch(/width: var\(--pb-touch-target\)/);
+    expect(touch?.[1]).toMatch(/height: var\(--pb-touch-target\)/);
     // Edged at rest on touch, where nothing hovers, so it can be found.
     expect(touch?.[1]).toMatch(
       /:not\(:disabled, \[data-tone="primary"\]\) \{\s*border-color: var\(--pb-line-strong\);/,

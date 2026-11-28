@@ -150,8 +150,8 @@ describe("DiffView", () => {
 
   it("has a heading button at least 36 px tall with 16 px words on a touch screen", () => {
     const touch = /@media \(hover: none\) and \(pointer: coarse\)\s*\{([\s\S]*?)\n\}/.exec(css);
-    expect(touch?.[1]).toMatch(/\.pb-diff-toggle\s*\{[^}]*min-height:\s*36px/);
-    expect(touch?.[1]).toMatch(/font-size:\s*16px/);
+    expect(touch?.[1]).toMatch(/\.pb-diff-toggle\s*\{[^}]*min-height:\s*var\(--pb-touch-target\)/);
+    expect(touch?.[1]).toMatch(/font-size:\s*var\(--pb-text-touch\)/);
   });
 
   it("turns its chevron on the fast motion token only, which reduced motion zeroes", () => {

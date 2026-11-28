@@ -64,7 +64,7 @@ describe("Checkbox", () => {
 
   it("is a 36 px row with 16 px words on a touch screen", () => {
     const touch = /@media \(hover: none\) and \(pointer: coarse\)\s*\{([\s\S]*?)\n\}/.exec(css);
-    expect(touch?.[1]).toMatch(/min-height:\s*36px/);
-    expect(touch?.[1]).toMatch(/font-size:\s*16px/);
+    expect(touch?.[1]).toMatch(/min-height:\s*var\(--pb-touch-target\)/);
+    expect(touch?.[1]).toMatch(/font-size:\s*var\(--pb-text-touch\)/);
   });
 });

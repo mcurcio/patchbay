@@ -94,11 +94,11 @@ The change tones draw an edit that is queued, not true yet (F10):
   gutter, so their glyphs line up ([`tokens.md`](tokens.md#the-tokens), Code size).
 - **F18. Fields do not make a phone zoom.** On a touch screen (F35) every text field, code boxes
   included, has 16 px text, as iOS zooms the page into a smaller one. **Built:** TextInput, Select,
-  CommandPalette, CodeEditor (`--pb-code-size`).
+  CommandPalette (`--pb-text-touch`), CodeEditor (`--pb-code-size`).
 - **F19. Numbers that change are tabular.** KeyValue values, a toast's count and the gutter's line
   numbers use tabular figures, so they do not jitter. **Built:** their stylesheets.
 - **F20. One line truncates, and the whole is readable elsewhere.** A one-line label (a node's
-  title and line, a port's label, a palette row's label and hint) ends in an ellipsis, and its
+  title and line, a port's label, a palette row's label, keyword line and hint) ends in an ellipsis, and its
   whole text is written out somewhere a person can read it without hovering (U47): a node's in the
   inspector, which the app titles with it; a palette row's in the row itself while it is the
   active one, and in every row on touch, where a tap runs a row before it is active. **Built:**
@@ -108,12 +108,14 @@ The change tones draw an edit that is queued, not true yet (F10):
 ## Space
 
 - **F21. Five steps.** Spacing comes from `--pb-space-1` to `--pb-space-5`
-  ([`tokens.md`](tokens.md#the-tokens), Density). **Not yet:** some paddings and sizes are literals
-  (Pill's and CodeText's paddings, Field's label column, chip and glyph sizes): pb-nx9.24.
+  ([`tokens.md`](tokens.md#the-tokens), Density); a control's height, the glyph box, a tick box,
+  Field's label column, the touch targets and the touch text are size tokens
+  ([`tokens.md`](tokens.md#the-tokens), Sizes). **Not yet:** Pill's and CodeText's paddings are
+  literals: pb-nx9.97.
 - **F22. Control heights.** A control is `size="md"`; `size="sm"` is the compact one for dense
-  rows, `--pb-row` high, and the only density chosen per use; the top bar is `--pb-bar` high
+  rows, `--pb-row` high (md is `--pb-control`), and the only density chosen per use; the top bar is `--pb-bar` high
   ([`components.md`](components.md#rules-every-component-keeps), common props).
-- **F23. Density is a brand's.** A brand may change the spacing steps, `--pb-row` and `--pb-bar`
+- **F23. Density is a brand's.** A brand may change the spacing steps, `--pb-row`, `--pb-control` and `--pb-bar`
   ([`tokens.md`](tokens.md#writing-a-brand)).
 - **F24. Node geometry is fixed.** A node's sizes are constants mirrored by `--pb-node-*` tokens no
   brand may set, so a layout computed in code matches the drawing ([`graph.md`](graph.md#geometry)).
@@ -166,7 +168,7 @@ Reduced motion: [ux-rules](ux-rules.md#reduced-motion).
   `useMediaBreakpoint().touch` in code ([`components.md`](components.md#usemediabreakpoint)).
 - **F36. Targets grow on touch.** On a touch screen every target is at least 36 px, and 40 px in a
   tool group, whose tools sit edge to edge; rows in a list people tap through (the palette's) are
-  40 px. **Built:** every control's stylesheet.
+  40 px (`--pb-touch-target`, `--pb-touch-target-packed`). **Built:** every control's stylesheet.
 - **F37. Handles are the exception.** Ports sit closer than a full target, so a handle's hit area
   grows less, and React Flow's `connectionRadius` finishes a near drop
   ([`graph.md`](graph.md#geometry), Touch).
@@ -206,8 +208,8 @@ Reduced motion: [ux-rules](ux-rules.md#reduced-motion).
   paint ([`components.md`](components.md#usetheme)).
 - **F46. One theme switch.** [`ThemeSwitch`](components.md#actions) cycles system, light and dark,
   named by the choice; an app uses it and its words rather than a switch of its own. **Built:**
-  ThemeSwitch, drawn with a neutral Button. **Not yet:** ThemeSwitch keeps its own theme cycle:
-  pb-nx9.22.
+  ThemeSwitch, drawn with a neutral Button, which asks for `useTheme`'s `nextTheme`, so the two
+  share one cycle.
 - **F47. A brand overrides tokens and adds none,** each override with its reason, and passes the
   contrast check apps run from `/testing` ([`tokens.md`](tokens.md#writing-a-brand)).
 - **F48. React Flow follows the tokens.** Its `--xy-*` variables point at them; its `colorMode` is
