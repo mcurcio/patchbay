@@ -1,0 +1,86 @@
+/* Joined buttons (ButtonGroup.tsx): Buttons edge to edge, their shared edges overlapping by the 1 px line so the
+   group reads as one control, rounded only at the group's two ends (logical corners, so right to left mirrors them).
+   The button hovered, pressed or focused is lifted over its neighbours, so its edge and focus ring are whole. */
+.pb-button-group {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.pb-button-group[aria-orientation="vertical"] {
+  flex-direction: column;
+}
+
+.pb-button-group > .pb-button {
+  border-radius: 0;
+}
+
+.pb-button-group > .pb-button:hover,
+.pb-button-group > .pb-button[aria-pressed="true"] {
+  z-index: 1;
+}
+
+.pb-button-group > .pb-button:focus-visible {
+  z-index: 2;
+}
+
+/* A row: each button after the first overlaps the one before it; the ends are rounded at the start and the end. */
+.pb-button-group:not([aria-orientation="vertical"]) > .pb-button + .pb-button {
+  margin-inline-start: -1px;
+}
+
+.pb-button-group:not([aria-orientation="vertical"]) > .pb-button:first-child {
+  border-start-start-radius: var(--pb-radius-control);
+  border-end-start-radius: var(--pb-radius-control);
+}
+
+.pb-button-group:not([aria-orientation="vertical"]) > .pb-button:last-child {
+  border-start-end-radius: var(--pb-radius-control);
+  border-end-end-radius: var(--pb-radius-control);
+}
+
+/* A column: each button after the first overlaps the one above it; the ends are rounded at the top and the bottom. */
+.pb-button-group[aria-orientation="vertical"] > .pb-button + .pb-button {
+  margin-block-start: -1px;
+}
+
+.pb-button-group[aria-orientation="vertical"] > .pb-button:first-child {
+  border-start-start-radius: var(--pb-radius-control);
+  border-start-end-radius: var(--pb-radius-control);
+}
+
+.pb-button-group[aria-orientation="vertical"] > .pb-button:last-child {
+  border-end-start-radius: var(--pb-radius-control);
+  border-end-end-radius: var(--pb-radius-control);
+}
+
+/* An IconButton in a group has Button's face and edge at rest, as its neighbours do: the group is one control. */
+.pb-button-group > .pb-button.pb-icon-button {
+  background: var(--pb-raised);
+  border-color: var(--pb-line-strong);
+}
+
+.pb-button-group > .pb-button.pb-icon-button:hover:not(:disabled, [aria-busy="true"]),
+.pb-button-group > .pb-button.pb-icon-button[aria-pressed="true"] {
+  background: var(--pb-sunken);
+}
+
+.pb-button-group > .pb-button.pb-icon-button:disabled {
+  background: var(--pb-raised);
+  border-color: var(--pb-line);
+}
+
+/* Forced colours: a pressed button is outlined in the system's highlight, as a tool group's is, so the choice does not
+   rest on the face's colour the system replaced. */
+@media (forced-colors: active) {
+  .pb-button-group > .pb-button[aria-pressed="true"]:not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  .pb-button-group > .pb-button.pb-icon-button {
+    border-color: ButtonText;
+  }
+}

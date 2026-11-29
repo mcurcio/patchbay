@@ -63,7 +63,7 @@ Common prop names mean the same everywhere:
 | `className` | Added to the component's own `pb-` class, never replacing it |
 
 Components built on a native element (`Button`, `TextInput`, `Select`, `Checkbox`, `Switch`, `Field`,
-`Splitter`, `Toolbar`, `Panel`, `Spinner`, `ThemeSwitch`, `Disclosure` to its root `div`, and `RadioGroup` to its fieldset) pass
+`Splitter`, `Toolbar`, `ButtonGroup`, `Panel`, `Spinner`, `ThemeSwitch`, `Disclosure` to its root `div`, and `RadioGroup` to its fieldset) pass
 every other native prop through, `ref` included (React 19's `ref` as a prop).
 
 ## Icons (`/icons`)
@@ -106,6 +106,32 @@ is `DeleteGlyph`, the trash ([`icons.md`](icons.md#one-meaning-one-icon)). A gly
 hovered, pressed or toned; 36 px on touch, edged in `--pb-line-strong` at rest there (not when
 disabled), as nothing hovers ([F40](foundations.md#density-and-touch)); 40 px in a `ToolGroup`,
 whose frame is the edge.
+
+**`ButtonGroup`**: buttons joined as one control (a node's run actions, a view's segmented choice),
+drawn edge to edge, their shared edges overlapping by the 1 px line and only the group's two ends
+rounded. `label` (required: the group's name), `orientation?: "horizontal" | "vertical"` (a row,
+the default, or a column), `children` (the app's `Button`s or `IconButton`s), or, for a segmented
+choice of one, `options: { value, label, name?, title?, disabled? }[]` (each drawn as a `Button`;
+`label` is its words or a glyph, `name` its accessible name when the label is a glyph alone) with
+`value` (the pressed option's value; one no option has presses none), `onChange?(value)` and
+`size?` (the options' size); given `options`, `children` are not drawn. Native `div` props pass
+through, `ref` included.
+
+- **One tab stop:** it is a `role="toolbar"` with `Toolbar`'s roving tab stop and keys (the
+  arrows, swapped in right-to-left text, wrapping; Home and End; disabled buttons passed over;
+  the button focused last keeps the stop), so a screen reader says the arrow keys work. A
+  segmented group gives the stop to the pressed option until another button has had the focus.
+- **Segmented:** each option says `aria-pressed`, `true` on the `value`'s, drawn as a pressed
+  `Button` (the accent on the sunken face). A press on another asks `onChange` and nothing changes
+  until the app passes the new `value`; a press on the pressed one asks nothing, so one stays
+  picked. The arrows move the focus, never the choice (as a toolbar's toggle buttons, not a radio
+  group's arrows); Space or Enter picks.
+- **Look:** the button hovered, pressed or focused is lifted over its neighbours, so its edge and
+  its 2 px focus ring are whole. An `IconButton` in a group has `Button`'s face and edge at rest,
+  as its neighbours do. Corners and the overlap are logical, so right-to-left text mirrors the
+  group. On touch each button is at least 36 px tall, as every `Button`. Under forced colours a
+  pressed button is outlined in `Highlight` inside its edge, so the choice does not rest on the
+  face the system replaced.
 
 **`CloseGlyph`**: the close glyph, a cross in the current text colour, hidden from screen readers.
 It is the one look for Close (what the person opened: a dialog, a sheet, the inspector) and Dismiss
@@ -459,7 +485,7 @@ inspector"), `edge?: "start" | "end"` (which edge of the pane it sits on, `start
   The item focused last, by key or by pointer, keeps the stop, and it is kept as items come, go or
   are disabled.
 - Items are its enabled buttons, links, inputs, selects and text areas, and elements with role
-  button, checkbox, radio, menuitem or switch.
+  button, checkbox, radio, menuitem or switch. `ButtonGroup` shares this roving tab stop and these keys.
 
 **`ToolGroup`**: a `Toolbar` drawn as one raised, edged, shadowed frame of square tools, as a
 canvas's zoom, fit and minimap. Its tools are `IconButton`s (or plain buttons named by

@@ -2,6 +2,7 @@
 // emits them together as dist/primitives.css, which dist/primitives.js imports itself.
 export * from "./badge";
 export * from "./button";
+export * from "./button-group";
 export * from "./checkbox";
 export * from "./dialog";
 export * from "./disclosure";
