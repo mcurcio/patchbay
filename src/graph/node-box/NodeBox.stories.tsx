@@ -3,10 +3,14 @@ import "@xyflow/react/dist/style.css";
 import { type Edge, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState } from "@xyflow/react";
 import { expect, waitFor } from "storybook/test";
 import type { LiveSubscribe } from "../../hooks";
-import { Badge, Button, Pill } from "../../primitives";
+import { useState } from "react";
+import { Badge, Button, Knob, type KnobProps, Pill, Switch } from "../../primitives";
 import { type BoxNode, StoryCanvas, storyNodeTypes } from "../../test/story-canvas";
 import { tokenColor } from "../../test/token-color";
+import { underTouch } from "../../test/touch-rules";
+import { Lamp } from "../lamp";
 import { Meter } from "../meter";
+import { ReductionMeter } from "../reduction-meter";
 import { nodeBoxSize } from "./geometry";
 import { NodeBox, type NodeBoxProps, type PortSpec } from "./NodeBox";
 
@@ -16,6 +20,55 @@ function steady(peakDb: number, rmsDb: number) {
   const subscribe: LiveSubscribe = () => () => undefined;
   return { subscribe, read: () => value };
 }
+
+/** A reading that stays put, for a row of readings. */
+function held<T>(value: T) {
+  const subscribe: LiveSubscribe = () => () => undefined;
+  return { subscribe, read: () => value };
+}
+
+/** A knob whose value the story holds, as an app does. */
+function HeldKnob(props: Omit<KnobProps, "onChange">) {
+  const [value, setValue] = useState(props.value);
+  return <Knob {...props} value={value} onChange={setValue} onCancel={setValue} />;
+}
+
+/** A switch whose state the story holds. */
+function HeldSwitch({ label, checked }: { label: string; checked: boolean }) {
+  const [on, setOn] = useState(checked);
+  return <Switch aria-label={label} checked={on} onChange={setOn} />;
+}
+
+/** A row of controls: three knobs and a switch. */
+const controlsRow = (
+  <>
+    <HeldKnob
+      label="level"
+      value={-6}
+      min={-60}
+      max={12}
+      taper="db"
+      decimals={1}
+      unit="dB"
+      minIsSilence
+      resetValue={0}
+    />
+    <HeldKnob label="mix" value={0.5} resetValue={0.5} />
+    <HeldKnob label="width" value={1} min={0} max={2} decimals={2} />
+    <HeldSwitch label="hold" checked={false} />
+  </>
+);
+
+/** A processing node with a row of controls under its ports. */
+const controlsNode: BoxNode["data"] = {
+  title: "Stage 1",
+  subtitle: "processor",
+  tone: "ok",
+  inputs: [{ id: "in", label: "in" }],
+  outputs: [{ id: "out", label: "out" }],
+  controls: controlsRow,
+  footer: <Badge tone="muted">idle</Badge>,
+};
 
 const node = (id: string, x: number, y: number, data: BoxNode["data"], selected = false): BoxNode => ({
   id,
@@ -63,6 +116,60 @@ const stagedNode: BoxNode["data"] = {
   outputs: [{ id: "out", label: "out", typeLabel: "audio" }],
 };
 
+/** The reading node: three inputs, one output, and two rows of readings below every port, one with no reading. */
+const readingNode: BoxNode["data"] = {
+  title: "squeeze-1",
+  subtitle: "reducer",
+  tone: "ok",
+  inputs: [
+    { id: "a", label: "a" },
+    { id: "b", label: "b" },
+    { id: "key", label: "key" },
+  ],
+  outputs: [{ id: "out", label: "out", trailing: <Meter {...steady(-6, -12)} label="out level" /> }],
+  meters: [
+    {
+      id: "reduction",
+      label: "reduction",
+      trailing: <ReductionMeter {...held(6)} label="reduction" />,
+    },
+    { id: "open", label: "open", trailing: <Lamp {...held(true)} label="open" /> },
+    { id: "held", label: "held", muted: true, trailing: <Lamp {...held(null)} label="held" /> },
+  ],
+};
+
+/** A node waiting on the person: a code to enter elsewhere, in the callout, with its copy button. */
+const calloutNode: BoxNode["data"] = {
+  title: "link-1",
+  subtitle: "link",
+  tone: "accent",
+  status: <Pill tone="accent" label="pairing" pulse />,
+  line: "Waiting to be paired",
+  callout: (
+    <>
+      Enter <code style={{ fontFamily: "var(--pb-font-code)" }}>4821-7093</code> on the other device
+    </>
+  ),
+  calloutCopy: "4821-7093",
+  outputs: [{ id: "out", label: "out" }],
+};
+
+/** Gives the page a clipboard that takes a write (kept here) or refuses it, so no story needs a permission. */
+function stubClipboard(accepts: boolean): { written: string[] } {
+  const written: string[] = [];
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: {
+      writeText: (text: string) => {
+        if (!accepts) return Promise.reject(new DOMException("refused", "NotAllowedError"));
+        written.push(text);
+        return Promise.resolve();
+      },
+    },
+  });
+  return { written };
+}
+
 const meta = {
   title: "Graph/NodeBox",
   component: NodeBox,
@@ -75,6 +182,7 @@ const meta = {
     footer: { control: false },
     inputs: { control: false },
     outputs: { control: false },
+    meters: { control: false },
   },
   render: ({ selected, ...args }) => <StoryCanvas nodes={[node("n", 0, 0, args, selected)]} />,
 } satisfies Meta<typeof NodeBox>;
@@ -100,6 +208,46 @@ export const StagedEdit: Story = {
     await expect(canvas.getByText("added")).toHaveClass("pb-badge");
     await expect(box.querySelector('[data-handleid="in"]')).toHaveAttribute("data-hint", "ok");
     await expect(box.querySelector('[data-handleid="side"]')).toHaveAttribute("title", "Takes control, not audio");
+  },
+};
+
+/** Rows of readings below every port row, after the outputs, before the footer: a reduction bar and two lamps. */
+export const Meters: Story = {
+  args: readingNode,
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByRole("group", { name: "squeeze-1" });
+    const ports = canvasElement.querySelector(".pb-node-ports");
+    const kinds = [...(ports?.children ?? [])].map((row) => row.className);
+    await expect(kinds).toEqual([
+      "pb-port-row",
+      "pb-port-row",
+      "pb-port-row",
+      "pb-port-row",
+      "pb-meter-row",
+      "pb-meter-row",
+      "pb-meter-row",
+    ]);
+    await expect(canvas.getByRole("img", { name: "open: on" })).toBeInTheDocument();
+    await expect(canvas.getByRole("img", { name: "held: no reading" })).toBeInTheDocument();
+  },
+};
+
+/** Side by side: the rows of readings below both columns, each the box's width. */
+export const MetersSideBySide: Story = {
+  args: { ...readingNode, ports: "side-by-side" },
+  play: async ({ canvasElement }) => {
+    const box = await waitFor(() => {
+      const found = canvasElement.querySelector<HTMLElement>(".pb-node-box");
+      if (found === null) throw new Error("no node yet");
+      return found;
+    });
+    const columns = [...box.querySelectorAll(".pb-node-column")].map((column) => column.getBoundingClientRect());
+    const lowest = Math.max(...columns.map((column) => column.bottom));
+    for (const row of box.querySelectorAll(".pb-meter-row")) {
+      const rect = row.getBoundingClientRect();
+      await expect(rect.top).toBeGreaterThanOrEqual(lowest);
+      await expect(rect.width).toBe(box.offsetWidth);
+    }
   },
 };
 
@@ -187,6 +335,78 @@ export const Line: Story = {
   args: { ...levelNode, tone: "warn", line: "Waiting for the upstream source to start sending a signal" },
 };
 
+/**
+ * A callout: a banner row under the line for a value the person must act on, between accent rules, with a copy button
+ * at its end; a press copies the value without moving the node, and says Copied.
+ */
+export const Callout: Story = {
+  args: calloutNode,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const clipboard = stubClipboard(true);
+    const box = await canvas.findByRole("group", { name: "link-1" });
+    const row = box.querySelector<HTMLElement>(".pb-node-callout");
+    if (row === null) throw new Error("no callout");
+    await expect(row.offsetHeight).toBe(36);
+    await expect(getComputedStyle(row).borderTopColor).toBe(tokenColor(canvasElement, "accent"));
+    await expect(box.offsetHeight).toBe(
+      nodeBoxSize({ inputs: 0, outputs: 1, ports: "stacked", line: true, callout: true, footer: false }).height,
+    );
+    const flowNode = canvasElement.querySelector<HTMLElement>('[data-id="n"]');
+    const before = flowNode?.style.transform;
+    await userEvent.click(canvas.getByRole("button", { name: "Copy" }));
+    await waitFor(() => expect(clipboard.written).toEqual(["4821-7093"]));
+    await expect(canvasElement.querySelector(".pb-copy-button-announce")).toHaveTextContent("Copied");
+    await expect(flowNode?.style.transform).toBe(before);
+  },
+};
+
+/** The callout under the example harbor brand in dark. */
+export const CalloutHarborDark: Story = { ...Callout, globals: { brand: "harbor", theme: "dark" } };
+
+/** And under the example ember brand in light. */
+export const CalloutEmberLight: Story = { ...Callout, globals: { brand: "ember", theme: "light" } };
+
+/** The clipboard refuses: the callout's words are selected instead, to copy with the keyboard. */
+export const CalloutRefused: Story = {
+  args: calloutNode,
+  play: async ({ canvas, userEvent }) => {
+    stubClipboard(false);
+    await userEvent.click(await canvas.findByRole("button", { name: "Copy" }));
+    await waitFor(() => expect(window.getSelection()?.toString()).toBe("Enter 4821-7093 on the other device"));
+  },
+};
+
+/** On touch the copy button is a full 36 px target, the row's height, and the box keeps its size. */
+export const CalloutTouch: Story = {
+  args: calloutNode,
+  play: async ({ canvas }) => {
+    const box = await canvas.findByRole("group", { name: "link-1" });
+    const height = box.offsetHeight;
+    await underTouch(async () => {
+      const button = canvas.getByRole("button", { name: "Copy" }).getBoundingClientRect();
+      const row = box.querySelector(".pb-node-callout")?.getBoundingClientRect();
+      await expect(button.height).toBeGreaterThanOrEqual(36);
+      await expect(button.top).toBeGreaterThanOrEqual(row?.top ?? 0);
+      await expect(button.bottom).toBeLessThanOrEqual(row?.bottom ?? 0);
+      await expect(box.offsetHeight).toBe(height);
+    });
+  },
+};
+
+/**
+ * In right-to-left text (React Flow's canvas lays itself out left to right, so the app sets `dir` on the box) the copy
+ * button sits at the callout's inline end, on the left.
+ */
+export const CalloutRightToLeft: Story = {
+  args: { ...calloutNode, dir: "rtl" },
+  play: async ({ canvas }) => {
+    const box = await canvas.findByRole("group", { name: "link-1" });
+    const button = canvas.getByRole("button", { name: "Copy" }).getBoundingClientRect();
+    const text = box.querySelector(".pb-node-callout-text")?.getBoundingClientRect();
+    await expect(button.right <= (text?.left ?? 0)).toBe(true);
+  },
+};
+
 /** A layout it does not know is stacked. */
 export const UnknownLayout: Story = { args: { ...stagedNode, ports: "diagonal" } };
 
@@ -261,11 +481,67 @@ export const GrowingPorts: Story = {
   },
 };
 
+/**
+ * A row of controls under the ports: the knobs and the switch are the row's, so a drag on a knob turns it and leaves
+ * the node where it is, and its keys (an arrow, Delete as its reset) never move or delete the node.
+ */
+export const Controls: Story = {
+  render: () => <StoryCanvas height={280} nodes={[node("stage", 24, 24, controlsNode, true)]} />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const level = await canvas.findByRole("slider", { name: "level" });
+    const row = canvasElement.querySelector(".pb-node-controls");
+    await expect(row).toHaveClass("nodrag", "nopan", "nokey");
+    const flowNode = canvasElement.querySelector<HTMLElement>('[data-id="stage"]');
+    if (flowNode === null || row === null) throw new Error("no node");
+    const before = flowNode.style.transform;
+    const dial = level.closest(".pb-knob")?.querySelector(".pb-knob-body");
+    if (dial === null || dial === undefined) throw new Error("no dial");
+    const box = dial.getBoundingClientRect();
+    const at = (type: string, clientY: number) =>
+      dial.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          isPrimary: true,
+          clientX: box.left + box.width / 2,
+          clientY,
+        }),
+      );
+    at("pointerdown", box.top + box.height / 2);
+    at("pointermove", box.top + box.height / 2 - 30);
+    at("pointerup", box.top + box.height / 2 - 30);
+    await waitFor(() => expect(level).not.toHaveAttribute("aria-valuetext", "-6.0 dB"));
+    await expect(flowNode.style.transform).toBe(before);
+    level.focus();
+    await userEvent.keyboard("{ArrowLeft}{Delete}");
+    await expect(level).toHaveAttribute("aria-valuetext", "0.0 dB");
+    await expect(flowNode.style.transform).toBe(before);
+    await expect(canvasElement.querySelector('[data-id="stage"]')).not.toBeNull();
+    await userEvent.click(canvas.getByRole("switch", { name: "hold" }));
+    await expect(canvas.getByRole("switch", { name: "hold" })).toBeChecked();
+  },
+};
+
 /** Shapes whose rendered size is checked against nodeBoxSize, the formula layout code uses. */
 const measured: { id: string; data: BoxNode["data"] }[] = [
   { id: "bare", data: { title: "bare" } },
   { id: "level", data: levelNode },
   { id: "staged", data: stagedNode },
+  { id: "reading", data: readingNode },
+  { id: "controls", data: controlsNode },
+  { id: "callout", data: calloutNode },
+  { id: "controlsOnly", data: { title: "dial-2", subtitle: "control", controls: controlsRow } },
+  { id: "readingSide", data: { ...readingNode, ports: "side-by-side", footer: <Badge tone="muted">idle</Badge> } },
+  {
+    id: "readingsOnly",
+    data: {
+      title: "probe-1",
+      subtitle: "reader",
+      meters: [{ id: "on", label: "on", trailing: <Lamp {...held(false)} label="on" /> }],
+    },
+  },
   {
     id: "stacked",
     data: {
@@ -281,25 +557,49 @@ const measured: { id: string; data: BoxNode["data"] }[] = [
       width: 200,
     },
   },
+  {
+    id: "everyRow",
+    data: {
+      ...calloutNode,
+      inputs: readingNode.inputs,
+      ports: "side-by-side",
+      meters: readingNode.meters,
+      controls: controlsRow,
+      footer: <Badge tone="muted">idle</Badge>,
+      width: 280,
+    },
+  },
 ];
 
-function shapeOf(data: Pick<NodeBoxProps, "inputs" | "outputs" | "ports" | "line" | "footer" | "width">) {
+function shapeOf(
+  data: Pick<
+    NodeBoxProps,
+    "inputs" | "outputs" | "ports" | "meters" | "line" | "callout" | "controls" | "footer" | "width"
+  >,
+) {
   return {
     inputs: data.inputs?.length ?? 0,
     outputs: data.outputs?.length ?? 0,
     ports: data.ports ?? "stacked",
+    meters: data.meters?.length ?? 0,
     line: data.line !== undefined,
+    callout: data.callout !== undefined,
+    controls: data.controls !== undefined,
     footer: data.footer !== undefined,
     width: data.width,
   };
 }
 
-/** A level node, a staged edit, a bare box and a stacked one with a line and a footer, each measured. */
+/**
+ * A level node, a staged edit, reading nodes (stacked, side by side, and rows of readings with no ports), nodes with a
+ * controls row (under ports, and alone), a bare box, a stacked one with a line and a footer, and one with every row at
+ * once (line, callout, ports side by side, readings, controls and footer), each measured.
+ */
 export const All: Story = {
   render: () => (
     <StoryCanvas
-      height={460}
-      nodes={measured.map(({ id, data }, index) => node(id, (index % 2) * 300, Math.floor(index / 2) * 200, data))}
+      height={1080}
+      nodes={measured.map(({ id, data }, index) => node(id, (index % 2) * 300, Math.floor(index / 2) * 260, data))}
     />
   ),
   play: async ({ canvasElement }) => {

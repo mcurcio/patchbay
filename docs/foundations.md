@@ -76,8 +76,9 @@ The change tones draw an edit that is queued, not true yet (F10):
   Badge's word, NodeBox's change badge and struck title, DiffView's `+` and `-`, CodeEditor's
   and DiagnosticList's severity icons, PortRow's accepting handle growing. A wire's change tone is
   always dashed; an `err` or `refused` wire carries a label, or its reason in the inspector; a
-  KeyValue value's tone adds a dot, as Pill's. **Built:** Pill, Badge, NodeBox, DiffView,
-  CodeEditor, DiagnosticList, PortRow, KeyValue, Wire (a change tone dashed whatever `dashed` says). **The app's:**
+  KeyValue value's tone adds a dot, as Pill's; a lamp's on, off and no reading are three shapes, and its
+  name says the state. **Built:** Pill, Badge, NodeBox, DiffView,
+  CodeEditor, DiagnosticList, PortRow, KeyValue, Wire (a change tone dashed whatever `dashed` says), Lamp. **The app's:**
   the words of an `err` or `refused` wire, as its `label` or, for a longer reason, in the
   inspector when it is selected.
 
@@ -174,11 +175,12 @@ Reduced motion: [ux-rules](ux-rules.md#reduced-motion).
   grows less, and React Flow's `connectionRadius` finishes a near drop
   ([`graph.md`](graph.md#geometry), Touch).
 - **F38. A small mark keeps its size.** Its hit area grows to a full target and its drawing does
-  not: a splitter's bar, a gutter mark ([`components.md`](components.md#layout), Splitter;
-  [`components.md`](components.md#code), CodeEditor).
+  not: a splitter's bar, a gutter mark, a reference chip in a line of text
+  ([`components.md`](components.md#layout), Splitter; [`components.md`](components.md#code), CodeEditor;
+  [`components.md`](components.md#actions), EntityLink).
 - **F39. The component draws its own press.** Pressable things set
   `-webkit-tap-highlight-color: transparent`. **Built:** Button (and so IconButton and ThemeSwitch),
-  ToolGroup, Checkbox, RadioGroup, Splitter, DiffView.
+  ToolGroup, Checkbox, RadioGroup, Splitter, DiffView, Disclosure, EntityLink.
 - **F40. A target can be found without hover.** On touch, an IconButton has its `line-strong` edge
   at rest and a Splitter draws its grip (a short bar) at rest. **Built:** IconButton, Splitter
   ([`components.md`](components.md#actions), IconButton; [`components.md`](components.md#layout),

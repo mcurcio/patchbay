@@ -17,7 +17,7 @@ import {
   tokenSets,
   tokensInForce,
 } from "../testing/brand-css";
-import { checkBrandContrast } from "../testing";
+import { checkBrandContrast, contrastRatio } from "../testing";
 import tokensCss from "./tokens.css?raw";
 import baseCss from "./base.css?raw";
 
@@ -167,6 +167,26 @@ describe("contrast", () => {
 
   it.each(cases)("keeps every text at 4.5:1 on what it is drawn on, light and dark: $name", ({ name, css }) => {
     expect(checkBrandContrast(css, name).map((failure) => failure.message)).toEqual([]);
+  });
+});
+
+// A reduction bar is the only mark of its amount (the numbers are the tooltip's and the inspector's), so it keeps
+// WCAG 2's 3:1 for a graphic against the track it is drawn in and the box around it (docs/graph.md#reductionmeter).
+describe("the reduction bar", () => {
+  const cases = [{ name: "base", sets: null }, ...brands.map((brand) => ({ name: brand.name, sets: brand }))];
+  const themes = ["light", "dark", "system dark"] as const;
+
+  it.each(cases)("keeps 3:1 on the track and the box, light and dark: $name", ({ sets }) => {
+    const low: string[] = [];
+    for (const theme of themes) {
+      const tokens = tokensInForce(base, sets, theme);
+      const value = (name: string) => resolveToken(tokens, tokens.get(name) ?? "");
+      for (const on of ["--pb-sunken", "--pb-raised"]) {
+        const ratio = contrastRatio(value("--pb-meter-reduction"), value(on));
+        if (!(ratio >= 3)) low.push(`${theme}: --pb-meter-reduction on ${on} is ${ratio.toFixed(2)}:1`);
+      }
+    }
+    expect(low).toEqual([]);
   });
 });
 

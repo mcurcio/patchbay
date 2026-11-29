@@ -1,0 +1,107 @@
+/* A collapsible section (Disclosure.tsx): a full-width header button, its chevron then its words, with the actions at
+   the far end; the body below it while open. The chevron points to the inline end while closed (mirrored right to
+   left) and turns down while open, at --pb-motion-fast (at once under reduced motion, as the token is zeroed there). */
+.pb-disclosure {
+  box-sizing: border-box;
+  min-width: 0;
+  font-family: var(--pb-font-ui);
+  font-size: var(--pb-text-md);
+  color: var(--pb-text);
+}
+
+.pb-disclosure-header {
+  display: flex;
+  align-items: center;
+  gap: var(--pb-space-2);
+  min-width: 0;
+}
+
+.pb-disclosure-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+}
+
+.pb-disclosure-button {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--pb-space-2);
+  inline-size: 100%;
+  min-width: 0;
+  min-height: var(--pb-control);
+  margin: 0;
+  padding: 0 var(--pb-space-2);
+  border: 0;
+  border-radius: var(--pb-radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pb-disclosure-button:hover {
+  background: var(--pb-sunken);
+}
+
+.pb-disclosure-button:focus-visible {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: 2px;
+}
+
+.pb-disclosure-title {
+  min-width: 0;
+}
+
+.pb-disclosure-chevron {
+  color: var(--pb-muted);
+  transition: transform var(--pb-motion-fast) ease-out;
+}
+
+/* Closed, it points to the inline end: left in right-to-left text. */
+.pb-disclosure-chevron:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* Open, it points down, whichever the direction. */
+.pb-disclosure-button[aria-expanded="true"] > .pb-disclosure-chevron {
+  transform: rotate(90deg);
+}
+
+.pb-disclosure-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--pb-space-2);
+}
+
+/* The body lines up with the words, past the chevron. */
+.pb-disclosure-body {
+  padding-block: var(--pb-space-2);
+  padding-inline-start: calc(var(--pb-space-2) * 2 + var(--pb-glyph));
+}
+
+.pb-disclosure-body[hidden] {
+  display: none;
+}
+
+/* A finger: a target at least 36 px tall, and 16 px words. */
+@media (hover: none) and (pointer: coarse) {
+  .pb-disclosure-button {
+    min-height: var(--pb-touch-target);
+    font-size: var(--pb-text-touch);
+  }
+}
+
+/* Forced colours: the focus ring in the system's text colour. */
+@media (forced-colors: active) {
+  .pb-disclosure-button:focus-visible {
+    outline-color: CanvasText;
+  }
+}

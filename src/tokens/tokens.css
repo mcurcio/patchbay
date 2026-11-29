@@ -38,11 +38,13 @@
   --pb-removed: #c42020;
   --pb-renamed: #7c3aed;
 
-  /* Meters: the bar's three zones and the peak tick. */
+  /* Meters: the bar's three zones and the peak tick, and a reduction bar (an amount taken away), at 3:1 on the track
+     and the box. */
   --pb-meter-low: #40c057;
   --pb-meter-mid: #fab005;
   --pb-meter-hot: #fa5252;
   --pb-meter-peak: #2b8a3e;
+  --pb-meter-reduction: #e8590c;
 
   /* Code: a code box and its highlighter's token colours. */
   --pb-code-surface: var(--pb-raised);
@@ -101,9 +103,11 @@
   --pb-node-width: 240px;
   --pb-node-header: 46px;
   --pb-node-line: 22px;
+  --pb-node-callout: 36px;
   --pb-node-row: 22px;
   --pb-node-pad: 8px;
   --pb-node-footer: 28px;
+  --pb-node-controls: 68px;
   --pb-node-handle: 10px;
   --pb-node-handle-hit: 20px;
 
@@ -143,6 +147,7 @@
     --pb-meter-mid: #ffd43b;
     --pb-meter-hot: #ff8787;
     --pb-meter-peak: #b2f2bb;
+    --pb-meter-reduction: #ff922b;
     --pb-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
     --pb-shadow-lifted: 0 4px 12px rgb(0 0 0 / 0.6);
     --pb-code-directive: #74c0fc;
@@ -182,6 +187,7 @@
   --pb-meter-mid: #ffd43b;
   --pb-meter-hot: #ff8787;
   --pb-meter-peak: #b2f2bb;
+  --pb-meter-reduction: #ff922b;
   --pb-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
   --pb-shadow-lifted: 0 4px 12px rgb(0 0 0 / 0.6);
   --pb-code-directive: #74c0fc;

@@ -1,0 +1,133 @@
+/* A table (DataTable.tsx): a box that scrolls both ways round a native table. The header row sticks to the box's top
+   and the first column to its inline start (the right in right-to-left text), each on the surface so what scrolls
+   under it is hidden; their corner sits over both. Rows are parted by the line, the header by the strong line. The
+   cells' edges are their own (border-collapse: separate), so a stuck cell keeps its edge. */
+.pb-data-table {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--pb-surface);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-control);
+  color: var(--pb-text);
+  font-family: var(--pb-font-ui);
+  font-size: var(--pb-text-md);
+}
+
+/* The box is a tab stop while it overflows (useScrollFocus): its focus ring sits inside it. */
+.pb-data-table:focus-visible {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: -2px;
+}
+
+.pb-data-table-table {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-data-table-caption {
+  padding: var(--pb-space-2) var(--pb-space-3);
+  font-weight: 600;
+  text-align: start;
+}
+
+/* A hidden caption is kept for screen readers only. */
+.pb-data-table-caption[data-hidden] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pb-data-table th,
+.pb-data-table td {
+  padding: var(--pb-space-2) var(--pb-space-3);
+  text-align: start;
+  vertical-align: middle;
+  background: var(--pb-surface);
+  border-block-end: 1px solid var(--pb-line);
+}
+
+.pb-data-table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.pb-data-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  color: var(--pb-muted);
+  font-size: var(--pb-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  border-block-end-color: var(--pb-line-strong);
+}
+
+.pb-data-table th[scope="row"] {
+  font-weight: 600;
+}
+
+/* The first column sticks to the inline start, edged at its end so the cells sliding under it are parted from it. */
+.pb-data-table tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  border-inline-end: 1px solid var(--pb-line);
+}
+
+.pb-data-table thead tr > :first-child {
+  z-index: 3;
+}
+
+.pb-data-table [data-align="end"] {
+  text-align: end;
+}
+
+.pb-data-table [data-align="center"] {
+  text-align: center;
+}
+
+/* A muted row: there, but not in use. */
+.pb-data-table tr[data-muted] > * {
+  color: var(--pb-muted);
+}
+
+.pb-data-table-empty > td {
+  color: var(--pb-muted);
+  text-align: start;
+}
+
+/* The empty line is one cell across every column: it does not stick. */
+.pb-data-table tr.pb-data-table-empty > :first-child {
+  position: static;
+  border-inline-end: 0;
+}
+
+.pb-data-table[data-size="sm"] {
+  font-size: var(--pb-text-sm);
+}
+
+.pb-data-table[data-size="sm"] th,
+.pb-data-table[data-size="sm"] td {
+  padding: var(--pb-space-1) var(--pb-space-2);
+}
+
+/* Forced colours: the edges and the header's line in the system's text colour, so the stuck parts stay parted. */
+@media (forced-colors: active) {
+  .pb-data-table,
+  .pb-data-table th,
+  .pb-data-table td {
+    border-color: CanvasText;
+  }
+
+  .pb-data-table:focus-visible {
+    outline-color: CanvasText;
+  }
+}

@@ -285,9 +285,10 @@ are F10's:
 - **U68. Edges are logical.** Start and end follow the text direction: Splitter `edge`, Sheet
   `side`, Toaster placements, stripes on the inline start, paddings and margins.
   **Built:** Splitter, Sheet, Toaster, Banner, Panel's header actions, Dialog's head, Pill's padding
-  (the dot's side), DiffView's lines, CodeEditor's gutter and text, each with a `RightToLeft` story.
+  (the dot's side), DiffView's lines, CodeEditor's gutter and text, Fader's min end, each with a
+  `RightToLeft` story.
 - **U69. Direction is read at the moment of use** (a key press, a drag's start), so a page that
-  changes `dir` is followed. **Built:** Splitter.
+  changes `dir` is followed. **Built:** Splitter, Fader.
 - **U70. Handles stay physical.** Inputs on the left and outputs on the right, as React Flow's
   positions are; the row's words follow their handle. **Built:** PortRow, NodeBox, under `dir="rtl"`
   in any language, as the build keeps their `:dir()` selectors ([`README.md`](../README.md#browsers)).

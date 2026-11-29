@@ -1,0 +1,39 @@
+/* A number field with steppers (NumberStepper.tsx): a TextInput between a minus and a plus IconButton, its unit after
+   it, and its reason under the row while disabled or read-only. */
+.pb-number-stepper {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--pb-space-1);
+  max-inline-size: 100%;
+  font-family: var(--pb-font-ui);
+  font-size: var(--pb-text-sm);
+  color: var(--pb-text);
+}
+
+.pb-number-stepper-row {
+  display: flex;
+  align-items: center;
+  gap: var(--pb-space-1);
+}
+
+.pb-number-stepper-input.pb-text-input {
+  flex: 1 1 auto;
+  inline-size: 9ch;
+  min-inline-size: 5ch;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.pb-number-stepper-button {
+  flex: none;
+}
+
+.pb-number-stepper-unit {
+  flex: none;
+  color: var(--pb-muted);
+  white-space: nowrap;
+}
+
+.pb-number-stepper-reason {
+  color: var(--pb-muted);
+}

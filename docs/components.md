@@ -57,13 +57,13 @@ Common prop names mean the same everywhere:
 | `size` | `md` (the default) or `sm`, the compact one for dense rows |
 | `label` | The accessible name, or the words a screen reader reads (`Pill`'s and `Checkbox`'s are also shown) |
 | `labels` | The component's own words, a partial object over its English defaults ([rule 8](#rules-every-component-keeps)) |
-| `title` | On `Dialog`, `Sheet`, `Panel` and `NodeBox`, the heading that also names it; elsewhere the native hover tooltip |
+| `title` | On `Dialog`, `Sheet`, `Panel` and `NodeBox`, the heading that also names it, and on `Disclosure` the header button's words; elsewhere the native hover tooltip |
 | `actions` | A slot at the far end of a header, or the foot of a dialog |
 | `open`, `onClose` | Shown or not, held by the app; `onClose` asks the app to set `open` to false |
 | `className` | Added to the component's own `pb-` class, never replacing it |
 
-Components built on a native element (`Button`, `TextInput`, `Select`, `Checkbox`, `Field`,
-`Splitter`, `Toolbar`, `Panel`, `Spinner`, `ThemeSwitch`, and `RadioGroup` to its fieldset) pass
+Components built on a native element (`Button`, `TextInput`, `Select`, `Checkbox`, `Switch`, `Field`,
+`Splitter`, `Toolbar`, `ButtonGroup`, `Panel`, `Spinner`, `ThemeSwitch`, `Disclosure` to its root `div`, and `RadioGroup` to its fieldset) pass
 every other native prop through, `ref` included (React 19's `ref` as a prop).
 
 ## Icons (`/icons`)
@@ -106,6 +106,73 @@ is `DeleteGlyph`, the trash ([`icons.md`](icons.md#one-meaning-one-icon)). A gly
 hovered, pressed or toned; 36 px on touch, edged in `--pb-line-strong` at rest there (not when
 disabled), as nothing hovers ([F40](foundations.md#density-and-touch)); 40 px in a `ToolGroup`,
 whose frame is the edge.
+
+**`ButtonGroup`**: buttons joined as one control (a node's run actions, a view's segmented choice),
+drawn edge to edge, their shared edges overlapping by the 1 px line and only the group's two ends
+rounded. `label` (required: the group's name), `orientation?: "horizontal" | "vertical"` (a row,
+the default, or a column), `children` (the app's `Button`s or `IconButton`s), or, for a segmented
+choice of one, `options: { value, label, name?, title?, disabled? }[]` (each drawn as a `Button`;
+`label` is its words or a glyph, `name` its accessible name when the label is a glyph alone) with
+`value` (the pressed option's value; one no option has presses none), `onChange?(value)` and
+`size?` (the options' size); given `options`, `children` are not drawn. Native `div` props pass
+through, `ref` included.
+
+- **One tab stop:** it is a `role="toolbar"` with `Toolbar`'s roving tab stop and keys (the
+  arrows, swapped in right-to-left text, wrapping; Home and End; disabled buttons passed over;
+  the button focused last keeps the stop), so a screen reader says the arrow keys work. A
+  segmented group gives the stop to the pressed option until another button has had the focus.
+- **Segmented:** each option says `aria-pressed`, `true` on the `value`'s, drawn as a pressed
+  `Button` (the accent on the sunken face). A press on another asks `onChange` and nothing changes
+  until the app passes the new `value`; a press on the pressed one asks nothing, so one stays
+  picked. The arrows move the focus, never the choice (as a toolbar's toggle buttons, not a radio
+  group's arrows); Space or Enter picks.
+- **Look:** the button hovered, pressed or focused is lifted over its neighbours, so its edge and
+  its 2 px focus ring are whole. An `IconButton` in a group has `Button`'s face and edge at rest,
+  as its neighbours do. Corners and the overlap are logical, so right-to-left text mirrors the
+  group. On touch each button is at least 36 px tall, as every `Button`. Under forced colours a
+  pressed button is outlined in `Highlight` inside its edge, so the choice does not rest on the
+  face the system replaced.
+
+**`EntityLink`**: a reference to another thing (a wire's ends, the thing a toast is about, a row in
+a list of uses): a button drawn as a link in a chip, naming the thing, that asks the app to select
+it. `children` (the thing's name, which names the button), `onSelect?()` (called on a press, unless
+an `onClick` prevented it; what selecting means, such as showing the thing on the canvas, is the
+app's), `icon?` (a glyph of the [icon set](icons.md) before the name, hidden from screen readers),
+`font?: "ui" | "code"` (the name's face: code for a name written as code; open, others draw as
+ui), plus native button props (`type` is `"button"` by default; `ref`, `title` and `disabled` pass
+through).
+
+- **Keyboard:** the button's own: it is in the Tab order, and Enter and Space press it.
+- **Inline:** it takes the size and line height of the text around it, so it sits in a sentence,
+  a toast or a `KeyValue` value; a long name wraps inside the chip, never past its column.
+- **Look:** the name in the accent on the sunken surface, edged in the line; hovered, the name is
+  underlined and the edge turns to the accent. The 2 px accent focus ring sits 1 px clear. Disabled
+  (a thing that is gone) is muted and takes no press. Under forced colours it is drawn in
+  `LinkText` (`GrayText` when disabled).
+- **Touch:** its hit area grows to a full 36 px target round the chip while the chip keeps its size
+  in the line ([F38](foundations.md#density-and-touch)).
+
+**`CopyButton`**: copies a text to the clipboard (a code the person types elsewhere, an id, an
+address): an `IconButton` drawing `ClipboardGlyph`. `text` (what a press copies), `target?` (a ref
+to the element that shows the text), `onCopy?(outcome)` (after each press: `"copied"`,
+`"selected"` or `"refused"`), `copiedFor?` (ms the check mark shows; `COPIED_FOR_MS`, 2000, by
+default), `labels?`, plus `IconButton`'s props but its `label` and busy (`size`, `tone`, `title`,
+`disabled` and `ref` pass through; an `onClick` that prevents the press stops the copy).
+
+- **A press** writes `text` with `navigator.clipboard.writeText`. Once it is written the glyph turns
+  to `CheckGlyph` in `--pb-ok` for `copiedFor` (the shape says it, not the colour alone; under
+  forced colours the mark is `ButtonText`), and a polite live region beside the button, there from
+  the start and emptied at each press so the same words are said again, says `copied`. The
+  button's name stays the same throughout, so the focus on it is not renamed.
+- **Refused:** where there is no clipboard (an insecure page) or it refuses (no permission), the
+  text in `target` is selected instead (an input's or textarea's value, focused; any other
+  element's contents), so the person can copy it with the keyboard, and the region says
+  `selected`. With no `target` it says `refused`.
+- **Keyboard and touch** are `IconButton`'s: in the Tab order, Enter and Space press it, 36 px on
+  touch.
+- **`labels`** (`CopyButtonLabels`, `defaultCopyButtonLabels`): `copy` (its name and tooltip:
+  "Copy"), `copied` ("Copied"), `selected` ("Could not copy; the text is selected, so copy it with
+  the keyboard"), `refused` ("Could not copy").
 
 **`CloseGlyph`**: the close glyph, a cross in the current text colour, hidden from screen readers.
 It is the one look for Close (what the person opened: a dialog, a sheet, the inspector) and Dismiss
@@ -176,10 +243,46 @@ and change its label.
 `level?` (h2 to h6, h3 by default).
 
 **`KeyValue`**: facts as a `<dl>`, keys and values side by side. `rows: { key, value, tone?,
-title? }[]` (a row's `tone`, one of `Pill`'s seven, colours its value and adds a dot before it, as
-`Pill`'s, hidden from screen readers; one it does not know draws both in `--pb-muted`; its `title`
-is the key's tooltip; two rows may share a key), `label?` (the list's name when no heading gives
-one). Under forced colours the dot keeps its shape in the system's text colour.
+title?, aside?, keyFont? }[]` (a row's `tone`, one of `Pill`'s seven, colours its value and adds a
+dot before it, as `Pill`'s, hidden from screen readers; one it does not know draws both in
+`--pb-muted`; its `title` is the key's tooltip; two rows may share a key), `label?` (the list's
+name when no heading gives one). Under forced colours the dot keeps its shape in the system's text
+colour.
+
+- **`aside`** is a trailing slot after the value (a recent change beside a running total, a unit, a
+  small action): a second `<dd>` of the key, read after the value. While any row has one the list
+  has a third column at the inline end (`data-aside` on the list), the asides lined up in it in
+  `--pb-muted` (a value's tone does not reach them; content of the app's own, such as a `Badge`,
+  keeps its look), and a row without one leaves its cell empty. A list with no asides is drawn as
+  before.
+- **`keyFont?: "ui" | "code"`** sets the key's face: code for a name written as code, one the app
+  has no words for (open: others draw as ui).
+
+**`RelativeTime`**: a time said from now, "3 minutes ago", "in 5 seconds", or as a duration, "for
+3 minutes" (a state's age, when a thing last happened). `time` (a `Date`, ms since the epoch, or a
+string `Date` parses), `mode?: "ago" | "for"` (`ago` by default; open: others are said as `ago`),
+`now?` (ms since the epoch, for an app that ticks its own clock), `locale?` (a BCP 47 tag; the
+browser's by default), `unitDisplay?: "long" | "short" | "narrow"` (`long` by default: "3 minutes",
+"3 min", "3m"), `labels?`. Native `<time>` props pass through, `ref` included.
+
+- **Drawn** as a native `<time>`: its `datetime` is the time in ISO 8601 and its `title` (unless the
+  app gives one) the absolute time in full, so hovering says when, and the text is the words alone,
+  in the text around it's face and size, on one line, its digits of one width so a ticking number
+  does not shift what follows.
+- **The words** are said in the largest whole unit (seconds under a minute, then minutes, hours and
+  days), truncated toward zero: 90 seconds ago is "1 minute ago". A time that is not a time draws an
+  empty `<time>`.
+- **It follows the clock** on its own: every second while the time is under an hour away, every
+  minute after. The timers are shared: every `RelativeTime` that ticks at the same period listens
+  to one timer, started with the first and stopped with the last, so a list of five hundred runs
+  one or two. Given `now`, none runs and the words follow the app's `now`. The text is not a live
+  region: a screen reader reads it when it reaches it, not each second.
+- **`labels`** (`RelativeTimeLabels`, `defaultRelativeTimeLabels`): `ago(value, unit, options)`
+  (the signed span, negative in the past; `Intl.RelativeTimeFormat` with `numeric: "auto"`, so 0
+  is "now" and -1 day "yesterday"), `since(value, unit, options)` ("for " and
+  `Intl.NumberFormat`'s unit) and `absolute(time, options)` (`Intl.DateTimeFormat`'s medium date
+  and time), each told `{ locale, unitDisplay }`. `relativeTimeParts(ms)` is the unit rule, for an
+  app that says a span elsewhere.
 
 ### Forms
 
@@ -218,6 +321,184 @@ stack), `hint?`, `error?`.
 - `disabled` on the group disables every option. On touch each row is at least 36 px tall, with a
   20 px radio and 16 px words.
 
+**`Switch`**: an on/off toggle that acts at once, as a setting does: a `<button role="switch">` whose state is
+`aria-checked`, distinct from a `Checkbox`, which is a choice a form keeps until it is sent (WAI-ARIA's
+switch pattern). `checked` (the app's), `onChange?(checked)` (asks for the other state; it changes
+when the app passes it back), `label?` (the words beside it, a `<label>` for the button, so they
+name it and a press on them turns it; without them, name it by a `Field` or `aria-label`),
+`showState?` (the state's word after the track, `labels.on` or `labels.off`, hidden from screen
+readers, which read `aria-checked`), `labels?` (`on`, `off`; `defaultSwitchLabels`), plus native
+button props (`type` is `"button"` by default; `id` and `aria-*` reach the button, so a `Field`
+wires it; an `onClick` that calls `preventDefault` keeps the state).
+
+- **Keyboard:** the button's own: Space and Enter turn it.
+- **Look:** a 32 by 18 px pill track with a 12 px thumb, at the inline start while off (in
+  `--pb-muted` on `--pb-sunken`) and the inline end while on (in `--pb-on-strong` on the track
+  filled in `--pb-accent`), so the state is the thumb's side as well as the fill, never colour
+  alone; in right-to-left text on is to the left. The thumb slides at `--pb-motion-fast` (at once
+  under reduced motion). Disabled mutes the words and draws the track empty, the thumb still on its
+  side. The focus ring is round the track, 2 px in the accent.
+- **Touch:** at least 36 px tall, with 16 px words. **Forced colours:** the track edged in
+  `CanvasText` and filled in `Highlight` while on, the thumb in `CanvasText` (`HighlightText` while
+  on), `GrayText` when disabled.
+
+### Range controls
+
+A value moved along a range: `Fader` (a linear slider) and `Knob` (a rotary control) share their
+props, their taper and their gesture; `NumberStepper` shares the gesture's callbacks. The value is
+the app's (rule 5): a control shows `value` and asks for a new one through its callbacks, so an app
+that never passes the new value back sees nothing move.
+
+| Prop | What it is |
+|---|---|
+| `value` | The value, the app's |
+| `min?`, `max?` | The range's ends; 0 and 1 by default |
+| `taper?` | How the travel maps to the value: `"linear"` (the default), `"log"`, `"db"`, or a `RangeCurve` of the app's own ([the taper](#the-taper)) |
+| `decimals?` | The places the value is rounded to, sent at and shown at; 2 by default |
+| `unit?` | Written after the value, with a space ("-3.5 dB") |
+| `minIsSilence?` | The min end is silence: shown and read as `labels.silence` (`"-∞"`) and the unit, not its number |
+| `resetValue?` | What a double-click, Delete or Backspace resets the value to; without it there is no reset, and those keys are not the control's |
+| `disabled?` | No focus, no keys, no pointer; drawn muted |
+| `readOnly?` | Focusable and read (`aria-readonly`), never changed: the keys are marked handled but move nothing |
+| `reason?` | Why it is disabled or read-only: the control's tooltip and a description its input names (`aria-describedby`), so a screen reader reads it |
+| `onBegin?`, `onChange?`, `onEnd?`, `onCancel?` | The gesture ([range gestures](#range-gestures)) |
+| `labels?` | Its words ([rule 8](#rules-every-component-keeps)): `silence` (`"-∞"`), in `defaultFaderLabels` and `defaultKnobLabels` |
+
+Each is drawn over a native `<input type="range">` laid on its drawn surface: unseen and passing
+the pointer through (the surface takes it), but where a screen reader's touch finds it, and taking
+the focus, the keys and a screen reader's adjustments (a swipe is a step, as an arrow is). Its own
+scale is the travel in thousandths (`RANGE_INPUT_SCALE`, 1000); its words, `aria-valuetext`, are
+the value's ("-3.5 dB"), so a screen reader reads the value and never the travel. The value's words
+on screen are hidden from screen readers, which read the input's.
+
+- **Keys** (the WAI-ARIA slider's): an arrow steps 1 % of the travel, 0.1 % with Shift; Page Up and
+  Page Down 10 %; Home the min and End the max; a step is at least one place's unit, so it never
+  rounds back to where it was. Up and Right are more; in right-to-left text a horizontal `Fader`'s
+  Left is more, as its min is at the right (a `Knob` turns clockwise in any direction, so its Right
+  stays more). Enter ends a gesture the keys began; Delete and Backspace reset to `resetValue`.
+  Each key it takes is marked handled (`preventDefault`), so the canvas and the app's shortcuts
+  leave it alone ([U14](ux-rules.md#focus-and-keyboard)); an app in a canvas marks the control
+  `nokey` as well ([U11](ux-rules.md#focus-and-keyboard)), as `NodeBox`'s controls row does.
+- **Pointer:** a press focuses the input, captures the pointer and begins a gesture; the release
+  (or a cancelled or lost capture) ends it. A double-click resets to `resetValue`, as a gesture of
+  its own (begin, change, end).
+- **Escape** cancels a held gesture (a drag included, which lets go of the pointer) and is marked
+  handled ([U19](ux-rules.md#escape)); with no gesture held it is not the control's, and goes on to
+  whatever closes next.
+- **Touch:** the surface takes the pointer with `touch-action: none`, so a drag never scrolls the
+  page. **Reduced motion:** nothing animates but the thumb's hover colour, at `--pb-motion-fast`.
+  **Forced colours:** the fill or arc in `Highlight`, the track in `CanvasText` (`GrayText` when
+  disabled or read-only), the focus ring in `CanvasText`, with `forced-color-adjust: none` on the
+  drawing, whose fills would otherwise be lost ([U73](ux-rules.md#forced-colours)); as a native
+  slider's, the value's fill is in `Highlight`.
+
+#### `Fader`
+
+A linear slider: a sunken track, filled in the accent from its min end to a raised thumb, and the
+value's words beside it. Besides the shared props: `label?` (its accessible name, when no `Field`
+or `aria-labelledby` names it), `orientation?: "horizontal" | "vertical"` (open; horizontal, the
+min at the inline start, by default; vertical puts the min at the bottom and the words under a
+120 px track), `showValue?` (the words beside the track, true by default), and `id`,
+`aria-describedby`, `aria-invalid` and `aria-labelledby`, which reach the input, so a `Field` wires
+it as it wires a `TextInput` (`FieldControlProps`). `className` and `style` reach the root.
+
+- A press on the track moves the thumb to the pointer, and a drag follows it.
+- Read-only draws the fill and thumb in `--pb-muted`; disabled in `--pb-line-strong`, with muted
+  words. The reason is shown under the track as well, in `--pb-muted`.
+- It fills its container's width (at least 80 px for the track). Logical properties throughout, so
+  in right-to-left text its min end is at the right ([U68](ux-rules.md#right-to-left)); the
+  direction is read at a key press and at each pointer move ([U69](ux-rules.md#right-to-left)).
+- **Touch:** the surface is at least 36 px across the track, and the thumb grows from 14 to 18 px.
+- **Focus:** the ring is drawn on the thumb, 2 px in the accent, while the input has
+  `:focus-visible`.
+
+```tsx
+<Field label="Level">
+  <Fader value={level} min={-80} max={12} taper="db" decimals={1} unit="dB" minIsSilence resetValue={0}
+    onBegin={hold} onChange={setLevel} onEnd={commit} onCancel={setLevel} />
+</Field>
+```
+
+#### `Knob`
+
+A rotary control: its name, a 28 px dial (`--pb-control`) and the value's words, stacked. The dial
+is a ring whose arc sweeps 270° clockwise from the lower left (the min) to the lower right (the
+max), filled in the accent up to the value, round a raised face with a pointer at the value.
+Besides the shared props: `label` (required: its accessible name, shown above the dial),
+`labelHidden?` (the name kept for screen readers only), `showValue?` (the words under the dial,
+true by default), and `id` and `aria-describedby`, which reach the input. `className` and `style`
+reach the root.
+
+- A vertical drag turns it: up is more, the whole travel in 200 px (`KNOB_DRAG_PX`), ten times
+  finer with Shift. A press does not jump to the pointer.
+- It turns clockwise whatever the text direction: the dial is not mirrored.
+- Read-only draws the arc in `--pb-muted`; disabled draws no arc, the pointer and words muted.
+  There is no room to show the reason: it is the tooltip (`"<label>: <reason>"`; otherwise the
+  tooltip is the name and the value) and the input's description.
+- **Touch:** the dial keeps its drawn size, as it sits in fixed rows (a node box's controls row);
+  its hit area grows to the 36 px touch target round it.
+- **Focus:** the ring is drawn round the dial, 2 px in the accent and 2 px clear.
+
+#### `NumberStepper`
+
+A number field with steppers: a `TextInput` that is a WAI-ARIA spinbutton (`role="spinbutton"`,
+`aria-valuenow`, `aria-valuemin`, `aria-valuemax`, and `aria-valuetext` with the unit) between a
+minus (`RemoveGlyph`) and a plus (`AddGlyph`) `IconButton`, its unit after it. `value`, `min?` and
+`max?` (none, no bound), `step?` (1 by default), `decimals?` (the places it rounds to and shows;
+by default the step's), `unit?`, `disabled?`, `readOnly?`, `reason?` (shown under it, its tooltip
+and the field's description, while disabled or read-only), `label?` (its accessible name, when no
+`Field` or `aria-labelledby` names it), `labels?` (its words: `decrease`, `increase`, the
+steppers' names; `defaultNumberStepperLabels`), the gesture's callbacks
+([range gestures](#range-gestures)), and `id`, `aria-describedby` and `aria-invalid`, which reach
+the field, so a `Field` wires it.
+
+- **Keys** (the spinbutton's): Up and Down step by `step`, ten steps with Shift; Page Up and Page
+  Down ten steps; Home and End go to `min` and `max` when there are any. The first begins a
+  gesture, the focus leaving or Enter ends it, Escape cancels it.
+- **Typing** is a draft of the field's own, which begins a gesture: Enter sends it (rounded to the
+  places, clamped to the range) and ends the gesture; a draft that is no number is refused on
+  Enter, the field marked `aria-invalid` until it changes, and dropped when the focus leaves, so
+  only a number is ever sent. A point or a comma marks the decimals. A step from a draft that is a
+  number steps from it. Escape drops the draft as it cancels.
+- **Steppers** are pressed, not tabbed to (`tabIndex={-1}`, as the arrows do their work): a press
+  keeps the focus where it is, and is a step within the field's held gesture, or else a gesture of
+  its own (begin, change, end). A stepper is disabled at its end of the range.
+- Values are not snapped to the step: a step adds it to the value as it is.
+- **Touch:** the field and the steppers are 36 px tall (theirs, as `TextInput` and `IconButton`).
+
+#### The taper
+
+The taper maps the travel (0 at the min end, 1 at the max end) to the value and back, so a control
+moves evenly along the curve its value follows. Pure functions, exported beside the controls, which
+an app may use to place its own ticks: `rangeValueAt(spec, travel)`, `rangeTravelOf(spec, value)`,
+`rangeRounded(spec, value)` (rounded half away from zero to the places, clamped), `rangeValueText(spec,
+value, silence)` (the words) and `rangeValueAfterKey(spec, value, key, shift, mirrored?)` (a key's
+step), on a `RangeSpec` (`min`, `max`, `taper?`, `decimals?`, `unit?`, `minIsSilence?`).
+
+| Taper | Maps |
+|---|---|
+| `linear` | Evenly |
+| `log` | By even ratios (the middle of 20 to 20 000 is 632): only on a range above zero, linear otherwise |
+| `db` | A fader law for a value in decibels, straight between the points of `DB_TAPER_POINTS`: -60 at a tenth of the travel, -40, -20, -10, and 0 at three quarters. A point at or below the min, or above the max, is left out; on a range that ends at a point (a max of 0) the points up to it are stretched over the whole travel |
+| a `RangeCurve` | The app's own: `{ valueAt(travel, min, max), travelOf(value, min, max) }`, inverses of each other; their results are clamped to the range |
+| any other name | Linear, as an enum is open ([rule 2](#rules-every-component-keeps)) |
+
+#### Range gestures
+
+One gesture at a time, its callbacks (`RangeGestureCallbacks`) each given the value it is about:
+
+| Callback | When |
+|---|---|
+| `onBegin(value)` | A press on the surface, or the first key that steps (or a screen reader's first adjustment): the value it begins at |
+| `onChange(value)` | Each new value, already rounded to the places and clamped; never twice the same |
+| `onEnd(value)` | The pointer's release; for a gesture the keys began, the focus leaving or Enter. Also when the control becomes disabled or read-only, or unmounts, so a gesture is never left open |
+| `onCancel(startValue)` | Escape: the value the gesture began at, which the app shows again (the control does not call `onChange` for it); no `onEnd` follows |
+
+A press during a gesture the keys began takes it on, and its release ends it. The callbacks suit an
+app that sends a value many times a second while a hand holds it and commits once at the end
+(`onBegin` opens the hold, `onEnd` commits it, `onCancel` drops it), and an app that only wants the
+value, which passes `onChange` alone.
+
 ### Layout
 
 **`Panel`**: a region with an optional header (its `title?` and `actions?`) over a body that
@@ -225,6 +506,28 @@ scrolls on its own. `level?` (h1 to h6, h2 by default) is the title's heading. T
 region (an `aria-label` the app gives wins); with neither title nor actions there is no header. It
 draws no outer border: the layout that places it draws its edges. While the body overflows it is a
 tab stop (with an inset focus ring), so the keyboard can scroll it; a short body adds none.
+`useScrollFocus(ref)` is that rule as a hook, for any box of an app's (or a composite's) that
+scrolls: it makes the box a tab stop exactly while its content overflows, watching its size and its
+content.
+
+**`Disclosure`**: a collapsible section, WAI-ARIA's disclosure pattern: a header button that shows
+or hides the body below it (a form's less-used settings, a family of rows). `title` (the button's
+words, which name it), `open?` with `onOpen?(open)` (held by the app: a press asks for the other
+state and nothing changes until the app passes it), `defaultOpen?` (without `open` the section
+holds its own state, closed by default, and still tells `onOpen`), `level?` (h2 to h6: the button
+inside a heading of that level, as an accordion's; left out, the button stands alone), `actions?`
+(a slot at the header's far end, outside the button, so its controls keep their own names: a count,
+a reset), `children` (the body), plus native `div` props on its root.
+
+- **Keyboard:** the button's own: Enter and Space turn it. It says `aria-expanded` and
+  `aria-controls`, naming the body.
+- **The body stays mounted while closed**, hidden (`hidden`), so a draft or a scroll in it is kept;
+  it lines up with the words, past the chevron.
+- **Look:** the icon set's `ChevronRightGlyph` before the words (in 600 weight), pointing to the
+  inline end while closed (left in right-to-left text, mirrored by `:dir(rtl)`) and down while
+  open, turning at `--pb-motion-fast` (at once under reduced motion). The button fills the row,
+  sunken on hover, with the 2 px accent focus ring (`CanvasText` under forced colours). On touch it
+  is at least 36 px tall, with 16 px words.
 
 **`Splitter`**: a pane's resize handle, a WAI-ARIA separator. `orientation: "vertical" |
 "horizontal"` (a vertical bar resizes a width), `value`, `min`, `max` (px), `onChange(px)` (whole
@@ -262,7 +565,7 @@ inspector"), `edge?: "start" | "end"` (which edge of the pane it sits on, `start
   The item focused last, by key or by pointer, keeps the stop, and it is kept as items come, go or
   are disabled.
 - Items are its enabled buttons, links, inputs, selects and text areas, and elements with role
-  button, checkbox, radio, menuitem or switch.
+  button, checkbox, radio, menuitem or switch. `ButtonGroup` shares this roving tab stop and these keys.
 
 **`ToolGroup`**: a `Toolbar` drawn as one raised, edged, shadowed frame of square tools, as a
 canvas's zoom, fit and minimap. Its tools are `IconButton`s (or plain buttons named by
@@ -376,6 +679,69 @@ folded away), `onDismiss(id)`, `onHold?(held)`, `placement?`, `labels?` (its wor
 - The action is a `Button` and Dismiss an `IconButton`, so both keep a 36 px target on touch. A toast rises in over
   `--pb-motion-slow`, still under reduced motion; under forced colours the stripe stays, in the
   system's text colour.
+
+**`EventLog`**: what happened, as a list of timestamped entries, newest first (a node's events, a
+session's history). `entries: { id, time, severity, subject?, message }[]` (`time` a `Date`, ms
+since the epoch or a string `Date` parses; `severity` `"error" | "warning" | "info"`, open: any other
+is drawn with the neutral mark and its own word; `subject` the name of what it happened to;
+`message` the sentence, a `ReactNode`), `severity?` and `subject?` (the filters, held by the app:
+only entries of that severity, exactly, and about that subject are shown; empty or not given
+shows all), `onSeverityChange?(severity)` and `onSubjectChange?(subject)` (given, the built-in
+filter for each is shown), `filters?` (a slot for the app's own filter controls, before the
+built-in ones), `onSubject?(subject, entry)` (given, each subject is an [`EntityLink`](#actions)
+that calls it), `formatTime?(time)` (draws the time the app's way), `now?` and `locale?` (for the
+default times), `live?`, `labels?`, plus native `div` props.
+
+- **Rows:** newest first by `time`; entries of one time keep the order given, and a time that is
+  not a time goes last (`eventLogOrder` is the rule). Each row is its severity's mark (the icon
+  set's, in its tone, as `DiagnosticList`'s: `ErrorGlyph` in `--pb-err`, `WarningGlyph` in
+  `--pb-warn`, `InfoGlyph` in `--pb-quiet`, `HelpGlyph` in `--pb-muted` for any other), centred on
+  the first line and hidden from screen readers, which read the severity's word before the entry
+  instead; the time, muted, by default a [`RelativeTime`](#text-and-facts) with short units ("3 min.
+  ago", its absolute time as its title); the subject in 600; and the sentence, which wraps under
+  them in a narrow log. Rules between rows in `--pb-line` (`CanvasText` under forced colours).
+- **The head:** a count, "5 events", or while filtered "2 of 5 events", and the filters at its far
+  end. The built-in ones are `Select`s named by `severityFilter` and `subjectFilter`, offering every
+  severity the entries have (error, warning, info, then the rest) and every subject (sorted), each
+  after its "all" choice, and the current value even when no entry has it. A choice asks the
+  app's callback; nothing changes until the app passes the new value. They are reached by Tab, in
+  the platform's own list.
+- **None:** "No events" while there are no entries, "No events match the filters" while the filters
+  leave none, in place of the rows.
+- **`live`:** the rows sit in a `role="log"` named by the count, there from the start even while
+  empty, so a screen reader reads each new entry politely as it arrives. Off by default, as a
+  busy log read aloud would drown the page.
+- **Many rows:** not virtualised. Rows are memoised and the order and the filters are worked out
+  once per change of the entries or the filters, and every default time ticks on the one timer
+  `RelativeTime`'s share, so five hundred rows draw at once and a tick redraws only the times. The
+  scroll box is the app's.
+- **Touch:** the rows' words and the filters' are 16 px.
+- **`labels`** (`EventLogLabels`, `defaultEventLogLabels`): `list` ("Events"), `count(shown,
+  total)`, `empty`, `noMatch`, `severity(severity)` ("Error", "Warning", "Info", else the word as
+  given), `severityFilter` ("Severity"), `allSeverities`, `subjectFilter` ("Subject"),
+  `allSubjects`.
+
+**`ConditionList`**: conditions that hold or have held (a thing's ongoing troubles and the ones
+that cleared), each with how many times it began, when it last did, and its sentence.
+`conditions: { id, active, count, last, message, subject?, code?, severity? }[]` (`active` holding
+now, else settled; `last` a `Date`, ms since the epoch or a string `Date` parses; `severity` while
+active, `"error" | "warning" | "info"`, `warning` by default, open: any other has the neutral
+mark), `onSubject?(subject, condition)` (given, each subject is an [`EntityLink`](#actions) that
+calls it), `formatTime?(time)`, `now?` and `locale?` (as `EventLog`'s), `labels?`, plus native
+`div` props.
+
+- **Order:** active first, then settled, each latest `last` first; one time's keep the order given
+  (`conditionOrder` is the rule).
+- **Rows:** an active condition's mark is its severity's icon in its tone (`EventLog`'s); a settled
+  one's is `CheckCircleGlyph`, and its words are muted, so the state rests on the shape and on the
+  word "Active" or "Settled" a screen reader reads before it (the marks are hidden), never on
+  colour alone. Under the sentence, a muted line of its facts: its code in code type, its subject,
+  its count ("once", "12 times") and "last" with the time (a short-unit
+  [`RelativeTime`](#text-and-facts) by default). Rules between rows in `--pb-line` (`CanvasText`
+  under forced colours, where the settled mark is the text colour too).
+- **None:** "No conditions" in place of the list. **Touch:** its words are 16 px.
+- **`labels`** (`ConditionListLabels`, `defaultConditionListLabels`): `list` ("Conditions"),
+  `empty`, `active`, `settled`, `count(count)`, `last` ("last").
 
 ### Commands and keys
 
@@ -574,6 +940,38 @@ column 5: error E1: message", so a row reads as the mark's tooltip and the edito
 native `pre` props (`ref` included; name it with `aria-label` where no heading does). CRLF reads as
 LF; lines are kept as written, and a wide one scrolls sideways; the box is a tab stop, so it
 scrolls from the keyboard too. It has no words of its own, so no `labels`.
+
+### Tables
+
+**`DataTable`**: rows and columns as a native `<table>` (a family of settings, a list of things and
+their facts), in a box that scrolls on its own both ways. `caption` (names the table and its box),
+`captionHidden?` (the caption kept for screen readers only, when a heading beside it says it),
+`columns: { key, header, cell?, align? }[]` (in order; `cell(row, index)` draws a column's cell,
+and without one the row's field at `key` is shown when it is a string or a number; `align?: "start"
+| "end" | "center"`, open, others at the start: numbers at the end), `rows` (in the order shown),
+`rowKey(row, index)` (unique, kept across renders), `rowHeader?` (the column whose cells head their
+rows, `<th scope="row">`; the first by default, `null` for none), `muted?(row, index)` (a row that
+is there but not in use, drawn in `--pb-muted`), `size?` (`sm` for dense rows), `labels?` (its
+words, [rule 8](#rules-every-component-keeps): `empty`, "Nothing to show";
+`defaultDataTableLabels`), plus native `div` props on the box (`ref` included; size it with
+`style` or a class, as `maxBlockSize`).
+
+- **Headers:** the columns' headers are `<th scope="col">`, in `--pb-muted` at the small size and
+  600 weight, over the strong line; row headers are at 600 weight.
+- **Sticky:** the header row sticks to the box's top and the first column to its inline start (the
+  right in right-to-left text, by `inset-inline-start`), each on the surface so what scrolls under
+  it is hidden, the corner over both. The cells keep their own edges (`border-collapse: separate`),
+  so a stuck cell keeps its line.
+- **Keyboard:** the box is a `role="region"` named by the caption, and a tab stop while its content
+  overflows (`useScrollFocus`, as `Panel`'s body), so the browser's arrow keys and Page Up and Down
+  scroll it, with an inset 2 px accent focus ring; a table that fits adds no stop. Controls in
+  cells are in the Tab order as anywhere. It is a static table, not a WAI-ARIA grid: there is no
+  cell-by-cell arrow navigation.
+- **Muted** is emphasis, not state: a row's state the person must know is said in its cells' words
+  (a `Badge`, a word), since a muted colour alone says nothing to a screen reader.
+- **No rows** draws one cell across every column with `labels.empty`, muted.
+- It does not sort, filter or page: the app passes the rows in the order and number to show.
+- Under forced colours the edges are the system's text colour, so the stuck parts stay parted.
 
 ### Queued changes
 

@@ -142,7 +142,44 @@
   line-height: var(--pb-node-line);
 }
 
-/* The ports, padded above and below; side by side, two columns with row n of each on one line. */
+/* The callout row: a value the person must act on, as a banner across the box, on the sunken surface between two
+   accent rules, its words in 600 on one line (cut with an ellipsis, selectable, so the copy button's fallback can
+   select them) and the copy button at its end. On touch the button grows to the row's full height, over the rules. */
+.pb-node-callout {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--pb-space-2);
+  block-size: var(--pb-node-callout);
+  padding-inline: calc(4px + var(--pb-space-3)) var(--pb-space-2);
+  background: var(--pb-sunken);
+  border-block: 1px solid var(--pb-accent);
+  cursor: default;
+}
+
+.pb-node-callout-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.pb-node-callout-copy {
+  flex: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .pb-node-callout-copy {
+    margin-block: -1px;
+  }
+}
+
+/* The ports and the rows of readings, padded above and below together; side by side, two columns with row n of each
+   on one line, and the rows of readings each a line of its own, the box's width, below both columns. */
 .pb-node-ports {
   box-sizing: border-box;
   display: flex;
@@ -153,12 +190,19 @@
 
 .pb-node-ports[data-ports="side-by-side"] {
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: flex-start;
 }
 
+.pb-node-ports[data-ports="side-by-side"] > .pb-meter-row {
+  flex: 0 0 100%;
+}
+
+/* Each column grows from 40 %, so the two share the line equally (as from 0) and a row of readings, the box's width,
+   cannot fit beside them and wraps below. */
 .pb-node-column {
   display: flex;
-  flex: 1 1 0;
+  flex: 1 1 40%;
   flex-direction: column;
   min-width: 0;
 }
@@ -166,6 +210,21 @@
 /* Handles stay physical in either text direction: the inputs' column is on the left. */
 .pb-node-ports[data-ports="side-by-side"]:dir(rtl) {
   flex-direction: row-reverse;
+}
+
+/* The controls row: small controls (knobs, a switch) side by side, centred in its fixed height, above a rule. What does
+   not fit is cut, as the footer's badges are, since the box's size is fixed. */
+.pb-node-controls {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--pb-space-3);
+  block-size: var(--pb-node-controls);
+  padding-inline: calc(4px + var(--pb-space-3)) var(--pb-space-3);
+  overflow: hidden;
+  border-block-start: 1px solid var(--pb-line);
+  cursor: default;
 }
 
 /* The footer: one row of badges. */
@@ -204,7 +263,8 @@
 }
 
 .pb-node-box[data-disabled],
-.pb-node-box[data-disabled] .pb-port-row {
+.pb-node-box[data-disabled] .pb-port-row,
+.pb-node-box[data-disabled] .pb-meter-row {
   color: var(--pb-muted);
 }
 
@@ -254,5 +314,9 @@
 
   .pb-node-box[data-selected] {
     outline-color: Highlight;
+  }
+
+  .pb-node-callout {
+    border-color: CanvasText;
   }
 }

@@ -1,0 +1,66 @@
+/* The on/off light (Lamp.tsx): a disc, lit in its tone while on, a ring in --pb-quiet while off, a dashed outline with
+   no reading. The three are three shapes, not only three colours, and the state is in words too (its name and its
+   tooltip). It is as wide as it is tall and sits wherever its slot puts it (a row's trailing slot, at its end). */
+.pb-lamp {
+  --_pb-lamp-tone: var(--pb-muted);
+  --pb-lamp-size: 8px;
+  display: inline-block;
+  box-sizing: border-box;
+  flex: none;
+  width: var(--pb-lamp-size);
+  height: var(--pb-lamp-size);
+  border: 2px solid var(--pb-quiet);
+  border-radius: var(--pb-radius-pill);
+  background: none;
+  vertical-align: middle;
+}
+
+.pb-lamp[data-tone="ok"] {
+  --_pb-lamp-tone: var(--pb-ok);
+}
+
+.pb-lamp[data-tone="warn"] {
+  --_pb-lamp-tone: var(--pb-warn);
+}
+
+.pb-lamp[data-tone="err"] {
+  --_pb-lamp-tone: var(--pb-err);
+}
+
+.pb-lamp[data-tone="quiet"] {
+  --_pb-lamp-tone: var(--pb-quiet);
+}
+
+.pb-lamp[data-tone="accent"] {
+  --_pb-lamp-tone: var(--pb-accent);
+}
+
+/* On: filled in the tone. */
+.pb-lamp[data-state="on"] {
+  border-color: var(--_pb-lamp-tone);
+  background: var(--_pb-lamp-tone);
+}
+
+/* No reading: an empty dashed outline. */
+.pb-lamp[data-state="none"] {
+  border: 1px dashed var(--pb-line-strong);
+}
+
+/* Nothing animates: a state is information and changes at once, under reduced motion too. Forced colours: on is a
+   filled disc in CanvasText, off a ring in CanvasText, no reading a dashed ring in GrayText. */
+@media (forced-colors: active) {
+  .pb-lamp {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .pb-lamp[data-state="on"] {
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+
+  .pb-lamp[data-state="none"] {
+    border-color: GrayText;
+  }
+}

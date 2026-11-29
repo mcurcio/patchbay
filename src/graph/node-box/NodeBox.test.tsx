@@ -1,7 +1,8 @@
 // NodeBox inside a React Flow node: the group named by its title, the header's words and tooltips, the open tone and
 // change, the change's words, disabled, failed and selected, the line, the ports stacked and side by side, the
-// footer, no tab stop of its own, React Flow asked to measure again when the ports change, and the stylesheet's rules.
+// footer, the rows of readings after every port, no tab stop of its own, React Flow asked to measure again when the ports change, and the stylesheet's rules.
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Flow, installFlowMeasuring } from "../../test/flow";
 import { defaultNodeBoxLabels, NodeBox, type PortSpec } from "./NodeBox";
@@ -156,6 +157,151 @@ describe("NodeBox", () => {
     expect(container.querySelector(".pb-node-ports")).toHaveAttribute("data-ports", "stacked");
   });
 
+  it("draws its rows of readings after every port row, stacked", () => {
+    const { container } = render(
+      <Flow>
+        <NodeBox
+          title="n"
+          inputs={inputs}
+          outputs={outputs}
+          meters={[
+            { id: "r", label: "reduction", trailing: <span>bar</span> },
+            { id: "l", label: "open", muted: true },
+          ]}
+        />
+      </Flow>,
+    );
+    const ports = container.querySelector(".pb-node-ports");
+    const rows = [...(ports?.children ?? [])].map((row) => row.className);
+    expect(rows).toEqual(["pb-port-row", "pb-port-row", "pb-port-row", "pb-meter-row", "pb-meter-row"]);
+    expect(container.querySelector('[data-meter-id="l"]')).toHaveAttribute("data-muted");
+    expect(screen.getByText("bar").parentElement).toHaveClass("pb-meter-row-trailing");
+  });
+
+  it("draws its controls row after every row and before the footer, its own to press, drag and key in", () => {
+    const { container } = render(
+      <Flow>
+        <NodeBox
+          title="n"
+          inputs={inputs}
+          meters={[{ id: "r", label: "reduction" }]}
+          controls={<button type="button">knob</button>}
+          footer={<span>idle</span>}
+        />
+      </Flow>,
+    );
+    const parts = [...(container.querySelector(".pb-node-box")?.children ?? [])].map((part) => part.classList[0] ?? "");
+    expect(parts).toEqual(["pb-node-header", "pb-node-ports", "pb-node-controls", "pb-node-footer"]);
+    const row = screen.getByRole("button", { name: "knob" }).parentElement;
+    expect(row).toHaveClass("pb-node-controls", "nodrag", "nopan", "nokey");
+  });
+
+  it("draws its callout under the line and before the ports, its own to press, drag and key in", () => {
+    const { container } = render(
+      <Flow>
+        <NodeBox title="n" line="waiting" callout="Type 4821 on the other device" inputs={inputs} footer="f" />
+      </Flow>,
+    );
+    const parts = [...(container.querySelector(".pb-node-box")?.children ?? [])].map((part) => part.classList[0] ?? "");
+    expect(parts).toEqual(["pb-node-header", "pb-node-line", "pb-node-callout", "pb-node-ports", "pb-node-footer"]);
+    const row = container.querySelector(".pb-node-callout");
+    expect(row).toHaveClass("nodrag", "nopan", "nokey");
+    expect(row?.querySelector(".pb-node-callout-text")).toHaveAttribute("title", "Type 4821 on the other device");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("puts a copy button at the callout's end that copies calloutCopy, in the box's words", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    try {
+      render(
+        <Flow>
+          <NodeBox
+            title="n"
+            callout={<code>4821</code>}
+            calloutCopy="4821"
+            labels={{ copy: "Copy the code", copied: "Kopiert" }}
+          />
+        </Flow>,
+      );
+      const button = screen.getByRole("button", { name: "Copy the code" });
+      expect(button).toHaveClass("pb-copy-button", "pb-node-callout-copy");
+      expect(button).toHaveAttribute("data-size", "sm");
+      await userEvent.click(button);
+      expect(writeText).toHaveBeenCalledWith("4821");
+      expect(document.querySelector(".pb-copy-button-announce")).toHaveTextContent("Kopiert");
+      expect(defaultNodeBoxLabels.copy).toBe("Copy");
+    } finally {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+    }
+  });
+
+  it("sizes the callout row by its token, between accent rules, its words selectable", () => {
+    expect(css).toMatch(/\.pb-node-callout\s*\{[^}]*block-size:\s*var\(--pb-node-callout\)/);
+    expect(css).toMatch(/\.pb-node-callout\s*\{[^}]*border-block: 1px solid var\(--pb-accent\)/);
+    expect(css).toMatch(/\.pb-node-callout-text\s*\{[^}]*user-select: text/);
+  });
+
+  it("draws no controls row without controls", () => {
+    const { container } = render(
+      <Flow>
+        <NodeBox title="n" inputs={inputs} />
+      </Flow>,
+    );
+    expect(container.querySelector(".pb-node-controls")).toBeNull();
+  });
+
+  it("sizes the controls row by its token, above a rule", () => {
+    expect(css).toMatch(/\.pb-node-controls\s*\{[^}]*block-size:\s*var\(--pb-node-controls\)/);
+  });
+
+  it("draws its rows of readings below both columns when side by side", () => {
+    const { container } = render(
+      <Flow>
+        <NodeBox
+          title="n"
+          inputs={inputs}
+          outputs={outputs}
+          ports="side-by-side"
+          meters={[{ id: "r", label: "reduction" }]}
+        />
+      </Flow>,
+    );
+    const ports = container.querySelector(".pb-node-ports");
+    expect([...(ports?.children ?? [])].map((row) => row.className)).toEqual([
+      "pb-node-column",
+      "pb-node-column",
+      "pb-meter-row",
+    ]);
+  });
+
+  it("draws rows of readings in the ports' section with no ports, in either layout", () => {
+    for (const layout of ["stacked", "side-by-side"]) {
+      const { container, unmount } = render(
+        <Flow>
+          <NodeBox title="n" ports={layout} meters={[{ id: "r", label: "reduction" }]} />
+        </Flow>,
+      );
+      const ports = container.querySelector(".pb-node-ports");
+      expect([...(ports?.children ?? [])].map((row) => row.className)).toEqual(["pb-meter-row"]);
+      unmount();
+    }
+  });
+
+  it("asks React Flow to measure nothing again when only its rows of readings change", () => {
+    const { rerender } = render(
+      <Flow id="mix">
+        <NodeBox title="n" inputs={inputs} meters={[{ id: "r", label: "reduction" }]} />
+      </Flow>,
+    );
+    rerender(
+      <Flow id="mix">
+        <NodeBox title="n" inputs={inputs} meters={[]} />
+      </Flow>,
+    );
+    expect(updateNodeInternals).not.toHaveBeenCalled();
+  });
+
   it("draws no ports section without ports", () => {
     const { container } = render(
       <Flow>
@@ -224,6 +370,13 @@ describe("NodeBox's stylesheet", () => {
     ["pb-node-footer", "height: var(--pb-node-footer)"],
   ])("sizes .%s from the geometry tokens", (name, rule) => {
     expect(plain).toMatch(new RegExp(`\\.${name} \\{[^}]*${rule.replace(/[()]/g, "\\$&")}`));
+  });
+
+  it("gives a row of readings the box's width below both columns when side by side, and mutes it when disabled", () => {
+    expect(plain).toMatch(/\.pb-node-ports\[data-ports="side-by-side"\] \{[^}]*flex-wrap: wrap;/);
+    expect(plain).toMatch(/\.pb-node-ports\[data-ports="side-by-side"\] > \.pb-meter-row \{[^}]*flex: 0 0 100%;/);
+    expect(plain).toMatch(/\.pb-node-column \{[^}]*flex: 1 1 40%;/);
+    expect(plain).toMatch(/\.pb-node-box\[data-disabled\] \.pb-meter-row[^{]*\{[^}]*color: var\(--pb-muted\)/);
   });
 
   it("moves only the selection's colour, at the fast motion", () => {

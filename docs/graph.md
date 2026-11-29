@@ -3,14 +3,16 @@
 What patchbay has built of `/graph`, the parts an app draws its graph with. They keep the rules
 every component keeps ([`components.md`](components.md#rules-every-component-keeps)); Storybook
 shows every state of each under the base theme and the example brands, light and dark. The graph
-stories draw two neutral node shapes: a level node (title "Tone 1", subtitle "oscillator", a `Pill`
-status, outputs with a [`Meter`](#meter) each, a footer of badges) and a staged-edit node (title
+stories draw three neutral node shapes: a level node (title "Tone 1", subtitle "oscillator", a `Pill`
+status, outputs with a [`Meter`](#meter) each, a footer of badges), a staged-edit node (title
 "mix-2", subtitle "mixer", `change: "added"`, typed ports side by side, one with a problem, drawn
-while a wire is dragged).
+while a wire is dragged) and a reading node (title "squeeze-1", subtitle "reducer", three inputs and
+one output, then rows of readings: a [`ReductionMeter`](#reductionmeter) and two [`Lamp`](#lamp)s,
+one with no reading).
 
 ```ts
 import "@xyflow/react/dist/style.css";
-import { CanvasTools, ConnectHints, ConnectStatus, connectTargets, EmptyCanvas, EmptyCanvasHint, GhostNode, GhostWire, mergeFlowProps, Meter, NodeBox, nodeBoxSize, PortRow, useAddAt, useConnectHints, useContextAt, useFollowFit, Wire } from "@mcurcio/patchbay/graph";
+import { CanvasTools, ConnectHints, ConnectStatus, connectTargets, EmptyCanvas, EmptyCanvasHint, GhostNode, GhostWire, Lamp, mergeFlowProps, Meter, MeterRow, NodeBox, nodeBoxSize, PortRow, ReductionMeter, useAddAt, useConnectHints, useContextAt, useFollowFit, Wire } from "@mcurcio/patchbay/graph";
 ```
 
 Importing the layer loads its stylesheet (`dist/graph.css`) and imports `@xyflow/react` (React Flow
@@ -82,6 +84,89 @@ Other native `<div>` props (`className`, `id`, `data-*`, pointer handlers) pass 
   the track and an unlit lamp outlined in `CanvasText`.
 - It takes no focus and has no keyboard path of its own: it shows, and does nothing.
 
+## `ReductionMeter`
+
+A bar of an amount taken away, in dB: it hangs from its full
+end, nothing taken away, and grows toward the other end on a linear scale from 0 to `max`, with a
+tick holding the largest amount. It is painted as [`Meter`](#meter) is, through refs, and never
+re-renders through React for a reading; its box is `Meter`'s, so one under a `Meter` lines up with it.
+
+```tsx
+<ReductionMeter subscribe={readings.subscribe} read={() => readings.get(id)} max={24} label="Reduction" ref={meter} />
+```
+
+| Prop | What it is |
+|---|---|
+| `subscribe` | `(listener) => unsubscribe`: the listener means a new reading is ready to read |
+| `read` | `() => number \| null`: the amount taken away in dB, 0 and up, or `null` for no reading (not a number is no reading too). Drawn clamped to 0 … `max` |
+| `max?` | dB at the bar's far end, 24; drawn within 1 to 120 (`reductionMaxRange`), a value outside at the nearer bound |
+| `orientation?` | `"horizontal"` (the default: hangs from the inline end) or `"vertical"` (hangs from the top); open, and one it does not know is drawn horizontal |
+| `holdMs?` | 1500: the tick (`--pb-meter-peak`) holds the largest amount this long, as `Meter`'s peak |
+| `fallDbPerS?` | 20: then the tick falls at this rate until it meets the current reading, which it then rides |
+| `label?` | Its accessible name (`role="img"`): what is taken away, the app's words, winning over `labels.name`; the numbers are never announced |
+| `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)), English in `defaultReductionMeterLabels`: `name`, "Reduction"; `title`, `(db: number \| null) => string`, writes the tooltip; the default, `defaultReductionTitle`, reads "reduction 4.2 dB" (`formatMeterDb`'s one decimal) and "no reading" for `null` |
+| `ref?` | A `MeterHandle`: `reset()` draws no reading and forgets the hold, as when the source closes |
+
+Other native `<div>` props pass through.
+
+- **The scale.** An amount's place is `db / max`, clamped (`reductionFraction`); `defaultReductionScale`
+  holds the defaults above. The bar is `--pb-meter-reduction` on the track (`--pb-sunken`), at
+  3:1 on the track and the box in light and dark, which `tokens.test.ts` holds for the base and the
+  example brands ([`tokens.md`](tokens.md#the-tests)). Nothing taken away is an empty bar and no tick.
+- **No reading** is the track alone with a dashed `--pb-line-strong` edge, no bar and no tick, so it
+  never reads as nothing taken away; the hold is forgotten, so a reading that comes back starts
+  afresh.
+- **Moving.** As `Meter`'s: a new reading asks for one animation frame, and frames go on only while
+  the tick is above the current reading (held or falling) or, while hovered, until the tooltip has
+  caught up. The tooltip is written on pointer entry and then at most every `meterTitleEveryMs`
+  (250 ms) while hovered; an app that needs the number read writes it in the inspector with
+  `formatMeterDb` ([U47](ux-rules.md#feedback)).
+- **Size and direction.** `Meter`'s box: 6 px thick, its container's width (48 px at least), with
+  an empty 6 px square where `Meter`'s clip lamp is, so the tracks line up. Horizontal hangs from
+  the inline end: the right in left-to-right text and the left in right-to-left text
+  ([U72](ux-rules.md#right-to-left)); vertical hangs from the top, the square above it. It sets two
+  fractions of its own on its element, `--pb-reduction-level` and `--pb-reduction-tick`.
+- **Reduced motion.** The reading still moves; nothing animates. **Forced colours:** the bar in
+  `Highlight`, the tick in `CanvasText`, the track outlined in `CanvasText` (dashed in `GrayText`
+  with no reading).
+- It takes no focus and has no keyboard path of its own: it shows, and does nothing.
+
+## `Lamp`
+
+An on/off light: a disc filled in its tone while on, a hollow ring in `--pb-quiet` while off, and
+an empty dashed `--pb-line-strong` outline with no reading. The three are three shapes, not only
+three colours, and the state is in words in its accessible name and its tooltip, so it never rests
+on colour ([F13](foundations.md#tones)). It is painted through refs and never re-renders through
+React for a reading.
+
+```tsx
+<Lamp subscribe={readings.subscribe} read={() => readings.isOn(id)} label="Open" labels={{ title: openWords }} />
+```
+
+| Prop | What it is |
+|---|---|
+| `subscribe` | `(listener) => unsubscribe`: the listener means a new reading is ready to read |
+| `read` | `() => boolean \| null` (`LampState`): `true` on, `false` off, `null` no reading; anything else is no reading too |
+| `tone?` | `"ok"` (the default) `\| "warn" \| "err" \| "quiet" \| "accent"`, open: what it is lit in while on (`--pb-ok` and the rest). One it does not know is lit in `--pb-muted` |
+| `label?` | What the lamp shows, the app's words ("Open"); without it, `labels.name` |
+| `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)), English in `defaultLampLabels`: `name`, "Light"; `title`, `(on: boolean \| null) => string`, the state in words, "on", "off" and "no reading", the tooltip; `named`, `(name, state) => string`, the accessible name from the two, "Light: on" |
+| `ref?` | A `MeterHandle`: `reset()` draws no reading, as when the source closes |
+
+Other native `<span>` props pass through.
+
+- **Its name.** It is `role="img"`, its accessible name the state with what it shows ("Open:
+  closed", in an app's words): a lamp is a state, not a number, so the state is read with its
+  name, and an app need not write it again in words beside it. It is not a live region: a change
+  is read when the person reaches the lamp, never announced as it happens.
+- **Painting.** It writes its state, name and tooltip only when the state or its words change, not
+  on every reading, so a source read 30 times a second costs nothing while the state holds.
+- **Size.** An 8 px disc, as wide as it is tall; it sits wherever its slot puts it. In a row's
+  trailing slot ([`MeterRow`](#meterrow), [`PortRow`](#portrow)) that is the slot's end, where a
+  [`Meter`](#meter)'s clip lamp is.
+- **Reduced motion.** Nothing animates: the state changes at once. **Forced colours:** on is a
+  disc filled in `CanvasText`, off a `CanvasText` ring, no reading a dashed `GrayText` ring.
+- It takes no focus and has no keyboard path of its own: it shows, and does nothing.
+
 ## Geometry
 
 An app sizes its nodes before they render (dagre and ELK take sizes), so a node box's sizes are
@@ -93,23 +178,31 @@ set. `NodeBox` and `PortRow` size themselves from the tokens; layout code reads 
 | `NODE_WIDTH` | `--pb-node-width` | 240 | The default width; `NodeBox`'s `width` overrides it per node |
 | `NODE_HEADER` | `--pb-node-header` | 46 | The header (title and subtitle), with or without a subtitle |
 | `NODE_LINE` | `--pb-node-line` | 22 | The `line` row, when there is one |
-| `NODE_ROW` | `--pb-node-row` | 22 | One port row |
-| `NODE_PAD` | `--pb-node-pad` | 8 | Above the first port row and below the last |
+| `NODE_CALLOUT` | `--pb-node-callout` | 36 | The callout row, when there is one: one line of words and a 22 px copy button (36 px on touch, the row's height) |
+| `NODE_ROW` | `--pb-node-row` | 22 | One port row, or one row of readings ([`MeterRow`](#meterrow)) |
+| `NODE_PAD` | `--pb-node-pad` | 8 | Above the first row and below the last, port rows and rows of readings together |
 | `NODE_FOOTER` | `--pb-node-footer` | 28 | The footer, when there is one |
+| `NODE_CONTROLS` | `--pb-node-controls` | 68 | The controls row, when there is one: a 28 px knob with a line of words above and below, and a rule |
 | `HANDLE_SIZE` | `--pb-node-handle` | 10 | A handle's dot |
 | `HANDLE_HIT` | `--pb-node-handle-hit` | 20 | A handle's hit area, centred on the dot; 32 on a touch screen |
 
-`nodeBoxSize({ inputs, outputs, ports, line, footer, width? }) → { width, height }` is the one
-formula, from counts and presences: `NODE_HEADER`, plus `NODE_LINE` with a line, plus
-`2 × NODE_PAD + rows × NODE_ROW` when there are ports (rows is inputs plus outputs stacked, the
-larger of the two side by side; a layout it does not know is stacked), plus `NODE_FOOTER` with a
-footer. The box's 1 px border is inside these sizes; the selection ring is an outline outside them.
+`nodeBoxSize({ inputs, outputs, ports, meters?, line, callout?, controls?, footer, width? }) → { width, height }` is the
+one formula, from counts and presences: `NODE_HEADER`, plus `NODE_LINE` with a line, plus `NODE_CALLOUT`
+with a callout row (`callout`, false by default), plus
+`2 × NODE_PAD + rows × NODE_ROW` when there are any rows (rows is the port rows, inputs plus outputs
+stacked or the larger of the two side by side, a layout it does not know stacked, plus `meters`,
+the rows of readings, 0 by default; a count below 0 is none), plus `NODE_CONTROLS` with a controls
+row (`controls`, false by default), plus `NODE_FOOTER` with a footer. A shape without `meters`,
+`callout` or `controls` is sized as it was before they existed. The box's 1 px border is inside these sizes; the selection ring is an outline outside them.
 
 ```ts
 const { width, height } = nodeBoxSize({ inputs: 1, outputs: 2, ports: "stacked", line: false, footer: true });
+const metered = nodeBoxSize({ inputs: 3, outputs: 1, ports: "stacked", meters: 2, line: false, footer: false });
+const knobbed = nodeBoxSize({ inputs: 1, outputs: 1, ports: "stacked", line: false, controls: true, footer: true });
 ```
 
-- **The tests.** `src/graph/node-box/geometry.test.ts` holds each token equal to its constant;
+- **The tests.** `src/graph/node-box/geometry.test.ts` holds each token equal to its constant and
+  covers rows of readings, with and without ports, the callout row and the controls row;
   `tokens.test.ts` fails on an example brand that sets a `--pb-node-*` token; the `All` stories of
   `NodeBox` measure rendered boxes in Chromium, under each example brand, against `nodeBoxSize`.
 - **Touch.** A touch screen's 36 px target rule has one exception here: handles sit 22 px apart, so
@@ -137,11 +230,15 @@ const nodeTypes = { source: SourceBox };
 | `disabled?` | A dashed border, the stripe hatched (the tone and the surface in stripes), the words in `--pb-muted`. Drawing only: whether its ports still connect is the app's rule |
 | `failed?` | The border in `--pb-err`, the header on `--pb-err-soft` and the line in `--pb-err`; the reason goes in `line`. With `disabled`, both looks |
 | `change?` | `"added" \| "removed" \| "renamed" \| "changed"`, open: an edit not yet applied. A 2 px border in `--pb-added`, `--pb-removed`, `--pb-renamed` or `--pb-warn`, drawn inward so the size holds, and a [`Badge`](components.md#state) of the same tone in the header with the change's word, so it never rests on colour; `removed` also strikes the title through. A change it does not know: a `--pb-line-strong` border, and the string itself as the badge's word |
-| `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)): the change badge's `added`, `removed`, `renamed` and `changed`, English in `defaultNodeBoxLabels` |
+| `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)): the change badge's `added`, `removed`, `renamed` and `changed`, and the callout's copy button's `copy`, `copied`, `copySelected` and `copyRefused` ([`CopyButton`](components.md#actions)'s `copy`, `copied`, `selected` and `refused`; optional in `NodeBoxLabels`), English in `defaultNodeBoxLabels` |
 | `status?` | Slot at the header's end (a `Pill`) |
 | `line?` | `ReactNode`, one row under the header saying why the node is silent: `--pb-muted`, `--pb-err` when `failed`; one line, ellipsis; a string is also its tooltip, and a cut line is written out whole in the inspector with the node's state, the app's ([U47](ux-rules.md#feedback)) |
+| `callout?` | Slot: a banner row under the line (under the header without one) and before the ports, for a value the person must act on, such as a code to type on another device. `NODE_CALLOUT` high, on `--pb-sunken` between two 1 px `--pb-accent` rules (`CanvasText` under forced colours), its words in 600 on one line, cut with an ellipsis (a string is also its tooltip; the whole value belongs in the inspector too, the app's) and selectable, so `nodeBoxSize({ callout: true })` sizes the box. It carries React Flow's `nodrag`, `nopan` and `nokey`, as the controls row does |
+| `calloutCopy?` | The text the callout's copy button copies: given, a small [`CopyButton`](components.md#actions) sits at the callout's inline end, copying it without moving the node, and selecting the callout's words where the clipboard refuses. On touch it grows to 36 px, the row's height, over its rules, and the box keeps its size |
 | `inputs?`, `outputs?` | `PortSpec[]`: each [`PortRow`](#portrow)'s props without `side` (`NodeBox` sets it), keyed by `id` |
 | `ports?` | `"stacked"` (the default: the inputs' rows, then the outputs') or `"side-by-side"` (two columns, the inputs on the left and the outputs on the right, row *n* of each on one line), open; one it does not know is stacked |
+| `meters?` | `MeterRowSpec[]`: rows of readings, each a [`MeterRow`](#meterrow)'s props, keyed by `id`. Drawn after every port row (after the outputs when stacked, below both columns, each the box's width, when side by side) and before the footer, inside the ports' padding: `NODE_PAD` above the first row and below the last, ports and rows of readings together, so `nodeBoxSize({ meters })` sizes the box. No row of readings sits beside a port, whatever the counts |
+| `controls?` | Slot: one row of small controls ([`Knob`](components.md#knob)s, a [`Switch`](components.md#forms), a `NumberStepper`), after every port row and row of readings and before the footer, `NODE_CONTROLS` high above a `--pb-line` rule, laid side by side from the inline start and centred in its height; what does not fit is cut, as the box's size is fixed, so `nodeBoxSize({ controls: true })` sizes the box. It carries React Flow's `nodrag`, `nopan` and `nokey` classes, so a press or a drag in it is the control's and never moves the node or the view, and its keys (an arrow, Delete) never move or delete the node; an app that renames React Flow's `noDragClassName` or `noPanClassName` adds its own names to what it passes |
 | `footer?` | Slot: one row at the foot (badges), above a `--pb-line` rule |
 | `selected?` | From `NodeProps`: a 2 px outline in `--pb-accent` |
 | `width?` | px, `NODE_WIDTH` by default |
@@ -151,7 +248,8 @@ Other native `<div>` props (`className`, `data-*`, `ref`) pass through to the ro
 - **Focus and keys.** The root is `role="group"`, named by the title (`aria-labelledby`). React
   Flow's node wrapper keeps the focus, the selection, the dragging and the Delete key; it draws no
   focus ring, so the box draws one, 2 px in the accent and 2 px clear of the box, while the wrapper
-  has `:focus-visible`. `NodeBox` adds no tab stop beyond what its slots hold.
+  has `:focus-visible`. `NodeBox` adds no tab stop beyond what its slots hold (a controls row's
+  controls are tab stops of their own, in the order they are given).
 - **Measuring.** When its ordered list of port ids or its `ports` layout changes, `NodeBox` calls
   React Flow's `updateNodeInternals` for its own node (`useNodeId`), so a handle added or moved is
   measured and a wire to it is drawn; React Flow measures a node's handles itself when it first
@@ -159,6 +257,36 @@ Other native `<div>` props (`className`, `data-*`, `ref`) pass through to the ro
 - **Motion.** Only the selection's colour moves, at `--pb-motion-fast` (0 ms under reduced motion).
   **Forced colours:** the stripe and the border in `CanvasText` (hatched for disabled), the change
   keeping its word in the badge, the selection in `Highlight`.
+
+## `MeterRow`
+
+A row of a node box that is not a port: no handle, the box's width, `--pb-node-row` high, its label
+toward the inline start where an input's name sits, and a trailing slot for a reading
+([`ReductionMeter`](#reductionmeter), [`Lamp`](#lamp), [`Meter`](#meter)). `NodeBox` draws its
+`meters` with it; an app drawing a box of its own may use it alone, inside a React Flow node or not.
+
+```tsx
+<MeterRow id="reduction" label="reduction" trailing={<ReductionMeter {...reading} label="Reduction" />} />
+```
+
+| Prop | What it is |
+|---|---|
+| `id` | The row's id, the app's: `NodeBox` keys its rows by it, and it is set as `data-meter-id` |
+| `label` | `ReactNode`, what the row reads; one line, cut with an ellipsis; a string is also the row's tooltip |
+| `trailing?` | Slot at the row's inline end, laid out as `PortRow`'s trailing slot: it fills what the label leaves and puts its content at its end |
+| `muted?` | The label in `--pb-muted`, as when the row has no reading (a disabled box mutes it too) |
+
+- **Lining up.** It is laid out as an input `PortRow` without its handle: the same paddings (the
+  handle's half and `--pb-space-3` at the inline start, `--pb-space-3` at the end), the same gap,
+  type and trailing slot, so in left-to-right text its label lines up with the inputs' names and
+  its slot ends where theirs does; a `ReductionMeter` there, in `Meter`'s box, has its full end
+  where a `Meter`'s track ends in an input's slot.
+- **Direction.** Unlike a port row, whose handle is physical, it follows the text direction:
+  logical properties alone, so in right-to-left text its label is at the right and its slot toward
+  the left ([U72](ux-rules.md#right-to-left)). (React Flow's canvas sets `direction: ltr`; an app
+  that wants a box drawn right to left sets `dir` on it.)
+- It takes no focus and has no keyboard path of its own; what its slot holds names itself. Nothing
+  in it moves. **Forced colours:** its words in `CanvasText`, as any text.
 
 ## `PortRow`
 
@@ -470,6 +598,7 @@ const follow = useFollowFit({ key: layoutKey, onFitted });
 | `onTidy?` | The tidy tool, shown only when given: the layout is the app's |
 | `minimap?`, `onMinimap?` | The minimap tool, shown only with `onMinimap(next)`, pressed (`aria-pressed`) while `minimap` is true; `<MiniMap>` is drawn while `minimap` is true, named by the tool's word |
 | `minimapNodeClassName?` | `string` or `(node) → string`, React Flow's `<MiniMap nodeClassName>`, so the app colours the minimap by its nodes' state |
+| `nodeTone?` | `(node) → string \| undefined`: each node's tone in the minimap, by [`NodeBox`](#nodebox)'s tone words (`ok`, `warn`, `err`, `quiet`, `off`, `accent`, `muted`). Its shape is filled with that tone's token (a `pb-minimap-tone-<tone>` class added after the app's `minimapNodeClassName`, which it outranks); a tone it does not know, or none, adds nothing, so the node keeps the app's class or the minimap's own fill. Under forced colours a toned node is `CanvasText`: the tone is colour alone here, and the box itself says the state in words |
 | `keyShortcuts?` | Partial `{ zoomIn, zoomOut, fit, tidy, minimap }` of `aria-keyshortcuts` values: the app's own bindings, set on the tools and shown in their tooltips ("Fit the view (F)"), not bound |
 | `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)): `toolbar`, `zoomIn`, `zoomOut`, `fit`, `tidy`, `minimap`; the defaults, `defaultCanvasToolsLabels`, are "Canvas", "Zoom in", "Zoom out", "Fit the view", "Tidy the layout" and "Minimap" |
 | `className?` | Added to the panel's `pb-canvas-tools` |

@@ -1,0 +1,38 @@
+/* A row of readings (MeterRow.tsx): --pb-node-row high, laid out as an input PortRow without its handle, so its label
+   lines up with the inputs' names and its trailing slot ends where theirs does: the same paddings (the handle's half
+   and --pb-space-3 at the inline start, --pb-space-3 at the end), the same gap, the same words and the same trailing
+   slot. It follows the text direction: in right-to-left text the label is at the right. */
+.pb-meter-row {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--pb-space-2);
+  height: var(--pb-node-row);
+  min-width: 0;
+  padding-inline: calc(var(--pb-node-handle) / 2 + var(--pb-space-3)) var(--pb-space-3);
+  color: var(--pb-text);
+  font-family: var(--pb-font-ui);
+  font-size: var(--pb-text-sm);
+  line-height: var(--pb-node-row);
+}
+
+.pb-meter-row-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pb-meter-row-trailing {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.pb-meter-row[data-muted] {
+  color: var(--pb-muted);
+}
