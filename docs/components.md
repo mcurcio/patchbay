@@ -315,6 +315,33 @@ reach the root.
   its hit area grows to the 36 px touch target round it.
 - **Focus:** the ring is drawn round the dial, 2 px in the accent and 2 px clear.
 
+#### `NumberStepper`
+
+A number field with steppers: a `TextInput` that is a WAI-ARIA spinbutton (`role="spinbutton"`,
+`aria-valuenow`, `aria-valuemin`, `aria-valuemax`, and `aria-valuetext` with the unit) between a
+minus (`RemoveGlyph`) and a plus (`AddGlyph`) `IconButton`, its unit after it. `value`, `min?` and
+`max?` (none, no bound), `step?` (1 by default), `decimals?` (the places it rounds to and shows;
+by default the step's), `unit?`, `disabled?`, `readOnly?`, `reason?` (shown under it, its tooltip
+and the field's description, while disabled or read-only), `label?` (its accessible name, when no
+`Field` or `aria-labelledby` names it), `labels?` (its words: `decrease`, `increase`, the
+steppers' names; `defaultNumberStepperLabels`), the gesture's callbacks
+([range gestures](#range-gestures)), and `id`, `aria-describedby` and `aria-invalid`, which reach
+the field, so a `Field` wires it.
+
+- **Keys** (the spinbutton's): Up and Down step by `step`, ten steps with Shift; Page Up and Page
+  Down ten steps; Home and End go to `min` and `max` when there are any. The first begins a
+  gesture, the focus leaving or Enter ends it, Escape cancels it.
+- **Typing** is a draft of the field's own, which begins a gesture: Enter sends it (rounded to the
+  places, clamped to the range) and ends the gesture; a draft that is no number is refused on
+  Enter, the field marked `aria-invalid` until it changes, and dropped when the focus leaves, so
+  only a number is ever sent. A point or a comma marks the decimals. A step from a draft that is a
+  number steps from it. Escape drops the draft as it cancels.
+- **Steppers** are pressed, not tabbed to (`tabIndex={-1}`, as the arrows do their work): a press
+  keeps the focus where it is, and is a step within the field's held gesture, or else a gesture of
+  its own (begin, change, end). A stepper is disabled at its end of the range.
+- Values are not snapped to the step: a step adds it to the value as it is.
+- **Touch:** the field and the steppers are 36 px tall (theirs, as `TextInput` and `IconButton`).
+
 #### The taper
 
 The taper maps the travel (0 at the min end, 1 at the max end) to the value and back, so a control

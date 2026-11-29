@@ -10,6 +10,7 @@ export * from "./glyph";
 export * from "./icon-button";
 export * from "./key-value";
 export * from "./knob";
+export * from "./number-stepper";
 export * from "./panel";
 export * from "./pill";
 export * from "./radio-group";
