@@ -21,6 +21,14 @@ function Held(args: SwitchProps) {
   );
 }
 
+/**
+ * Waits for the thumb's slide and the track's fill to finish: Storybook may draw a story into the switch the story
+ * before left, which then slides from that story's state at --pb-motion-fast.
+ */
+async function settled(root: Element) {
+  await Promise.all(root.getAnimations({ subtree: true }).map((animation) => animation.finished));
+}
+
 const meta = {
   title: "Primitives/Switch",
   component: Switch,
@@ -46,10 +54,14 @@ export const Off: Story = {
 export const On: Story = {
   args: { checked: true },
   play: async ({ canvasElement }) => {
+    await settled(canvasElement);
     const track = canvasElement.querySelector(".pb-switch-track");
     const thumb = canvasElement.querySelector(".pb-switch-thumb")?.getBoundingClientRect();
     if (track === null || thumb === undefined) throw new Error("no track");
-    await expect(getComputedStyle(track).backgroundColor).toBe(tokenColor(canvasElement, "accent"));
+    // The pointer may rest where the story before pressed, over the switch: the fill is then the accent's hover.
+    const hovered = track.closest(".pb-switch")?.matches(":hover") === true;
+    const fill = tokenColor(canvasElement, hovered ? "accent-hover" : "accent");
+    await expect(getComputedStyle(track).backgroundColor).toBe(fill);
     await expect(thumb.right).toBeCloseTo(track.getBoundingClientRect().right - 3, 0);
   },
 };
@@ -115,6 +127,7 @@ export const RightToLeft: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
+    await settled(canvasElement);
     const track = canvasElement.querySelector(".pb-switch-track")?.getBoundingClientRect();
     const thumb = canvasElement.querySelector(".pb-switch-thumb")?.getBoundingClientRect();
     if (track === undefined || thumb === undefined) throw new Error("no track");
