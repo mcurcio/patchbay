@@ -1,3 +1,9 @@
+## [0.16.0](https://github.com/mcurcio/patchbay/compare/v0.15.0...v0.16.0) (2026-11-29)
+
+### Features
+
+* wheel, Alt-press reset and touch scroll for range controls, and EventLog's own scroll box ([#24](https://github.com/mcurcio/patchbay/issues/24)) ([d458f89](https://github.com/mcurcio/patchbay/commit/d458f892b1ae724626889fe56a6d9f02accda5f9))
+
 ## [0.15.0](https://github.com/mcurcio/patchbay/compare/v0.14.0...v0.15.0) (2026-11-29)
 
 ### Features
