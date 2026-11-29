@@ -1,0 +1,14 @@
+/* A range control's native input (useRangeControl.ts): laid over the drawn surface, so a screen reader's touch finds
+   it where the control is drawn, but unseen and passing the pointer through to the surface, which takes it. */
+.pb-range-input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  appearance: none;
+}

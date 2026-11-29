@@ -218,6 +218,136 @@ stack), `hint?`, `error?`.
 - `disabled` on the group disables every option. On touch each row is at least 36 px tall, with a
   20 px radio and 16 px words.
 
+### Range controls
+
+A value moved along a range: `Fader` (a linear slider) and `Knob` (a rotary control) share their
+props, their taper and their gesture; `NumberStepper` shares the gesture's callbacks. The value is
+the app's (rule 5): a control shows `value` and asks for a new one through its callbacks, so an app
+that never passes the new value back sees nothing move.
+
+| Prop | What it is |
+|---|---|
+| `value` | The value, the app's |
+| `min?`, `max?` | The range's ends; 0 and 1 by default |
+| `taper?` | How the travel maps to the value: `"linear"` (the default), `"log"`, `"db"`, or a `RangeCurve` of the app's own ([the taper](#the-taper)) |
+| `decimals?` | The places the value is rounded to, sent at and shown at; 2 by default |
+| `unit?` | Written after the value, with a space ("-3.5 dB") |
+| `minIsSilence?` | The min end is silence: shown and read as `labels.silence` (`"-∞"`) and the unit, not its number |
+| `resetValue?` | What a double-click, Delete or Backspace resets the value to; without it there is no reset, and those keys are not the control's |
+| `disabled?` | No focus, no keys, no pointer; drawn muted |
+| `readOnly?` | Focusable and read (`aria-readonly`), never changed: the keys are marked handled but move nothing |
+| `reason?` | Why it is disabled or read-only: the control's tooltip and a description its input names (`aria-describedby`), so a screen reader reads it |
+| `onBegin?`, `onChange?`, `onEnd?`, `onCancel?` | The gesture ([range gestures](#range-gestures)) |
+| `labels?` | Its words ([rule 8](#rules-every-component-keeps)): `silence` (`"-∞"`), in `defaultFaderLabels` and `defaultKnobLabels` |
+
+Each is drawn over a native `<input type="range">` laid on its drawn surface: unseen and passing
+the pointer through (the surface takes it), but where a screen reader's touch finds it, and taking
+the focus, the keys and a screen reader's adjustments (a swipe is a step, as an arrow is). Its own
+scale is the travel in thousandths (`RANGE_INPUT_SCALE`, 1000); its words, `aria-valuetext`, are
+the value's ("-3.5 dB"), so a screen reader reads the value and never the travel. The value's words
+on screen are hidden from screen readers, which read the input's.
+
+- **Keys** (the WAI-ARIA slider's): an arrow steps 1 % of the travel, 0.1 % with Shift; Page Up and
+  Page Down 10 %; Home the min and End the max; a step is at least one place's unit, so it never
+  rounds back to where it was. Up and Right are more; in right-to-left text a horizontal `Fader`'s
+  Left is more, as its min is at the right (a `Knob` turns clockwise in any direction, so its Right
+  stays more). Enter ends a gesture the keys began; Delete and Backspace reset to `resetValue`.
+  Each key it takes is marked handled (`preventDefault`), so the canvas and the app's shortcuts
+  leave it alone ([U14](ux-rules.md#focus-and-keyboard)); an app in a canvas marks the control
+  `nokey` as well ([U11](ux-rules.md#focus-and-keyboard)), as `NodeBox`'s controls row does.
+- **Pointer:** a press focuses the input, captures the pointer and begins a gesture; the release
+  (or a cancelled or lost capture) ends it. A double-click resets to `resetValue`, as a gesture of
+  its own (begin, change, end).
+- **Escape** cancels a held gesture (a drag included, which lets go of the pointer) and is marked
+  handled ([U19](ux-rules.md#escape)); with no gesture held it is not the control's, and goes on to
+  whatever closes next.
+- **Touch:** the surface takes the pointer with `touch-action: none`, so a drag never scrolls the
+  page. **Reduced motion:** nothing animates but the thumb's hover colour, at `--pb-motion-fast`.
+  **Forced colours:** the fill or arc in `Highlight`, the track in `CanvasText` (`GrayText` when
+  disabled or read-only), the focus ring in `CanvasText`, with `forced-color-adjust: none` on the
+  drawing, whose fills would otherwise be lost ([U73](ux-rules.md#forced-colours)); as a native
+  slider's, the value's fill is in `Highlight`.
+
+#### `Fader`
+
+A linear slider: a sunken track, filled in the accent from its min end to a raised thumb, and the
+value's words beside it. Besides the shared props: `label?` (its accessible name, when no `Field`
+or `aria-labelledby` names it), `orientation?: "horizontal" | "vertical"` (open; horizontal, the
+min at the inline start, by default; vertical puts the min at the bottom and the words under a
+120 px track), `showValue?` (the words beside the track, true by default), and `id`,
+`aria-describedby`, `aria-invalid` and `aria-labelledby`, which reach the input, so a `Field` wires
+it as it wires a `TextInput` (`FieldControlProps`). `className` and `style` reach the root.
+
+- A press on the track moves the thumb to the pointer, and a drag follows it.
+- Read-only draws the fill and thumb in `--pb-muted`; disabled in `--pb-line-strong`, with muted
+  words. The reason is shown under the track as well, in `--pb-muted`.
+- It fills its container's width (at least 80 px for the track). Logical properties throughout, so
+  in right-to-left text its min end is at the right ([U68](ux-rules.md#right-to-left)); the
+  direction is read at a key press and at each pointer move ([U69](ux-rules.md#right-to-left)).
+- **Touch:** the surface is at least 36 px across the track, and the thumb grows from 14 to 18 px.
+- **Focus:** the ring is drawn on the thumb, 2 px in the accent, while the input has
+  `:focus-visible`.
+
+```tsx
+<Field label="Level">
+  <Fader value={level} min={-80} max={12} taper="db" decimals={1} unit="dB" minIsSilence resetValue={0}
+    onBegin={hold} onChange={setLevel} onEnd={commit} onCancel={setLevel} />
+</Field>
+```
+
+#### `Knob`
+
+A rotary control: its name, a 28 px dial (`--pb-control`) and the value's words, stacked. The dial
+is a ring whose arc sweeps 270° clockwise from the lower left (the min) to the lower right (the
+max), filled in the accent up to the value, round a raised face with a pointer at the value.
+Besides the shared props: `label` (required: its accessible name, shown above the dial),
+`labelHidden?` (the name kept for screen readers only), `showValue?` (the words under the dial,
+true by default), and `id` and `aria-describedby`, which reach the input. `className` and `style`
+reach the root.
+
+- A vertical drag turns it: up is more, the whole travel in 200 px (`KNOB_DRAG_PX`), ten times
+  finer with Shift. A press does not jump to the pointer.
+- It turns clockwise whatever the text direction: the dial is not mirrored.
+- Read-only draws the arc in `--pb-muted`; disabled draws no arc, the pointer and words muted.
+  There is no room to show the reason: it is the tooltip (`"<label>: <reason>"`; otherwise the
+  tooltip is the name and the value) and the input's description.
+- **Touch:** the dial keeps its drawn size, as it sits in fixed rows (a node box's controls row);
+  its hit area grows to the 36 px touch target round it.
+- **Focus:** the ring is drawn round the dial, 2 px in the accent and 2 px clear.
+
+#### The taper
+
+The taper maps the travel (0 at the min end, 1 at the max end) to the value and back, so a control
+moves evenly along the curve its value follows. Pure functions, exported beside the controls, which
+an app may use to place its own ticks: `rangeValueAt(spec, travel)`, `rangeTravelOf(spec, value)`,
+`rangeRounded(spec, value)` (rounded half away from zero to the places, clamped), `rangeValueText(spec,
+value, silence)` (the words) and `rangeValueAfterKey(spec, value, key, shift, mirrored?)` (a key's
+step), on a `RangeSpec` (`min`, `max`, `taper?`, `decimals?`, `unit?`, `minIsSilence?`).
+
+| Taper | Maps |
+|---|---|
+| `linear` | Evenly |
+| `log` | By even ratios (the middle of 20 to 20 000 is 632): only on a range above zero, linear otherwise |
+| `db` | A mixing desk's fader law for a value in decibels, straight between the points of `DB_TAPER_POINTS`: -60 at a tenth of the travel, -40, -20, -10, and 0 at three quarters. A point at or below the min, or above the max, is left out; on a range that ends at a point (a max of 0) the points up to it are stretched over the whole travel |
+| a `RangeCurve` | The app's own: `{ valueAt(travel, min, max), travelOf(value, min, max) }`, inverses of each other; their results are clamped to the range |
+| any other name | Linear, as an enum is open ([rule 2](#rules-every-component-keeps)) |
+
+#### Range gestures
+
+One gesture at a time, its callbacks (`RangeGestureCallbacks`) each given the value it is about:
+
+| Callback | When |
+|---|---|
+| `onBegin(value)` | A press on the surface, or the first key that steps (or a screen reader's first adjustment): the value it begins at |
+| `onChange(value)` | Each new value, already rounded to the places and clamped; never twice the same |
+| `onEnd(value)` | The pointer's release; for a gesture the keys began, the focus leaving or Enter. Also when the control becomes disabled or read-only, or unmounts, so a gesture is never left open |
+| `onCancel(startValue)` | Escape: the value the gesture began at, which the app shows again (the control does not call `onChange` for it); no `onEnd` follows |
+
+A press during a gesture the keys began takes it on, and its release ends it. The callbacks suit an
+app that sends a value many times a second while a hand holds it and commits once at the end
+(`onBegin` opens the hold, `onEnd` commits it, `onCancel` drops it), and an app that only wants the
+value, which passes `onChange` alone.
+
 ### Layout
 
 **`Panel`**: a region with an optional header (its `title?` and `actions?`) over a body that

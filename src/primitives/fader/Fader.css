@@ -1,0 +1,236 @@
+/* A linear slider (Fader.tsx): a sunken track filled in the accent from its min end to a raised thumb, and the value's
+   words beside it. --pb-range-travel (0 to 1, set by the component) places the thumb and ends the fill. Logical
+   properties throughout, so in right-to-left text the min end is at the right. */
+.pb-fader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pb-space-1) var(--pb-space-3);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  font-family: var(--pb-font-ui);
+  font-size: var(--pb-text-sm);
+  color: var(--pb-text);
+}
+
+.pb-fader-body {
+  position: relative;
+  flex: 1 1 80px;
+  min-inline-size: 80px;
+}
+
+.pb-fader-surface {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: var(--pb-control);
+  padding-inline: 7px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pb-fader-track {
+  position: relative;
+  flex: 1;
+  box-sizing: border-box;
+  block-size: 6px;
+  background: var(--pb-sunken);
+  border: 1px solid var(--pb-line-strong);
+  border-radius: var(--pb-radius-pill);
+}
+
+.pb-fader-fill {
+  position: absolute;
+  inset-block: -1px;
+  inset-inline-start: -1px;
+  inline-size: calc(var(--pb-range-travel) * 100% + 2px);
+  background: var(--pb-accent);
+  border-radius: var(--pb-radius-pill);
+}
+
+.pb-fader-thumb {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--pb-range-travel) * 100%);
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-block-start: -7px;
+  margin-inline-start: -7px;
+  background: var(--pb-raised);
+  border: 2px solid var(--pb-accent);
+  border-radius: var(--pb-radius-pill);
+  box-shadow: var(--pb-shadow);
+  transition: border-color var(--pb-motion-fast);
+}
+
+.pb-fader-surface:hover .pb-fader-thumb {
+  border-color: var(--pb-accent-hover);
+}
+
+/* The focus is on the hidden input; the ring is drawn on the thumb. */
+.pb-range-input:focus-visible + .pb-fader-surface .pb-fader-thumb {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: 2px;
+}
+
+.pb-fader-value {
+  flex: none;
+  min-inline-size: 7ch;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.pb-fader-reason {
+  flex: 1 0 100%;
+  color: var(--pb-muted);
+}
+
+/* Read-only: the value drawn in the muted tone, nothing to grab. */
+.pb-fader[data-readonly] .pb-fader-surface,
+.pb-fader[data-disabled] .pb-fader-surface {
+  cursor: default;
+}
+
+.pb-fader[data-readonly] .pb-fader-fill {
+  background: var(--pb-muted);
+}
+
+.pb-fader[data-readonly] .pb-fader-thumb,
+.pb-fader[data-readonly] .pb-fader-surface:hover .pb-fader-thumb {
+  border-color: var(--pb-muted);
+}
+
+/* Disabled: the fill and thumb in the strong line, the words muted. */
+.pb-fader[data-disabled] {
+  color: var(--pb-muted);
+}
+
+.pb-fader[data-disabled] .pb-fader-fill {
+  background: var(--pb-line-strong);
+}
+
+.pb-fader[data-disabled] .pb-fader-thumb,
+.pb-fader[data-disabled] .pb-fader-surface:hover .pb-fader-thumb {
+  border-color: var(--pb-line-strong);
+  box-shadow: none;
+}
+
+/* Vertical: the min end at the bottom, the words under the track. */
+.pb-fader[data-orientation="vertical"] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  inline-size: auto;
+}
+
+.pb-fader[data-orientation="vertical"] .pb-fader-body {
+  flex: none;
+  inline-size: var(--pb-control);
+  min-inline-size: 0;
+  block-size: 120px;
+}
+
+.pb-fader[data-orientation="vertical"] .pb-fader-surface {
+  flex-direction: column;
+  block-size: 100%;
+  padding-inline: 0;
+  padding-block: 7px;
+}
+
+.pb-fader[data-orientation="vertical"] .pb-fader-track {
+  flex: 1;
+  inline-size: 6px;
+  block-size: auto;
+}
+
+.pb-fader[data-orientation="vertical"] .pb-fader-fill {
+  inset-block: auto -1px;
+  inset-inline: -1px;
+  inline-size: auto;
+  block-size: calc(var(--pb-range-travel) * 100% + 2px);
+}
+
+.pb-fader[data-orientation="vertical"] .pb-fader-thumb {
+  inset-block: auto calc(var(--pb-range-travel) * 100%);
+  inset-inline-start: 50%;
+  margin-block: 0 -7px;
+}
+
+.pb-fader[data-orientation="vertical"] .pb-fader-value {
+  min-inline-size: 0;
+  text-align: center;
+}
+
+.pb-fader[data-orientation="vertical"] .pb-fader-reason {
+  flex: none;
+}
+
+/* A finger: a surface at least 36 px across the track, and a bigger thumb. */
+@media (hover: none) and (pointer: coarse) {
+  .pb-fader-surface {
+    block-size: var(--pb-touch-target);
+    padding-inline: 9px;
+  }
+
+  .pb-fader[data-orientation="vertical"] .pb-fader-body {
+    inline-size: var(--pb-touch-target);
+  }
+
+  .pb-fader[data-orientation="vertical"] .pb-fader-surface {
+    padding-block: 9px;
+  }
+
+  .pb-fader-thumb {
+    inline-size: 18px;
+    block-size: 18px;
+    margin-block-start: -9px;
+    margin-inline-start: -9px;
+  }
+
+  .pb-fader[data-orientation="vertical"] .pb-fader-thumb {
+    margin-block: 0 -9px;
+  }
+
+  .pb-fader-value {
+    font-size: var(--pb-text-md);
+  }
+}
+
+@media (forced-colors: active) {
+  .pb-fader-surface {
+    forced-color-adjust: none;
+  }
+
+  .pb-fader-track {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
+  .pb-fader-fill {
+    background: Highlight;
+  }
+
+  .pb-fader-thumb,
+  .pb-fader-surface:hover .pb-fader-thumb {
+    background: Canvas;
+    border-color: Highlight;
+  }
+
+  .pb-range-input:focus-visible + .pb-fader-surface .pb-fader-thumb {
+    outline-color: CanvasText;
+  }
+
+  .pb-fader[data-readonly] .pb-fader-fill,
+  .pb-fader[data-disabled] .pb-fader-fill {
+    background: GrayText;
+  }
+
+  .pb-fader[data-readonly] .pb-fader-thumb,
+  .pb-fader[data-disabled] .pb-fader-thumb {
+    border-color: GrayText;
+  }
+}

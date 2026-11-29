@@ -4,13 +4,25 @@ export * from "./badge";
 export * from "./button";
 export * from "./checkbox";
 export * from "./dialog";
+export * from "./fader";
 export * from "./field";
 export * from "./glyph";
 export * from "./icon-button";
 export * from "./key-value";
+export * from "./knob";
 export * from "./panel";
 export * from "./pill";
 export * from "./radio-group";
+export {
+  DB_TAPER_POINTS,
+  KNOB_DRAG_PX,
+  rangeRounded,
+  rangeTravelOf,
+  rangeValueAfterKey,
+  rangeValueAt,
+  rangeValueText,
+} from "./range";
+export type { RangeControlProps, RangeCurve, RangeGestureCallbacks, RangeSpec, RangeTaper } from "./range";
 export * from "./section-title";
 export * from "./select";
 export * from "./sheet";
