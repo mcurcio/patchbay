@@ -142,7 +142,8 @@
   line-height: var(--pb-node-line);
 }
 
-/* The ports, padded above and below; side by side, two columns with row n of each on one line. */
+/* The ports and the rows of readings, padded above and below together; side by side, two columns with row n of each
+   on one line, and the rows of readings each a line of its own, the box's width, below both columns. */
 .pb-node-ports {
   box-sizing: border-box;
   display: flex;
@@ -153,12 +154,19 @@
 
 .pb-node-ports[data-ports="side-by-side"] {
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: flex-start;
 }
 
+.pb-node-ports[data-ports="side-by-side"] > .pb-meter-row {
+  flex: 0 0 100%;
+}
+
+/* Each column grows from 40 %, so the two share the line equally (as from 0) and a row of readings, the box's width,
+   cannot fit beside them and wraps below. */
 .pb-node-column {
   display: flex;
-  flex: 1 1 0;
+  flex: 1 1 40%;
   flex-direction: column;
   min-width: 0;
 }
@@ -204,7 +212,8 @@
 }
 
 .pb-node-box[data-disabled],
-.pb-node-box[data-disabled] .pb-port-row {
+.pb-node-box[data-disabled] .pb-port-row,
+.pb-node-box[data-disabled] .pb-meter-row {
   color: var(--pb-muted);
 }
 

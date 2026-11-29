@@ -6,13 +6,21 @@ import type { LiveSubscribe } from "../../hooks";
 import { Badge, Button, Pill } from "../../primitives";
 import { type BoxNode, StoryCanvas, storyNodeTypes } from "../../test/story-canvas";
 import { tokenColor } from "../../test/token-color";
+import { Lamp } from "../lamp";
 import { Meter } from "../meter";
+import { ReductionMeter } from "../reduction-meter";
 import { nodeBoxSize } from "./geometry";
 import { NodeBox, type NodeBoxProps, type PortSpec } from "./NodeBox";
 
 /** A level that stays put, for a meter in a port's trailing slot. */
 function steady(peakDb: number, rmsDb: number) {
   const value = [10 ** (peakDb / 20), 10 ** (rmsDb / 20)] as const;
+  const subscribe: LiveSubscribe = () => () => undefined;
+  return { subscribe, read: () => value };
+}
+
+/** A reading that stays put, for a row of readings. */
+function held<T>(value: T) {
   const subscribe: LiveSubscribe = () => () => undefined;
   return { subscribe, read: () => value };
 }
@@ -63,6 +71,28 @@ const stagedNode: BoxNode["data"] = {
   outputs: [{ id: "out", label: "out", typeLabel: "audio" }],
 };
 
+/** The reading node: three inputs, one output, and two rows of readings below every port, one with no reading. */
+const readingNode: BoxNode["data"] = {
+  title: "squeeze-1",
+  subtitle: "reducer",
+  tone: "ok",
+  inputs: [
+    { id: "a", label: "a" },
+    { id: "b", label: "b" },
+    { id: "key", label: "key" },
+  ],
+  outputs: [{ id: "out", label: "out", trailing: <Meter {...steady(-6, -12)} label="out level" /> }],
+  meters: [
+    {
+      id: "reduction",
+      label: "reduction",
+      trailing: <ReductionMeter {...held(6)} label="reduction" />,
+    },
+    { id: "open", label: "open", trailing: <Lamp {...held(true)} label="open" /> },
+    { id: "held", label: "held", muted: true, trailing: <Lamp {...held(null)} label="held" /> },
+  ],
+};
+
 const meta = {
   title: "Graph/NodeBox",
   component: NodeBox,
@@ -75,6 +105,7 @@ const meta = {
     footer: { control: false },
     inputs: { control: false },
     outputs: { control: false },
+    meters: { control: false },
   },
   render: ({ selected, ...args }) => <StoryCanvas nodes={[node("n", 0, 0, args, selected)]} />,
 } satisfies Meta<typeof NodeBox>;
@@ -100,6 +131,46 @@ export const StagedEdit: Story = {
     await expect(canvas.getByText("added")).toHaveClass("pb-badge");
     await expect(box.querySelector('[data-handleid="in"]')).toHaveAttribute("data-hint", "ok");
     await expect(box.querySelector('[data-handleid="side"]')).toHaveAttribute("title", "Takes control, not audio");
+  },
+};
+
+/** Rows of readings below every port row, after the outputs, before the footer: a reduction bar and two lamps. */
+export const Meters: Story = {
+  args: readingNode,
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByRole("group", { name: "squeeze-1" });
+    const ports = canvasElement.querySelector(".pb-node-ports");
+    const kinds = [...(ports?.children ?? [])].map((row) => row.className);
+    await expect(kinds).toEqual([
+      "pb-port-row",
+      "pb-port-row",
+      "pb-port-row",
+      "pb-port-row",
+      "pb-meter-row",
+      "pb-meter-row",
+      "pb-meter-row",
+    ]);
+    await expect(canvas.getByRole("img", { name: "open: on" })).toBeInTheDocument();
+    await expect(canvas.getByRole("img", { name: "held: no reading" })).toBeInTheDocument();
+  },
+};
+
+/** Side by side: the rows of readings below both columns, each the box's width. */
+export const MetersSideBySide: Story = {
+  args: { ...readingNode, ports: "side-by-side" },
+  play: async ({ canvasElement }) => {
+    const box = await waitFor(() => {
+      const found = canvasElement.querySelector<HTMLElement>(".pb-node-box");
+      if (found === null) throw new Error("no node yet");
+      return found;
+    });
+    const columns = [...box.querySelectorAll(".pb-node-column")].map((column) => column.getBoundingClientRect());
+    const lowest = Math.max(...columns.map((column) => column.bottom));
+    for (const row of box.querySelectorAll(".pb-meter-row")) {
+      const rect = row.getBoundingClientRect();
+      await expect(rect.top).toBeGreaterThanOrEqual(lowest);
+      await expect(rect.width).toBe(box.offsetWidth);
+    }
   },
 };
 
@@ -266,6 +337,16 @@ const measured: { id: string; data: BoxNode["data"] }[] = [
   { id: "bare", data: { title: "bare" } },
   { id: "level", data: levelNode },
   { id: "staged", data: stagedNode },
+  { id: "reading", data: readingNode },
+  { id: "readingSide", data: { ...readingNode, ports: "side-by-side", footer: <Badge tone="muted">idle</Badge> } },
+  {
+    id: "readingsOnly",
+    data: {
+      title: "probe-1",
+      subtitle: "reader",
+      meters: [{ id: "on", label: "on", trailing: <Lamp {...held(false)} label="on" /> }],
+    },
+  },
   {
     id: "stacked",
     data: {
@@ -283,23 +364,27 @@ const measured: { id: string; data: BoxNode["data"] }[] = [
   },
 ];
 
-function shapeOf(data: Pick<NodeBoxProps, "inputs" | "outputs" | "ports" | "line" | "footer" | "width">) {
+function shapeOf(data: Pick<NodeBoxProps, "inputs" | "outputs" | "ports" | "meters" | "line" | "footer" | "width">) {
   return {
     inputs: data.inputs?.length ?? 0,
     outputs: data.outputs?.length ?? 0,
     ports: data.ports ?? "stacked",
+    meters: data.meters?.length ?? 0,
     line: data.line !== undefined,
     footer: data.footer !== undefined,
     width: data.width,
   };
 }
 
-/** A level node, a staged edit, a bare box and a stacked one with a line and a footer, each measured. */
+/**
+ * A level node, a staged edit, reading nodes (stacked, side by side, and rows of readings with no ports), a bare box and
+ * a stacked one with a line and a footer, each measured.
+ */
 export const All: Story = {
   render: () => (
     <StoryCanvas
-      height={460}
-      nodes={measured.map(({ id, data }, index) => node(id, (index % 2) * 300, Math.floor(index / 2) * 200, data))}
+      height={1080}
+      nodes={measured.map(({ id, data }, index) => node(id, (index % 2) * 300, Math.floor(index / 2) * 260, data))}
     />
   ),
   play: async ({ canvasElement }) => {

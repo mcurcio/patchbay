@@ -1,10 +1,12 @@
 // A node's box (docs/graph.md#nodebox): the body of an app's own React Flow node type, a header (title, subtitle, a
-// change's badge and a status slot), a line saying why the node is silent, its ports as PortRows, and a footer. Its
+// change's badge and a status slot), a line saying why the node is silent, its ports as PortRows, its readings as
+// MeterRows below every port, and a footer. Its
 // sizes come from the --pb-node-* tokens, the same values as the geometry constants an app lays its nodes out with
 // (nodeBoxSize), so a rendered box is the size the layout made room for.
 import { useNodeId, useUpdateNodeInternals } from "@xyflow/react";
 import { type ComponentPropsWithoutRef, type CSSProperties, type ReactNode, useEffect, useId, useRef } from "react";
 import { Badge } from "../../primitives";
+import { MeterRow, type MeterRowProps } from "../meter-row";
 import { PortRow, type PortRowProps } from "../port-row";
 import type { NodePorts } from "./geometry";
 import "./NodeBox.css";
@@ -33,6 +35,9 @@ export const defaultNodeBoxLabels: NodeBoxLabels = {
 /** One port of a box: a `PortRow`'s props without `side`, which `NodeBox` sets. */
 export type PortSpec = Omit<PortRowProps, "side">;
 
+/** One row of readings: a `MeterRow`'s props. */
+export type MeterRowSpec = MeterRowProps;
+
 export type NodeBoxProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "children" | "role"> & {
   /** The node's name, one line cut with an ellipsis; a string is also the header's tooltip. Names the box's group. */
   title: ReactNode;
@@ -58,6 +63,8 @@ export type NodeBoxProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "chil
   outputs?: readonly PortSpec[];
   /** `stacked` (the default: the inputs' rows, then the outputs') or `side-by-side` (two columns). */
   ports?: NodePorts;
+  /** Rows of readings (a `MeterRow` each), keyed by `id`: after every port row, before the footer. */
+  meters?: readonly MeterRowSpec[];
   /** A slot: one row at the foot (badges). */
   footer?: ReactNode;
   /** Selected, from React Flow's `NodeProps`: a 2 px outline in the accent. */
@@ -82,6 +89,7 @@ export function NodeBox({
   inputs = [],
   outputs = [],
   ports = "stacked",
+  meters = [],
   footer,
   selected = false,
   width,
@@ -97,8 +105,10 @@ export function NodeBox({
   const changeWord =
     change === undefined ? undefined : knownChanges.includes(change) ? words[change as keyof NodeBoxLabels] : change;
   const hasPorts = inputs.length > 0 || outputs.length > 0;
+  const hasRows = hasPorts || meters.length > 0;
   const inputRows = inputs.map((port) => <PortRow key={port.id} {...port} side="input" />);
   const outputRows = outputs.map((port) => <PortRow key={port.id} {...port} side="output" />);
+  const meterRows = meters.map((meter) => <MeterRow key={meter.id} {...meter} />);
 
   return (
     <div
@@ -132,20 +142,26 @@ export function NodeBox({
           {line}
         </div>
       )}
-      {hasPorts &&
+      {hasRows &&
         (layout === "side-by-side" ? (
           <div className="pb-node-ports" data-ports="side-by-side">
-            <div className="pb-node-column" data-side="input">
-              {inputRows}
-            </div>
-            <div className="pb-node-column" data-side="output">
-              {outputRows}
-            </div>
+            {hasPorts && (
+              <>
+                <div className="pb-node-column" data-side="input">
+                  {inputRows}
+                </div>
+                <div className="pb-node-column" data-side="output">
+                  {outputRows}
+                </div>
+              </>
+            )}
+            {meterRows}
           </div>
         ) : (
           <div className="pb-node-ports" data-ports="stacked">
             {inputRows}
             {outputRows}
+            {meterRows}
           </div>
         ))}
       {footer !== undefined && <div className="pb-node-footer">{footer}</div>}

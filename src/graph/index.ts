@@ -13,6 +13,7 @@ export * from "./ghost-node";
 export * from "./ghost-wire";
 export * from "./lamp";
 export * from "./meter";
+export * from "./meter-row";
 export * from "./node-box";
 export * from "./port-row";
 export * from "./reduction-meter";

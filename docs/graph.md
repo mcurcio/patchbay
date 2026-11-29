@@ -3,14 +3,16 @@
 What patchbay has built of `/graph`, the parts an app draws its graph with. They keep the rules
 every component keeps ([`components.md`](components.md#rules-every-component-keeps)); Storybook
 shows every state of each under the base theme and the example brands, light and dark. The graph
-stories draw two neutral node shapes: a level node (title "Tone 1", subtitle "oscillator", a `Pill`
-status, outputs with a [`Meter`](#meter) each, a footer of badges) and a staged-edit node (title
+stories draw three neutral node shapes: a level node (title "Tone 1", subtitle "oscillator", a `Pill`
+status, outputs with a [`Meter`](#meter) each, a footer of badges), a staged-edit node (title
 "mix-2", subtitle "mixer", `change: "added"`, typed ports side by side, one with a problem, drawn
-while a wire is dragged).
+while a wire is dragged) and a reading node (title "squeeze-1", subtitle "reducer", three inputs and
+one output, then rows of readings: a [`ReductionMeter`](#reductionmeter) and two [`Lamp`](#lamp)s,
+one with no reading).
 
 ```ts
 import "@xyflow/react/dist/style.css";
-import { CanvasTools, ConnectHints, ConnectStatus, connectTargets, EmptyCanvas, EmptyCanvasHint, GhostNode, GhostWire, Lamp, mergeFlowProps, Meter, NodeBox, nodeBoxSize, PortRow, ReductionMeter, useAddAt, useConnectHints, useContextAt, useFollowFit, Wire } from "@mcurcio/patchbay/graph";
+import { CanvasTools, ConnectHints, ConnectStatus, connectTargets, EmptyCanvas, EmptyCanvasHint, GhostNode, GhostWire, Lamp, mergeFlowProps, Meter, MeterRow, NodeBox, nodeBoxSize, PortRow, ReductionMeter, useAddAt, useConnectHints, useContextAt, useFollowFit, Wire } from "@mcurcio/patchbay/graph";
 ```
 
 Importing the layer loads its stylesheet (`dist/graph.css`) and imports `@xyflow/react` (React Flow
@@ -176,23 +178,26 @@ set. `NodeBox` and `PortRow` size themselves from the tokens; layout code reads 
 | `NODE_WIDTH` | `--pb-node-width` | 240 | The default width; `NodeBox`'s `width` overrides it per node |
 | `NODE_HEADER` | `--pb-node-header` | 46 | The header (title and subtitle), with or without a subtitle |
 | `NODE_LINE` | `--pb-node-line` | 22 | The `line` row, when there is one |
-| `NODE_ROW` | `--pb-node-row` | 22 | One port row |
-| `NODE_PAD` | `--pb-node-pad` | 8 | Above the first port row and below the last |
+| `NODE_ROW` | `--pb-node-row` | 22 | One port row, or one row of readings ([`MeterRow`](#meterrow)) |
+| `NODE_PAD` | `--pb-node-pad` | 8 | Above the first row and below the last, port rows and rows of readings together |
 | `NODE_FOOTER` | `--pb-node-footer` | 28 | The footer, when there is one |
 | `HANDLE_SIZE` | `--pb-node-handle` | 10 | A handle's dot |
 | `HANDLE_HIT` | `--pb-node-handle-hit` | 20 | A handle's hit area, centred on the dot; 32 on a touch screen |
 
-`nodeBoxSize({ inputs, outputs, ports, line, footer, width? }) → { width, height }` is the one
-formula, from counts and presences: `NODE_HEADER`, plus `NODE_LINE` with a line, plus
-`2 × NODE_PAD + rows × NODE_ROW` when there are ports (rows is inputs plus outputs stacked, the
-larger of the two side by side; a layout it does not know is stacked), plus `NODE_FOOTER` with a
-footer. The box's 1 px border is inside these sizes; the selection ring is an outline outside them.
+`nodeBoxSize({ inputs, outputs, ports, meters?, line, footer, width? }) → { width, height }` is the
+one formula, from counts and presences: `NODE_HEADER`, plus `NODE_LINE` with a line, plus
+`2 × NODE_PAD + rows × NODE_ROW` when there are any rows (rows is the port rows, inputs plus outputs
+stacked or the larger of the two side by side, a layout it does not know stacked, plus `meters`,
+the rows of readings, 0 by default; a count below 0 is none), plus `NODE_FOOTER` with a footer. A
+shape without `meters` is sized as it was before they existed. The box's 1 px border is inside these sizes; the selection ring is an outline outside them.
 
 ```ts
 const { width, height } = nodeBoxSize({ inputs: 1, outputs: 2, ports: "stacked", line: false, footer: true });
+const metered = nodeBoxSize({ inputs: 3, outputs: 1, ports: "stacked", meters: 2, line: false, footer: false });
 ```
 
-- **The tests.** `src/graph/node-box/geometry.test.ts` holds each token equal to its constant;
+- **The tests.** `src/graph/node-box/geometry.test.ts` holds each token equal to its constant and
+  covers rows of readings, with and without ports;
   `tokens.test.ts` fails on an example brand that sets a `--pb-node-*` token; the `All` stories of
   `NodeBox` measure rendered boxes in Chromium, under each example brand, against `nodeBoxSize`.
 - **Touch.** A touch screen's 36 px target rule has one exception here: handles sit 22 px apart, so
@@ -225,6 +230,7 @@ const nodeTypes = { source: SourceBox };
 | `line?` | `ReactNode`, one row under the header saying why the node is silent: `--pb-muted`, `--pb-err` when `failed`; one line, ellipsis; a string is also its tooltip, and a cut line is written out whole in the inspector with the node's state, the app's ([U47](ux-rules.md#feedback)) |
 | `inputs?`, `outputs?` | `PortSpec[]`: each [`PortRow`](#portrow)'s props without `side` (`NodeBox` sets it), keyed by `id` |
 | `ports?` | `"stacked"` (the default: the inputs' rows, then the outputs') or `"side-by-side"` (two columns, the inputs on the left and the outputs on the right, row *n* of each on one line), open; one it does not know is stacked |
+| `meters?` | `MeterRowSpec[]`: rows of readings, each a [`MeterRow`](#meterrow)'s props, keyed by `id`. Drawn after every port row (after the outputs when stacked, below both columns, each the box's width, when side by side) and before the footer, inside the ports' padding: `NODE_PAD` above the first row and below the last, ports and rows of readings together, so `nodeBoxSize({ meters })` sizes the box. No row of readings sits beside a port, whatever the counts |
 | `footer?` | Slot: one row at the foot (badges), above a `--pb-line` rule |
 | `selected?` | From `NodeProps`: a 2 px outline in `--pb-accent` |
 | `width?` | px, `NODE_WIDTH` by default |
@@ -242,6 +248,36 @@ Other native `<div>` props (`className`, `data-*`, `ref`) pass through to the ro
 - **Motion.** Only the selection's colour moves, at `--pb-motion-fast` (0 ms under reduced motion).
   **Forced colours:** the stripe and the border in `CanvasText` (hatched for disabled), the change
   keeping its word in the badge, the selection in `Highlight`.
+
+## `MeterRow`
+
+A row of a node box that is not a port: no handle, the box's width, `--pb-node-row` high, its label
+toward the inline start where an input's name sits, and a trailing slot for a reading
+([`ReductionMeter`](#reductionmeter), [`Lamp`](#lamp), [`Meter`](#meter)). `NodeBox` draws its
+`meters` with it; an app drawing a box of its own may use it alone, inside a React Flow node or not.
+
+```tsx
+<MeterRow id="reduction" label="reduction" trailing={<ReductionMeter {...reading} label="Reduction" />} />
+```
+
+| Prop | What it is |
+|---|---|
+| `id` | The row's id, the app's: `NodeBox` keys its rows by it, and it is set as `data-meter-id` |
+| `label` | `ReactNode`, what the row reads; one line, cut with an ellipsis; a string is also the row's tooltip |
+| `trailing?` | Slot at the row's inline end, laid out as `PortRow`'s trailing slot: it fills what the label leaves and puts its content at its end |
+| `muted?` | The label in `--pb-muted`, as when the row has no reading (a disabled box mutes it too) |
+
+- **Lining up.** It is laid out as an input `PortRow` without its handle: the same paddings (the
+  handle's half and `--pb-space-3` at the inline start, `--pb-space-3` at the end), the same gap,
+  type and trailing slot, so in left-to-right text its label lines up with the inputs' names and
+  its slot ends where theirs does; a `ReductionMeter` there, in `Meter`'s box, has its full end
+  where a `Meter`'s track ends in an input's slot.
+- **Direction.** Unlike a port row, whose handle is physical, it follows the text direction:
+  logical properties alone, so in right-to-left text its label is at the right and its slot toward
+  the left ([U72](ux-rules.md#right-to-left)). (React Flow's canvas sets `direction: ltr`; an app
+  that wants a box drawn right to left sets `dir` on it.)
+- It takes no focus and has no keyboard path of its own; what its slot holds names itself. Nothing
+  in it moves. **Forced colours:** its words in `CanvasText`, as any text.
 
 ## `PortRow`
 

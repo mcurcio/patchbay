@@ -1,5 +1,5 @@
 export { defaultNodeBoxLabels, NodeBox } from "./NodeBox";
-export type { NodeBoxChange, NodeBoxLabels, NodeBoxProps, NodeBoxTone, PortSpec } from "./NodeBox";
+export type { MeterRowSpec, NodeBoxChange, NodeBoxLabels, NodeBoxProps, NodeBoxTone, PortSpec } from "./NodeBox";
 export {
   HANDLE_HIT,
   HANDLE_SIZE,

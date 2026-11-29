@@ -1,6 +1,6 @@
 // NodeBox inside a React Flow node: the group named by its title, the header's words and tooltips, the open tone and
 // change, the change's words, disabled, failed and selected, the line, the ports stacked and side by side, the
-// footer, no tab stop of its own, React Flow asked to measure again when the ports change, and the stylesheet's rules.
+// footer, the rows of readings after every port, no tab stop of its own, React Flow asked to measure again when the ports change, and the stylesheet's rules.
 import { render, screen, within } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Flow, installFlowMeasuring } from "../../test/flow";
@@ -156,6 +156,74 @@ describe("NodeBox", () => {
     expect(container.querySelector(".pb-node-ports")).toHaveAttribute("data-ports", "stacked");
   });
 
+  it("draws its rows of readings after every port row, stacked", () => {
+    const { container } = render(
+      <Flow>
+        <NodeBox
+          title="n"
+          inputs={inputs}
+          outputs={outputs}
+          meters={[
+            { id: "r", label: "reduction", trailing: <span>bar</span> },
+            { id: "l", label: "open", muted: true },
+          ]}
+        />
+      </Flow>,
+    );
+    const ports = container.querySelector(".pb-node-ports");
+    const rows = [...(ports?.children ?? [])].map((row) => row.className);
+    expect(rows).toEqual(["pb-port-row", "pb-port-row", "pb-port-row", "pb-meter-row", "pb-meter-row"]);
+    expect(container.querySelector('[data-meter-id="l"]')).toHaveAttribute("data-muted");
+    expect(screen.getByText("bar").parentElement).toHaveClass("pb-meter-row-trailing");
+  });
+
+  it("draws its rows of readings below both columns when side by side", () => {
+    const { container } = render(
+      <Flow>
+        <NodeBox
+          title="n"
+          inputs={inputs}
+          outputs={outputs}
+          ports="side-by-side"
+          meters={[{ id: "r", label: "reduction" }]}
+        />
+      </Flow>,
+    );
+    const ports = container.querySelector(".pb-node-ports");
+    expect([...(ports?.children ?? [])].map((row) => row.className)).toEqual([
+      "pb-node-column",
+      "pb-node-column",
+      "pb-meter-row",
+    ]);
+  });
+
+  it("draws rows of readings in the ports' section with no ports, in either layout", () => {
+    for (const layout of ["stacked", "side-by-side"]) {
+      const { container, unmount } = render(
+        <Flow>
+          <NodeBox title="n" ports={layout} meters={[{ id: "r", label: "reduction" }]} />
+        </Flow>,
+      );
+      const ports = container.querySelector(".pb-node-ports");
+      expect([...(ports?.children ?? [])].map((row) => row.className)).toEqual(["pb-meter-row"]);
+      unmount();
+    }
+  });
+
+  it("asks React Flow to measure nothing again when only its rows of readings change", () => {
+    const { rerender } = render(
+      <Flow id="mix">
+        <NodeBox title="n" inputs={inputs} meters={[{ id: "r", label: "reduction" }]} />
+      </Flow>,
+    );
+    rerender(
+      <Flow id="mix">
+        <NodeBox title="n" inputs={inputs} meters={[]} />
+      </Flow>,
+    );
+    expect(updateNodeInternals).not.toHaveBeenCalled();
+  });
+
   it("draws no ports section without ports", () => {
     const { container } = render(
       <Flow>
@@ -224,6 +292,13 @@ describe("NodeBox's stylesheet", () => {
     ["pb-node-footer", "height: var(--pb-node-footer)"],
   ])("sizes .%s from the geometry tokens", (name, rule) => {
     expect(plain).toMatch(new RegExp(`\\.${name} \\{[^}]*${rule.replace(/[()]/g, "\\$&")}`));
+  });
+
+  it("gives a row of readings the box's width below both columns when side by side, and mutes it when disabled", () => {
+    expect(plain).toMatch(/\.pb-node-ports\[data-ports="side-by-side"\] \{[^}]*flex-wrap: wrap;/);
+    expect(plain).toMatch(/\.pb-node-ports\[data-ports="side-by-side"\] > \.pb-meter-row \{[^}]*flex: 0 0 100%;/);
+    expect(plain).toMatch(/\.pb-node-column \{[^}]*flex: 1 1 40%;/);
+    expect(plain).toMatch(/\.pb-node-box\[data-disabled\] \.pb-meter-row[^{]*\{[^}]*color: var\(--pb-muted\)/);
   });
 
   it("moves only the selection's colour, at the fast motion", () => {

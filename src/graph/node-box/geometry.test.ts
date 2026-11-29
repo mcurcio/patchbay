@@ -1,6 +1,6 @@
 // The node geometry: each --pb-node-* token in tokens.css equal to its exported constant (layout code reads the
 // constants, the components size themselves from the tokens), the touch screen's larger hit area, and nodeBoxSize's
-// one formula.
+// one formula, rows of readings included.
 import { describe, expect, it } from "vitest";
 import tokensCss from "../../tokens/tokens.css?raw";
 import {
@@ -85,6 +85,24 @@ describe("nodeBoxSize", () => {
   it("takes its width, or NODE_WIDTH", () => {
     expect(nodeBoxSize({ ...none, width: 300 }).width).toBe(300);
     expect(nodeBoxSize(none).width).toBe(240);
+  });
+
+  it("adds a row per row of readings, after the ports, inside the same padding", () => {
+    expect(nodeBoxSize({ ...none, inputs: 3, outputs: 1, meters: 2 }).height).toBe(46 + 2 * 8 + 6 * 22);
+    expect(nodeBoxSize({ ...none, inputs: 2, outputs: 1, ports: "side-by-side", meters: 1 }).height).toBe(
+      46 + 2 * 8 + 3 * 22,
+    );
+  });
+
+  it("pads a box with rows of readings and no ports", () => {
+    expect(nodeBoxSize({ ...none, meters: 2, footer: true }).height).toBe(46 + 2 * 8 + 2 * 22 + 28);
+  });
+
+  it("sizes a box without meters as before, and counts none for 0 or fewer", () => {
+    const shape = { ...none, inputs: 1, outputs: 2, line: true };
+    expect(nodeBoxSize({ ...shape, meters: 0 })).toEqual(nodeBoxSize(shape));
+    expect(nodeBoxSize({ ...shape, meters: -2 })).toEqual(nodeBoxSize(shape));
+    expect(nodeBoxSize({ ...none, meters: -1 }).height).toBe(NODE_HEADER);
   });
 
   it("counts no rows for negative counts", () => {
