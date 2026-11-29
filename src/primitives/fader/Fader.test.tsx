@@ -174,7 +174,7 @@ describe("Fader", () => {
     const onChange = vi.fn();
     render(
       <Held
-        label="Cut-off"
+        label="Frequency"
         initial={1000}
         min={20}
         max={20000}

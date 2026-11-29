@@ -83,7 +83,7 @@ export const DecibelSilentMin: Story = {
 
 /** A frequency on the log taper: the middle of the travel is the geometric middle. */
 export const Logarithmic: Story = {
-  args: { label: "Cut-off", value: 632, min: 20, max: 20000, taper: "log", decimals: 0, unit: "Hz" },
+  args: { label: "Frequency", value: 632, min: 20, max: 20000, taper: "log", decimals: 0, unit: "Hz" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("slider")).toHaveValue("500");
   },

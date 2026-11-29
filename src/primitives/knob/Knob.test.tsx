@@ -12,19 +12,19 @@ function body(container: HTMLElement): Element {
 
 describe("Knob", () => {
   it("is a range input named by its label, shown above the dial, with the value's words", () => {
-    const { container } = render(<Knob label="Gain" value={-6} min={-24} max={24} decimals={1} unit="dB" />);
-    const slider = screen.getByRole("slider", { name: "Gain" });
+    const { container } = render(<Knob label="Level" value={-6} min={-24} max={24} decimals={1} unit="dB" />);
+    const slider = screen.getByRole("slider", { name: "Level" });
     expect(slider).toHaveAttribute("aria-valuetext", "-6.0 dB");
-    expect(screen.getByText("Gain")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("Level")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByText("-6.0 dB")).toBeInTheDocument();
-    expect(container.firstElementChild).toHaveAttribute("title", "Gain -6.0 dB");
+    expect(container.firstElementChild).toHaveAttribute("title", "Level -6.0 dB");
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--pb-range-travel")).toBe("0.375");
   });
 
   it("keeps its name for screen readers alone when labelHidden, and its words when showValue is false", () => {
-    render(<Knob label="Gain" value={0.5} labelHidden showValue={false} />);
-    expect(screen.getByRole("slider", { name: "Gain" })).toHaveAttribute("aria-valuetext", "0.50");
-    expect(screen.queryByText("Gain")).toBeNull();
+    render(<Knob label="Level" value={0.5} labelHidden showValue={false} />);
+    expect(screen.getByRole("slider", { name: "Level" })).toHaveAttribute("aria-valuetext", "0.50");
+    expect(screen.queryByText("Level")).toBeNull();
     expect(screen.queryByText("0.50")).toBeNull();
   });
 

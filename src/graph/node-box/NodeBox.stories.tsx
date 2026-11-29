@@ -42,7 +42,7 @@ function HeldSwitch({ label, checked }: { label: string; checked: boolean }) {
 const controlsRow = (
   <>
     <HeldKnob
-      label="gain"
+      label="level"
       value={-6}
       min={-60}
       max={12}
@@ -54,13 +54,13 @@ const controlsRow = (
     />
     <HeldKnob label="mix" value={0.5} resetValue={0.5} />
     <HeldKnob label="width" value={1} min={0} max={2} decimals={2} />
-    <HeldSwitch label="bypass" checked={false} />
+    <HeldSwitch label="hold" checked={false} />
   </>
 );
 
 /** A processing node with a row of controls under its ports. */
 const controlsNode: BoxNode["data"] = {
-  title: "Shaper 1",
+  title: "Stage 1",
   subtitle: "processor",
   tone: "ok",
   inputs: [{ id: "in", label: "in" }],
@@ -381,15 +381,15 @@ export const GrowingPorts: Story = {
  * the node where it is, and its keys (an arrow, Delete as its reset) never move or delete the node.
  */
 export const Controls: Story = {
-  render: () => <StoryCanvas height={280} nodes={[node("shaper", 24, 24, controlsNode, true)]} />,
+  render: () => <StoryCanvas height={280} nodes={[node("stage", 24, 24, controlsNode, true)]} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
-    const gain = await canvas.findByRole("slider", { name: "gain" });
+    const level = await canvas.findByRole("slider", { name: "level" });
     const row = canvasElement.querySelector(".pb-node-controls");
     await expect(row).toHaveClass("nodrag", "nopan", "nokey");
-    const flowNode = canvasElement.querySelector<HTMLElement>('[data-id="shaper"]');
+    const flowNode = canvasElement.querySelector<HTMLElement>('[data-id="stage"]');
     if (flowNode === null || row === null) throw new Error("no node");
     const before = flowNode.style.transform;
-    const dial = gain.closest(".pb-knob")?.querySelector(".pb-knob-body");
+    const dial = level.closest(".pb-knob")?.querySelector(".pb-knob-body");
     if (dial === null || dial === undefined) throw new Error("no dial");
     const box = dial.getBoundingClientRect();
     const at = (type: string, clientY: number) =>
@@ -407,15 +407,15 @@ export const Controls: Story = {
     at("pointerdown", box.top + box.height / 2);
     at("pointermove", box.top + box.height / 2 - 30);
     at("pointerup", box.top + box.height / 2 - 30);
-    await waitFor(() => expect(gain).not.toHaveAttribute("aria-valuetext", "-6.0 dB"));
+    await waitFor(() => expect(level).not.toHaveAttribute("aria-valuetext", "-6.0 dB"));
     await expect(flowNode.style.transform).toBe(before);
-    gain.focus();
+    level.focus();
     await userEvent.keyboard("{ArrowLeft}{Delete}");
-    await expect(gain).toHaveAttribute("aria-valuetext", "0.0 dB");
+    await expect(level).toHaveAttribute("aria-valuetext", "0.0 dB");
     await expect(flowNode.style.transform).toBe(before);
-    await expect(canvasElement.querySelector('[data-id="shaper"]')).not.toBeNull();
-    await userEvent.click(canvas.getByRole("switch", { name: "bypass" }));
-    await expect(canvas.getByRole("switch", { name: "bypass" })).toBeChecked();
+    await expect(canvasElement.querySelector('[data-id="stage"]')).not.toBeNull();
+    await userEvent.click(canvas.getByRole("switch", { name: "hold" }));
+    await expect(canvas.getByRole("switch", { name: "hold" })).toBeChecked();
   },
 };
 

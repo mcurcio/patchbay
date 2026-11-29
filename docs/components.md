@@ -376,7 +376,7 @@ step), on a `RangeSpec` (`min`, `max`, `taper?`, `decimals?`, `unit?`, `minIsSil
 |---|---|
 | `linear` | Evenly |
 | `log` | By even ratios (the middle of 20 to 20 000 is 632): only on a range above zero, linear otherwise |
-| `db` | A mixing desk's fader law for a value in decibels, straight between the points of `DB_TAPER_POINTS`: -60 at a tenth of the travel, -40, -20, -10, and 0 at three quarters. A point at or below the min, or above the max, is left out; on a range that ends at a point (a max of 0) the points up to it are stretched over the whole travel |
+| `db` | A fader law for a value in decibels, straight between the points of `DB_TAPER_POINTS`: -60 at a tenth of the travel, -40, -20, -10, and 0 at three quarters. A point at or below the min, or above the max, is left out; on a range that ends at a point (a max of 0) the points up to it are stretched over the whole travel |
 | a `RangeCurve` | The app's own: `{ valueAt(travel, min, max), travelOf(value, min, max) }`, inverses of each other; their results are clamped to the range |
 | any other name | Linear, as an enum is open ([rule 2](#rules-every-component-keeps)) |
 

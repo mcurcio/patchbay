@@ -11,8 +11,8 @@ export interface RangeCurve {
 }
 
 /**
- * How travel maps to value: `linear`, `log` (even ratios: only on a range above zero, linear otherwise), `db` (a mixing
- * desk's fader law for a value in decibels, `DB_TAPER_POINTS`), or a curve of the app's own. An open enum: a name it
+ * How travel maps to value: `linear`, `log` (even ratios: only on a range above zero, linear otherwise), `db` (a fader
+ * law for a value in decibels, `DB_TAPER_POINTS`), or a curve of the app's own. An open enum: a name it
  * does not know is linear.
  */
 export type RangeTaper = "linear" | "log" | "db" | (string & {}) | RangeCurve;
@@ -28,7 +28,7 @@ export interface RangeSpec {
 }
 
 /**
- * The `db` taper's points between its ends, as (travel, value in dB): a mixing desk's fader, -60 at a tenth of the
+ * The `db` taper's points between its ends, as (travel, value in dB): a fader law, -60 at a tenth of the
  * travel and 0 at three quarters, straight between them. A point at or below the range's min, or above its max, is
  * left out; on a range that ends at a point (a max of 0), the points up to it are stretched over the whole travel.
  */

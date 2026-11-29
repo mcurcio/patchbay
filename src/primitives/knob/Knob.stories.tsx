@@ -73,10 +73,10 @@ export const Dragged: Story = {
   },
 };
 
-/** A gain in decibels, its min silence, reset to 0 dB by a double-click. */
+/** A level in decibels, its min silence, reset to 0 dB by a double-click. */
 export const DecibelSilentMin: Story = {
   args: {
-    label: "Gain",
+    label: "Level",
     value: -60,
     min: -60,
     max: 12,
@@ -87,7 +87,7 @@ export const DecibelSilentMin: Story = {
     resetValue: 0,
   },
   play: async ({ canvas, canvasElement, userEvent }) => {
-    const slider = canvas.getByRole("slider", { name: "Gain" });
+    const slider = canvas.getByRole("slider", { name: "Level" });
     await expect(canvas.getByText("-∞ dB")).toBeVisible();
     const dial = canvasElement.querySelector(".pb-knob-body");
     if (dial === null) throw new Error("no dial");
@@ -185,8 +185,8 @@ export const All: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "var(--pb-space-3)", alignItems: "flex-start" }}>
       <Held {...args} label="Mix" />
-      <Held {...args} label="Gain" value={-6} min={-60} max={12} taper="db" decimals={1} unit="dB" minIsSilence />
-      <Held {...args} label="Cut-off" value={1000} min={20} max={20000} taper="log" decimals={0} unit="Hz" />
+      <Held {...args} label="Level" value={-6} min={-60} max={12} taper="db" decimals={1} unit="dB" minIsSilence />
+      <Held {...args} label="Frequency" value={1000} min={20} max={20000} taper="log" decimals={0} unit="Hz" />
       <Held {...args} label="Held" readOnly reason="Held elsewhere" />
       <Held {...args} label="Off" disabled reason="Not connected" />
     </div>
