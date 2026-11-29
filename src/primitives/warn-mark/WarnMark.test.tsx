@@ -4,24 +4,32 @@ import { WarnMark } from "./WarnMark";
 import css from "./WarnMark.css?raw";
 
 describe("WarnMark", () => {
-  it("shows the glyph to the eye and its words to screen readers", () => {
+  it("shows the warning icon to the eye and its words to screen readers", () => {
     const { container } = render(<WarnMark label="retries rose in the last minute" />);
-    const glyph = container.querySelector(".pb-warn-mark");
-    expect(glyph).toHaveTextContent("!");
-    expect(glyph).toHaveAttribute("aria-hidden", "true");
+    const mark = container.querySelector(".pb-warn-mark");
+    expect(mark).toHaveAttribute("aria-hidden", "true");
+    expect(mark?.querySelector("svg.pb-warning-glyph")).not.toBeNull();
+    expect(mark).toHaveTextContent("");
     expect(screen.getByText("retries rose in the last minute")).toHaveClass("pb-warn-mark-text");
   });
 
-  it("puts its title on the glyph, and none unless given", () => {
+  it("adds its class to the mark's own", () => {
+    const { container } = render(<WarnMark label="rose" className="mine" />);
+    expect(container.querySelector(".pb-warn-mark")).toHaveClass("pb-warn-mark", "mine");
+  });
+
+  it("puts its title on the mark, and none unless given", () => {
     const { container, rerender } = render(<WarnMark label="rose" />);
     expect(container.querySelector(".pb-warn-mark")).not.toHaveAttribute("title");
     rerender(<WarnMark label="rose" title="Rose in the last minute" />);
     expect(container.querySelector(".pb-warn-mark")).toHaveAttribute("title", "Rose in the last minute");
   });
 
-  it("keeps its circle under forced colours", () => {
+  it("draws in the warning tone, outlined, and in the system's text colour under forced colours", () => {
+    expect(css).toMatch(/\.pb-warn-mark \{[^}]*color: var\(--pb-warn\);/);
+    expect(css).not.toMatch(/background|fill/);
     expect(css).toMatch(
-      /forced-colors: active\)\s*\{\s*\.pb-warn-mark\s*\{\s*forced-color-adjust: none;\s*background: CanvasText;\s*color: Canvas;/,
+      /forced-colors: active\)\s*\{\s*\.pb-warn-mark\s*\{\s*forced-color-adjust: none;\s*color: CanvasText;/,
     );
   });
 });

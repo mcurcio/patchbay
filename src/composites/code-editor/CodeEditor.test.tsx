@@ -6,6 +6,7 @@ import { Field } from "../../primitives";
 import { CodeEditor, type CodeEditorProps, defaultCodeEditorLabels, tabEdit } from "./CodeEditor";
 import css from "./CodeEditor.css?raw";
 import { type CodeDiagnostic, loadKnobly } from "./highlight";
+import severityCss from "./SeverityMark.css?raw";
 
 /** The editor holding its own text, as an app does. */
 function Held(props: Partial<CodeEditorProps> & { initial?: string; onText?: (text: string) => void }) {
@@ -93,6 +94,11 @@ describe("CodeEditor", () => {
     );
     const marks = [...container.querySelectorAll(".pb-code-gutter-mark")];
     expect(marks.map((mark) => mark.getAttribute("data-mark"))).toEqual(["other", "error"]);
+    // Each mark is its severity's icon, hidden with the gutter.
+    expect(marks.map((mark) => mark.querySelector("svg")?.getAttribute("class"))).toEqual([
+      expect.stringContaining("pb-help-glyph"),
+      expect.stringContaining("pb-error-glyph"),
+    ]);
     expect(marks[1]).toHaveAttribute("title", "Line 2, column 1: error E1: unknown word\nLine 2: warning: long line");
     expect(container.querySelector('.pb-code-run[data-mark="error"]')).toHaveTextContent("two");
     expect(area().getAttribute("aria-describedby")?.startsWith("mine ")).toBe(true);
@@ -221,12 +227,41 @@ describe("CodeEditor", () => {
     expect(container.querySelector(".pb-code-gutter")?.scrollTop).toBe(30);
   });
 
-  it("drops the copy under forced colours and draws marks by shape", () => {
+  it("drops the copy under forced colours", () => {
     expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*\.pb-code-layer \{\s*display: none;/);
-    expect(css).toMatch(/data-mark="warning"\]::before[^}]*rotate\(45deg\)/);
   });
 
-  it("gives a mark a 36 px hit area on a touch screen, centred on it, while the mark drawn stays 7 px", () => {
+  it("draws each severity's mark as its icon of the set, in its tone", () => {
+    const diagnostics: CodeDiagnostic[] = [
+      { line: 1, severity: "error", message: "e" },
+      { line: 2, severity: "warning", message: "w" },
+      { line: 3, severity: "info", message: "i" },
+      { line: 4, severity: "hint", message: "h" },
+    ];
+    const { container } = render(<CodeEditor aria-label="Config" value={"a\nb\nc\nd\ne"} diagnostics={diagnostics} />);
+    const icons = [...container.querySelectorAll(".pb-code-gutter-mark")].map((mark) => mark.querySelector("svg"));
+    expect(icons.map((icon) => icon?.getAttribute("data-mark") ?? null)).toEqual([
+      "error",
+      "warning",
+      "info",
+      "other",
+      null,
+    ]);
+    expect(icons[0]).toHaveClass("pb-icon", "pb-error-glyph", "pb-severity-mark");
+    expect(icons[1]).toHaveClass("pb-warning-glyph");
+    expect(icons[2]).toHaveClass("pb-info-glyph");
+    expect(icons[3]).toHaveClass("pb-help-glyph");
+    for (const icon of icons.slice(0, 4)) expect(icon).toHaveAttribute("aria-hidden", "true");
+    expect(severityCss).toMatch(/\.pb-severity-mark\[data-mark="error"\] \{\s*color: var\(--pb-err\);/);
+    expect(severityCss).toMatch(/\.pb-severity-mark\[data-mark="warning"\] \{\s*color: var\(--pb-warn\);/);
+    expect(severityCss).toMatch(/\.pb-severity-mark\[data-mark="info"\] \{\s*color: var\(--pb-quiet\);/);
+    expect(severityCss).toMatch(/\.pb-severity-mark \{\s*color: var\(--pb-muted\);/);
+    expect(severityCss).toMatch(
+      /forced-colors: active\)\s*\{\s*\.pb-severity-mark \{\s*forced-color-adjust: none;\s*color: CanvasText;/,
+    );
+  });
+
+  it("gives a mark a 36 px hit area on a touch screen, centred on it, while the mark drawn stays the glyph box", () => {
     const touch = /@media \(hover: none\) and \(pointer: coarse\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
     const hit = /\.pb-code-gutter-mark\[data-mark\]::after \{([^}]*)\}/.exec(touch)?.[1] ?? "";
     expect(hit).toMatch(/width: var\(--pb-touch-target\)/);
@@ -236,9 +271,10 @@ describe("CodeEditor", () => {
     expect(touch).not.toMatch(/\.pb-code-gutter-mark[^{]*\{[^}]*(?<!-)(width|height): (?!var\(--pb-touch-target\))/);
     const mark = /\.pb-code-gutter-mark \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(mark).toMatch(/position: relative/);
-    expect(mark).toMatch(/width: 7px/);
-    // The shape turns on its ::before, so the box, and its hit area, stay square to the row.
-    expect(mark).not.toMatch(/transform/);
+    expect(mark).toMatch(/width: var\(--pb-glyph\)/);
+    // One row high and top-aligned, so the icon never grows the row the textarea's line lies beside.
+    expect(mark).toMatch(/height: 1\.5em/);
+    expect(mark).toMatch(/vertical-align: top/);
   });
 });
 

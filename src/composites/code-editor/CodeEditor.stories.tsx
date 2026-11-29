@@ -118,8 +118,9 @@ export const TabKey: Story = {
   },
 };
 
-/** Diagnostics: a mark in the gutter (a circle for an error, a diamond for a warning, a ring for any other), a wavy
- * line under the text, and the words read with the editor; a press on a mark puts the caret there. */
+/** Diagnostics: a mark in the gutter (its severity's icon of the set: ErrorGlyph, WarningGlyph, InfoGlyph, or HelpGlyph
+ * for any other), a wavy line under the text, and the words read with the editor; a press on a mark puts the caret
+ * there. */
 export const Diagnostics: Story = {
   args: { diagnostics },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
@@ -131,6 +132,37 @@ export const Diagnostics: Story = {
     await userEvent.click(mark);
     await expect(box).toHaveFocus();
     await expect(args.onCaret).toHaveBeenLastCalledWith({ line: 6, column: 7, offset: sample.indexOf('"main"') });
+  },
+};
+
+/**
+ * Every severity's mark, each its icon in its tone: error, warning, info and one the editor does not know ("note"). Each
+ * icon is the glyph box, 16 px, and the marks keep the rows one line apart, as the textarea's lines are.
+ */
+export const EverySeverity: Story = {
+  args: {
+    diagnostics: [
+      { line: 2, severity: "error", message: "an error" },
+      { line: 3, severity: "warning", message: "a warning" },
+      { line: 4, severity: "info", message: "a note for the reader" },
+      { line: 5, severity: "note", message: "a severity the editor does not know" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const marks = [...canvasElement.querySelectorAll<HTMLElement>(".pb-code-gutter-mark")].slice(1, 5);
+    const icons = marks.map((mark) => mark.querySelector("svg"));
+    await expect(icons.map((icon) => icon?.getAttribute("data-mark"))).toEqual(["error", "warning", "info", "other"]);
+    for (const icon of icons) {
+      await expect(icon?.getBoundingClientRect().width).toBe(16);
+      await expect(icon?.getBoundingClientRect().height).toBe(16);
+    }
+    const line = parseFloat(
+      getComputedStyle(canvasElement.querySelector(".pb-code-input") ?? canvasElement).lineHeight,
+    );
+    const tops = marks.map((mark) => mark.getBoundingClientRect().top);
+    for (let index = 1; index < tops.length; index += 1) {
+      await expect((tops[index] ?? 0) - (tops[index - 1] ?? 0)).toBeCloseTo(line, 1);
+    }
   },
 };
 
@@ -150,7 +182,7 @@ function touchHitRule(): string {
 }
 
 /**
- * On a touch screen a mark is hit 36 px square while it is drawn 7 px. A desktop browser matches no coarse pointer, so
+ * On a touch screen a mark is hit 36 px square while it is drawn in the 16 px glyph box. A desktop browser matches no coarse pointer, so
  * the story applies the stylesheet's own coarse-pointer rule to the page while it measures the mark, then a press 15
  * px above the mark's centre, on the line above, which has no mark, still lands on it.
  */
@@ -167,7 +199,7 @@ export const TouchHitArea: Story = {
       await expect(hit.width).toBe("36px");
       await expect(hit.height).toBe("36px");
       const drawn = mark.getBoundingClientRect();
-      await expect(drawn.width).toBeLessThan(8);
+      await expect(drawn.width).toBe(16);
       const x = drawn.left + drawn.width / 2;
       const y = drawn.top + drawn.height / 2 - 15;
       await expect(document.elementFromPoint(x, y)).toBe(mark);

@@ -1,10 +1,11 @@
 // The diagnostics of a CodeEditor listed in words under it (docs/components.md#code, DiagnosticList): each row a
 // button that puts the editor's caret at the diagnostic's place, so what a gutter mark's tooltip says is also written
 // out where touch and the keyboard reach it (docs/ux-rules.md#feedback, U47). It shares CodeEditor's diagnostic type
-// and its words for one (labels.diagnostic), and marks each row by its severity as the gutter does. A count, in a
+// and its words for one (labels.diagnostic), and marks each row with its severity's icon as the gutter does. A count, in a
 // status line there from the start, says how many there are. Where it sits beside the editor is the app's layout.
 import { type ComponentPropsWithRef, type RefObject, useId } from "react";
 import { type CodeDiagnostic, defaultCodeEditorLabels, markLevel, offsetAt } from "../code-editor";
+import { SeverityMark } from "../code-editor/SeverityMark";
 import "./DiagnosticList.css";
 
 /** The list's own words, each replaceable. */
@@ -64,7 +65,9 @@ export function DiagnosticList({ diagnostics, editor, onGo, labels, className, .
                   onGo?.(diagnostic);
                 }}
               >
-                <span className="pb-diagnostic-mark" data-mark={markLevel(diagnostic.severity)} aria-hidden="true" />
+                <span className="pb-diagnostic-mark" data-mark={markLevel(diagnostic.severity)} aria-hidden="true">
+                  <SeverityMark level={markLevel(diagnostic.severity)} />
+                </span>
                 <span className="pb-diagnostic-words">{words.diagnostic(diagnostic)}</span>
               </button>
             </li>

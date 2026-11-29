@@ -98,8 +98,9 @@ primary per view), `size?`, `busy?`, `busyLabel?`, plus native button props.
 
 **`IconButton`**: a square glyph button on `Button`'s rules (`tone`, `size`, `busy`, `busyLabel`,
 pressed). `label` (required) is its accessible name and, unless `title` is given, its tooltip;
-`children` is the glyph (a [`Glyph`](#actions), or a character, set in the same 16 px box at 16 px),
-hidden from screen readers. A glyph has no words to swap, so while busy a
+`children` is the glyph (an icon of the [set](icons.md), an app's own [`Glyph`](#actions), or an
+app's character, set in the same 16 px box at 16 px), hidden from screen readers. A delete action's
+is `DeleteGlyph`, the trash ([`icons.md`](icons.md#one-meaning-one-icon)). A glyph has no words to swap, so while busy a
 `busyLabel` becomes its name and (unless `title` is given) its tooltip, and is announced as on
 `Button`; the spinner covers the glyph as without one. 28 px (22 px when `sm`), borderless until
 hovered, pressed or toned; 36 px on touch, edged in `--pb-line-strong` at rest there (not when
@@ -120,8 +121,9 @@ gives one, hidden from screen readers and never focused; `className` is added to
 and other native `svg` props pass through. `GLYPH_BOX` (16), `GLYPH_DRAWN` (12) and `GLYPH_STROKE`
 (1.75) are its sizes. It does not shrink in a row of words. It is for an app's own glyph, one the
 [icon set](icons.md) lacks; patchbay's own glyphs (the close glyph, the theme switch's, a diff's
-fold chevron, the drawer's chevron, the canvas tools) are the set's, at the same box and stroke. A
-text glyph in an `IconButton` or a `ToolGroup` is set at 16 px, the same box.
+fold chevron, the drawer's chevron, the canvas tools, WarnMark, the severity marks) are the set's,
+at the same box and stroke ([F51](foundations.md#glyphs)). An app's text glyph in an `IconButton` or a
+`ToolGroup` is set at 16 px, the same box.
 
 **`ThemeSwitch`**: one button that cycles system, light and dark, drawn as a neutral `Button`
 (its face, hover, focus ring, touch height and forced colours). `choice`, `onChoose(next)`,
@@ -154,9 +156,11 @@ system's text colour.
   out. A tone it does not know is filled with `--pb-muted`. Under forced colours the fill gives way
   to the border, which stays.
 
-**`WarnMark`**: an "!" in a circle for something that rose lately, beside a badge's words.
-`label` is what a screen reader reads in its place (the glyph is hidden); `title?` is the hover
-text. Under forced colours the circle stays, in the system's text colour.
+**`WarnMark`**: the icon set's warning, `WarningGlyph`, outlined in `--pb-warn`, for something that
+rose lately, beside a badge's words. It is the glyph box (`--pb-glyph`, 16 px), as every icon is, so
+it matches the set beside it. `label` is what a screen reader reads in its place (the icon is
+hidden); `title?` is the hover text; `className` is added to its own `pb-warn-mark`. Under forced
+colours the icon is the system's text colour.
 
 **`Spinner`**: the busy mark, an open ring in the current text colour, turning once per
 `--pb-motion-spin` and still under reduced motion. Without `label` it is decoration, hidden from
@@ -504,15 +508,17 @@ props.
   `knobly` is not installed. Any other language is drawn as plain text.
 - **Diagnostics.** A diagnostic's `line` and `column` count from 1, the column in UTF-16 code
   units (a tab is one); a line past the end is read as the last. Each line a diagnostic names gets
-  a mark in the gutter by its worst severity: a circle in `--pb-err` for `error`, a diamond in
-  `--pb-warn` for `warning`, and a ring in `--pb-muted` for any other severity, so the severity
-  never rests on colour alone; the mark's tooltip lists the line's diagnostics, a convenience: the
+  a mark in the gutter by its worst severity, its icon of the set in its tone
+  ([F8](foundations.md#tones)): `ErrorGlyph` in `--pb-err` for `error`, `WarningGlyph` in
+  `--pb-warn` for `warning`, `InfoGlyph` in `--pb-quiet` for `info`, and `HelpGlyph` in
+  `--pb-muted` for any other severity, so the severity never rests on colour alone; under forced
+  colours each icon is the system's text colour; the mark's tooltip lists the line's diagnostics, a convenience: the
   same words are read in the textarea's description (below) and listed under the box by
   `DiagnosticList` (below), each row putting the caret at its place
   ([patterns](patterns.md#editing-text), [U47](ux-rules.md#feedback)). Under the text a
   wavy line in the same tone runs from the column to the end of the word there (one character on
   white space), or under the line's text when there is no column; where marks overlap, error
-  wins over warning over any other. A press on a gutter mark focuses the textarea and puts the
+  wins over warning over info over any other. A press on a gutter mark focuses the textarea and puts the
   caret at the line's first diagnostic. The gutter and the copy are hidden from screen readers:
   every diagnostic is read, in the order given, as part of the textarea's description, after the
   app's own `aria-describedby` (a `Field`'s hint and error), through `labels.diagnostic`. The
@@ -535,7 +541,8 @@ props.
 - **The gutter** numbers every line in `--pb-muted` on `--pb-sunken`, as wide as the widest
   number. On touch the text (and the gutter's) is 16 px, as `--pb-code-size` is there, and each
   mark's hit area is 36 px square, centred on it (where marks sit on neighbouring lines they share
-  the overlap, and the gutter's edge clips it), while the mark drawn stays 7 px. The marks are a
+  the overlap, and the gutter's edge clips it), while the mark drawn stays the glyph box. A mark is
+  the glyph box (`--pb-glyph`) wide and one row high, so it never grows the row it sits on. The marks are a
   pointer shortcut; the keyboard reaches each diagnostic by its line and column. It does not
   animate, so there is nothing to stop under reduced motion.
 
@@ -549,9 +556,9 @@ column 5: error E1: message", so a row reads as the mark's tooltip and the edito
 `div` props.
 
 - **Rows.** Each diagnostic is a `<button>` in a list named by the count, its words written out whole
-  and wrapping, after a mark of its severity in the gutter's shapes and tones (a circle in `--pb-err`
-  for `error`, a diamond in `--pb-warn` for `warning`, a ring in `--pb-muted` for any other), hidden
-  from screen readers as the words say the severity. A press (or Enter or Space) focuses the
+  and wrapping, after a mark of its severity, the gutter's icon in its tone (`ErrorGlyph`,
+  `WarningGlyph`, `InfoGlyph`, `HelpGlyph` for any other), centred on the words' first line,
+  hidden from screen readers as the words say the severity. A press (or Enter or Space) focuses the
   editor's textarea and puts the caret at the diagnostic's line and column (`offsetAt`; the line's
   start without a column), as a press on its gutter mark does, and then calls `onGo`.
 - **The count** is a `role="status"` line, there from the start, so a new check's count is read

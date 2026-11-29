@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 import { usePersistentState } from "../../hooks";
+import { AddGlyph, MoreHorizontalGlyph, UndoGlyph } from "../../icons";
 import { Button, Dialog, IconButton, Pill, ThemeSwitch, ToolGroup } from "../../primitives";
 import { AppShell, type AppShellProps } from "./AppShell";
 import { clampDrawerHeight, clampInspectorWidth } from "./bounds";
@@ -29,7 +30,11 @@ function Settings() {
 }
 
 /** The header row's own controls, at its far end. */
-const inspectorActions = <IconButton label="More">⋯</IconButton>;
+const inspectorActions = (
+  <IconButton label="More">
+    <MoreHorizontalGlyph />
+  </IconButton>
+);
 
 function Log() {
   return (
@@ -48,8 +53,12 @@ const topBar = {
   status: <Pill tone="ok" label="Connected" />,
   start: (
     <ToolGroup label="Edit">
-      <IconButton label="Add a node">+</IconButton>
-      <IconButton label="Undo">↶</IconButton>
+      <IconButton label="Add a node">
+        <AddGlyph />
+      </IconButton>
+      <IconButton label="Undo">
+        <UndoGlyph />
+      </IconButton>
     </ToolGroup>
   ),
   end: <ThemeSwitch choice="system" onChoose={() => {}} />,

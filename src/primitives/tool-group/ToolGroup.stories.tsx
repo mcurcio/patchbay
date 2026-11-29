@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { expect, fn } from "storybook/test";
+import { FitGlyph, GridGlyph, MapGlyph, ZoomInGlyph, ZoomOutGlyph } from "../../icons";
 import { IconButton } from "../icon-button";
 import { ToolGroup } from "./ToolGroup";
 
 /** A canvas's tools, the minimap toggle held by the story. */
 function CanvasTools({ label, onTool }: { label: string; onTool: (name: string) => void }) {
   const [minimap, setMinimap] = useState(false);
-  const tool = (name: string, glyph: string, keys?: string) => (
+  const tool = (name: string, glyph: ReactNode, keys?: string) => (
     <IconButton
       label={name}
       title={keys === undefined ? name : `${name} (${keys.toUpperCase()})`}
@@ -21,10 +22,10 @@ function CanvasTools({ label, onTool }: { label: string; onTool: (name: string) 
   );
   return (
     <ToolGroup label={label}>
-      {tool("Zoom out", "−")}
-      {tool("Zoom in", "+")}
-      {tool("Fit view", "⤢", "f")}
-      {tool("Tidy layout", "⊞", "l")}
+      {tool("Zoom out", <ZoomOutGlyph />)}
+      {tool("Zoom in", <ZoomInGlyph />)}
+      {tool("Fit view", <FitGlyph />, "f")}
+      {tool("Tidy layout", <GridGlyph />, "l")}
       <IconButton
         label="Minimap"
         title="Minimap (M)"
@@ -35,7 +36,7 @@ function CanvasTools({ label, onTool }: { label: string; onTool: (name: string) 
           onTool("Minimap");
         }}
       >
-        ▦
+        <MapGlyph />
       </IconButton>
     </ToolGroup>
   );
@@ -74,10 +75,14 @@ export const Pressed: Story = {
 export const Vertical: Story = {
   render: (args) => (
     <ToolGroup label={args.label} orientation="vertical">
-      <IconButton label="Zoom in">+</IconButton>
-      <IconButton label="Zoom out">−</IconButton>
+      <IconButton label="Zoom in">
+        <ZoomInGlyph />
+      </IconButton>
+      <IconButton label="Zoom out">
+        <ZoomOutGlyph />
+      </IconButton>
       <IconButton label="Fit view" disabled>
-        ⤢
+        <FitGlyph />
       </IconButton>
     </ToolGroup>
   ),

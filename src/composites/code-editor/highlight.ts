@@ -20,8 +20,8 @@ export type Highlighter = (text: string) => readonly CodeSpan[];
 /** A language built in: "knobly"; any other is drawn as plain text unless a highlighter is given. */
 export type CodeLanguage = "knobly" | (string & {});
 
-/** How bad a diagnostic is: "error" and "warning" have their own mark; any other is drawn neutrally. */
-export type CodeSeverity = "error" | "warning" | (string & {});
+/** How bad a diagnostic is: "error", "warning" and "info" have their own mark; any other is drawn neutrally. */
+export type CodeSeverity = "error" | "warning" | "info" | (string & {});
 
 /** Something the app found in the text: a line (from 1) and an optional column (from 1, in UTF-16 code units). */
 export type CodeDiagnostic = {
@@ -37,7 +37,7 @@ export type CodeDiagnostic = {
 export type CodeCaret = { line: number; column: number; offset: number };
 
 /** The mark a severity draws. */
-export type CodeMarkLevel = "error" | "warning" | "other";
+export type CodeMarkLevel = "error" | "warning" | "info" | "other";
 
 /** One run of shown text, drawn in one class with at most one mark. */
 export type CodeRun = { text: string; class: string; mark?: CodeMarkLevel };
@@ -84,12 +84,12 @@ export function offsetAt(shown: string, line: number, column = 1): number {
   return Math.min(end, start + Math.max(1, Math.trunc(column)) - 1);
 }
 
-/** The mark a severity draws: error, warning, or a neutral one for any other. */
+/** The mark a severity draws: error, warning, info, or a neutral one for any other. */
 export function markLevel(severity: string): CodeMarkLevel {
-  return severity === "error" ? "error" : severity === "warning" ? "warning" : "other";
+  return severity === "error" || severity === "warning" || severity === "info" ? severity : "other";
 }
 
-const rank: Record<CodeMarkLevel, number> = { other: 1, warning: 2, error: 3 };
+const rank: Record<CodeMarkLevel, number> = { other: 1, info: 2, warning: 3, error: 4 };
 
 function worse(a: CodeMarkLevel | undefined, b: CodeMarkLevel): CodeMarkLevel {
   return a !== undefined && rank[a] >= rank[b] ? a : b;
@@ -118,7 +118,7 @@ export function markRange(shown: string, diagnostic: CodeDiagnostic): { start: n
 
 /**
  * The shown text cut into runs by the spans (clipped to the text, empty ones ignored; where two overlap, the later
- * one wins) and the diagnostics' marks (where two overlap, error over warning over any other). Joined, the runs are
+ * one wins) and the diagnostics' marks (where two overlap, error over warning over info over any other). Joined, the runs are
  * the shown text exactly.
  */
 export function codeRuns(
@@ -137,7 +137,7 @@ export function codeRuns(
     if (index === -1) index = classes.push(name) - 1;
     classAt.fill(index, start, end);
   }
-  const levels: (CodeMarkLevel | undefined)[] = [undefined, "other", "warning", "error"];
+  const levels: (CodeMarkLevel | undefined)[] = [undefined, "other", "info", "warning", "error"];
   const markAt = new Uint8Array(shown.length);
   for (const diagnostic of diagnostics) {
     const { start, end } = markRange(shown, diagnostic);

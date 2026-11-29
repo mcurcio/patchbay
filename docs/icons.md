@@ -38,10 +38,30 @@ import { IconButton } from "@mcurcio/patchbay/primitives";
 
 An icon the set lacks: draw it with `Glyph` (the same grid, at 16 units), or ask for it to join the
 set. A name in the set says what the icon is for (`AddGlyph`, `WarningGlyph`), not Lucide's name for
-its picture; the table gives both. patchbay's own controls draw with the set: `CloseGlyph` is
-`x`, the theme switch's is `ContrastGlyph`, a diff's fold is `ChevronRightGlyph` (turned when open),
-the drawer's are `ChevronUpGlyph` and `ChevronDownGlyph`, and the canvas tools are `ZoomInGlyph`,
-`ZoomOutGlyph`, `FitGlyph`, `GridGlyph` (tidy) and `MapGlyph` (minimap).
+its picture; the table gives both.
+
+## One meaning, one icon
+
+Every symbol patchbay draws is from the set ([F51](foundations.md#glyphs)), and each meaning has
+one icon, so an app that follows the same list looks as one with patchbay:
+
+| Meaning | Icon | Drawn by |
+|---|---|---|
+| Close what the person opened; dismiss news | `CloseGlyph` (`x`) | Dialog, Sheet, AppShell's inspector, Banner, Toaster |
+| Delete for good, remove for good | `DeleteGlyph` (`trash`) | An app's delete action (the IconButton stories' `Danger`) |
+| Take one away, not for good; zoom out | `RemoveGlyph` (`minus`); `ZoomOutGlyph` | CanvasTools (zoom out) |
+| Make smaller, fold | `CollapseGlyph`; a chevron | DiffView's fold, `ChevronRightGlyph` (turned when open); the drawer's, `ChevronUpGlyph` and `ChevronDownGlyph` |
+| A warning | `WarningGlyph` (`triangle-exclamation-point`) | WarnMark, a `warning` diagnostic |
+| An error | `ErrorGlyph` (`circle-x`) | An `error` diagnostic |
+| Information | `InfoGlyph` (`info`) | An `info` diagnostic |
+| A severity or state the component does not know | `HelpGlyph` (`circle-question-mark`), in `--pb-muted` | Any other diagnostic severity |
+| The theme | `ContrastGlyph` | ThemeSwitch |
+| The canvas tools | `ZoomInGlyph`, `ZoomOutGlyph`, `FitGlyph`, `GridGlyph` (tidy), `MapGlyph` (minimap) | CanvasTools |
+
+**Trash for delete.** An action that deletes for good, a node, a file, a saved thing, draws
+`DeleteGlyph` (in a `danger` IconButton where it acts at once); `CloseGlyph` never means delete,
+and a minus means less (zoom out, one fewer), never gone. A word button (ChangeList's "Drop")
+needs no icon.
 
 ## The set
 

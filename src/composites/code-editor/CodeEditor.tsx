@@ -1,7 +1,7 @@
 // A text editor for configuration text: a native textarea holds the text, the caret, the selection and every edit; a
 // highlighted copy of what it shows is drawn behind it (its glyphs transparent over the copy's) and follows its scroll.
-// A gutter beside the box numbers the lines and marks those a diagnostic names; a press on a mark puts the caret
-// there. Tab indents and Shift+Tab outdents; Escape, then Tab or Shift+Tab, moves the focus on as usual, so the
+// A gutter beside the box numbers the lines and marks those a diagnostic names with its severity's icon; a press on a
+// mark puts the caret there. Tab indents and Shift+Tab outdents; Escape, then Tab or Shift+Tab, moves the focus on as usual, so the
 // keyboard can always leave. The diagnostics, and how to leave, are read as the textarea's description.
 import {
   type ComponentPropsWithRef,
@@ -26,6 +26,7 @@ import {
   shownText,
   useHighlighter,
 } from "./highlight";
+import { SeverityMark } from "./SeverityMark";
 import "./CodeEditor.css";
 
 /** The editor's own words, each replaceable. */
@@ -302,7 +303,9 @@ export function CodeEditor({
                           goTo(row.line, row.column);
                         }
                   }
-                />
+                >
+                  {row.mark !== undefined && <SeverityMark level={row.mark} />}
+                </span>
                 {"\n"}
               </span>
             ))}

@@ -113,12 +113,26 @@ describe("the gutter", () => {
     ]);
   });
 
-  it("reads error and warning, and any other severity as other", () => {
-    expect([markLevel("error"), markLevel("warning"), markLevel("info"), markLevel("")]).toEqual([
+  it("reads error, warning and info, and any other severity as other", () => {
+    expect([markLevel("error"), markLevel("warning"), markLevel("info"), markLevel("hint"), markLevel("")]).toEqual([
       "error",
       "warning",
+      "info",
       "other",
       "other",
+    ]);
+  });
+
+  it("ranks error over warning over info over any other", () => {
+    const rows = gutterRows("a\nb", [
+      diagnostic(1, "hint"),
+      diagnostic(1, "info"),
+      diagnostic(2, "info"),
+      diagnostic(2, "warning"),
+    ]);
+    expect(rows.map((row) => row.mark)).toEqual(["info", "warning"]);
+    expect(codeRuns("ab", [], [diagnostic(1, "info", 1), diagnostic(1, "hint")])).toEqual([
+      { text: "ab", class: "", mark: "info" },
     ]);
   });
 });
