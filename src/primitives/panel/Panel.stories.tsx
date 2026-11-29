@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import { CloseGlyph } from "../../icons";
 import { IconButton } from "../icon-button";
 import { Splitter } from "../splitter";
 import { Panel, type PanelProps } from "./Panel";
@@ -44,7 +45,7 @@ export const WithActions: Story = {
   args: {
     actions: (
       <IconButton label="Close" onClick={fn()}>
-        ×
+        <CloseGlyph />
       </IconButton>
     ),
   },
@@ -54,13 +55,25 @@ export const WithActions: Story = {
 export const LongTitle: Story = {
   args: {
     title: "A node with a very long name that does not fit on one line of the header",
-    actions: <IconButton label="Close">×</IconButton>,
+    actions: (
+      <IconButton label="Close">
+        <CloseGlyph />
+      </IconButton>
+    ),
   },
 };
 
 /** Right-to-left text, actions and no title: the actions sit at the inline end, the left. */
 export const RightToLeft: Story = {
-  args: { title: undefined, "aria-label": "Details", actions: <IconButton label="Close">×</IconButton> },
+  args: {
+    title: undefined,
+    "aria-label": "Details",
+    actions: (
+      <IconButton label="Close">
+        <CloseGlyph />
+      </IconButton>
+    ),
+  },
   render: (args) => (
     <div dir="rtl" style={frame}>
       <Panel {...args} style={{ flex: "1 1 auto" }} />
@@ -110,7 +123,14 @@ function Docked(args: PanelProps) {
 
 export const DockedAndResized: Story = {
   render: (args) => <Docked {...args} />,
-  args: { actions: <IconButton label="Close">×</IconButton>, children: paragraphs(12) },
+  args: {
+    actions: (
+      <IconButton label="Close">
+        <CloseGlyph />
+      </IconButton>
+    ),
+    children: paragraphs(12),
+  },
   play: async ({ canvas, userEvent }) => {
     const splitter = canvas.getByRole("separator", { name: "Resize the inspector" });
     splitter.focus();

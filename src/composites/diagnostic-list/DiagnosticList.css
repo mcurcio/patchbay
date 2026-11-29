@@ -1,6 +1,6 @@
 /* The diagnostics listed under an editor (DiagnosticList.tsx): a count, then one row per diagnostic, each a button the
-   width of the list with its severity's mark (the gutter's shapes: a circle for an error, a diamond for a warning, a
-   ring for any other) and its words, written out whole and wrapping. It sets its own box, type and focus ring. */
+   width of the list with its severity's mark (the gutter's icons, SeverityMark) and its words, written out whole and
+   wrapping. It sets its own box, type and focus ring. */
 .pb-diagnostic-list {
   display: flex;
   flex-direction: column;
@@ -54,55 +54,24 @@
   outline-offset: 2px;
 }
 
+/* The mark's box is one line of the words high, so its icon sits centred on the first line however the words wrap. */
 .pb-diagnostic-mark {
-  position: relative;
+  display: flex;
   flex: none;
-  box-sizing: border-box;
-  width: 7px;
-  height: 7px;
+  align-self: flex-start;
+  align-items: center;
+  height: 1.4em;
 }
 
-.pb-diagnostic-mark::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  box-sizing: border-box;
-}
-
-.pb-diagnostic-mark[data-mark="error"]::before {
-  border-radius: var(--pb-radius-pill);
-  background: var(--pb-err);
-}
-
-.pb-diagnostic-mark[data-mark="warning"]::before {
-  border-radius: 0;
-  background: var(--pb-warn);
-  transform: rotate(45deg) scale(0.85);
-}
-
-.pb-diagnostic-mark[data-mark="other"]::before {
-  border: 2px solid var(--pb-muted);
-  border-radius: var(--pb-radius-pill);
-}
-
-/* On a touch screen each row is a full target, with 16 px words as the editor's are. */
+/* On a touch screen each row is a full target, with 16 px words as the editor's are, centred with its mark. */
 @media (hover: none) and (pointer: coarse) {
   .pb-diagnostic-go {
     min-height: var(--pb-touch-target);
     align-items: center;
     font-size: var(--pb-text-touch);
   }
-}
 
-/* Forced colours: the marks keep their shapes in the system's text colour, and a row its edge while focused. */
-@media (forced-colors: active) {
-  .pb-diagnostic-mark[data-mark="error"]::before,
-  .pb-diagnostic-mark[data-mark="warning"]::before {
-    forced-color-adjust: none;
-    background: CanvasText;
-  }
-
-  .pb-diagnostic-mark[data-mark="other"]::before {
-    border-color: CanvasText;
+  .pb-diagnostic-mark {
+    align-self: center;
   }
 }

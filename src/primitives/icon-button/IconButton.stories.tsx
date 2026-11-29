@@ -2,13 +2,23 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor } from "storybook/test";
 import { tokenColor } from "../../test/token-color";
 import { underTouch } from "../../test/touch-rules";
-import { CloseGlyph } from "../../icons";
+import {
+  AddGlyph,
+  CloseGlyph,
+  DeleteGlyph,
+  FitGlyph,
+  HelpGlyph,
+  MapGlyph,
+  RefreshGlyph,
+  ZoomInGlyph,
+  ZoomOutGlyph,
+} from "../../icons";
 import { IconButton } from "./IconButton";
 
 const meta = {
   title: "Primitives/IconButton",
   component: IconButton,
-  args: { label: "Zoom in", children: "+", onClick: fn() },
+  args: { label: "Zoom in", children: <ZoomInGlyph />, onClick: fn() },
   argTypes: {
     tone: { control: "inline-radio", options: ["neutral", "primary", "danger"] },
     size: { control: "inline-radio", options: ["md", "sm"] },
@@ -45,11 +55,12 @@ export const Touch: Story = {
   },
 };
 
-export const Primary: Story = { args: { tone: "primary", label: "Add", children: "+" } };
+export const Primary: Story = { args: { tone: "primary", label: "Add", children: <AddGlyph /> } };
 
-export const Danger: Story = { args: { tone: "danger", label: "Remove", children: "×" } };
+/** A delete action: the trash, DeleteGlyph, in the danger tone (docs/icons.md, trash for delete). */
+export const Danger: Story = { args: { tone: "danger", label: "Delete", children: <DeleteGlyph /> } };
 
-export const UnknownTone: Story = { args: { tone: "sparkly", label: "Unknown tone", children: "?" } };
+export const UnknownTone: Story = { args: { tone: "sparkly", label: "Unknown tone", children: <HelpGlyph /> } };
 
 export const Small: Story = { args: { size: "sm", label: "Close", children: <CloseGlyph /> } };
 
@@ -68,16 +79,16 @@ export const Close: Story = {
   },
 };
 
-export const Pressed: Story = { args: { "aria-pressed": true, label: "Minimap", children: "▦" } };
+export const Pressed: Story = { args: { "aria-pressed": true, label: "Minimap", children: <MapGlyph /> } };
 
 export const WithShortcutTitle: Story = {
-  args: { label: "Fit view", title: "Fit view (F)", "aria-keyshortcuts": "f", children: "⤢" },
+  args: { label: "Fit view", title: "Fit view (F)", "aria-keyshortcuts": "f", children: <FitGlyph /> },
 };
 
 export const Disabled: Story = { args: { disabled: true } };
 
 export const Busy: Story = {
-  args: { busy: true, label: "Refresh", children: "↻" },
+  args: { busy: true, label: "Refresh", children: <RefreshGlyph /> },
   play: async ({ args, canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Refresh" });
     await expect(button).toHaveAttribute("aria-busy", "true");
@@ -100,16 +111,16 @@ export const Row: Story = {
   render: (args) => (
     <div role="toolbar" aria-label="Tools" style={{ display: "flex", gap: "2px" }}>
       <IconButton {...args} label="Zoom out">
-        −
+        <ZoomOutGlyph />
       </IconButton>
       <IconButton {...args} label="Zoom in">
-        +
+        <ZoomInGlyph />
       </IconButton>
       <IconButton {...args} label="Fit view">
-        ⤢
+        <FitGlyph />
       </IconButton>
       <IconButton {...args} label="Minimap" aria-pressed>
-        ▦
+        <MapGlyph />
       </IconButton>
     </div>
   ),
@@ -120,10 +131,18 @@ export const All: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "8px" }}>
       <IconButton {...args} />
-      <IconButton {...args} tone="primary" label="Add" />
-      <IconButton {...args} tone="danger" label="Remove" />
-      <IconButton {...args} aria-pressed label="Minimap" />
-      <IconButton {...args} busy label="Refresh" />
+      <IconButton {...args} tone="primary" label="Add">
+        <AddGlyph />
+      </IconButton>
+      <IconButton {...args} tone="danger" label="Delete">
+        <DeleteGlyph />
+      </IconButton>
+      <IconButton {...args} aria-pressed label="Minimap">
+        <MapGlyph />
+      </IconButton>
+      <IconButton {...args} busy label="Refresh">
+        <RefreshGlyph />
+      </IconButton>
       <IconButton {...args} busy label="Sync" busyLabel="Syncing" />
       <IconButton {...args} disabled label="Undo" />
     </div>

@@ -1,5 +1,6 @@
-// The warning mark: an "!" in a circle beside words, for something that rose lately (a badge's or a counter's). The
-// glyph is hidden from screen readers, which read its label instead.
+// The warning mark: the icon set's warning (WarningGlyph) beside words, for something that rose lately (a badge's or a
+// counter's). The icon is hidden from screen readers, which read its label instead.
+import { WarningGlyph } from "../../icons";
 import "./WarnMark.css";
 
 export type WarnMarkProps = {
@@ -11,7 +12,7 @@ export type WarnMarkProps = {
   className?: string;
 };
 
-/** Draws a warning "!" for the eye and its words for screen readers. */
+/** Draws the warning icon for the eye and its words for screen readers. */
 export function WarnMark({ label, title, className }: WarnMarkProps) {
   return (
     <>
@@ -20,7 +21,7 @@ export function WarnMark({ label, title, className }: WarnMarkProps) {
         aria-hidden="true"
         title={title}
       >
-        !
+        <WarningGlyph />
       </span>
       <span className="pb-warn-mark-text">{label}</span>
     </>

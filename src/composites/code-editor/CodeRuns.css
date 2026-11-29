@@ -1,5 +1,5 @@
 /* A highlighted run (CodeRuns.tsx): each class a code token's colour, any other class the code text's; a mark is a
-   wavy underline in its severity's tone (error, warning, or muted for any other), so the text keeps its colour. */
+   wavy underline in its severity's tone (error, warning, info in quiet, or muted for any other), so the text keeps its colour. */
 .pb-code-run[data-class="directive"] {
   color: var(--pb-code-directive);
 }
@@ -52,4 +52,8 @@
 
 .pb-code-run[data-mark="warning"] {
   text-decoration-color: var(--pb-warn);
+}
+
+.pb-code-run[data-mark="info"] {
+  text-decoration-color: var(--pb-quiet);
 }

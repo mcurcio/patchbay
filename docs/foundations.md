@@ -54,9 +54,10 @@ The change tones draw an edit that is queued, not true yet (F10):
   `line-strong`, and a wire, which has no words, in the `muted` stroke. It is drawn, never refused
   ([`components.md`](components.md#rules-every-component-keeps), rule 2). **Built:** Pill, Badge,
   Banner, StatusWords, Toaster, KeyValue, NodeBox, Wire, GhostWire.
-- **F8. A severity is not a tone.** CodeEditor's diagnostics say `error` and `warning`, the words
-  checkers emit; they are drawn as `err` and `warn`, and any other severity as `muted`
-  ([`components.md`](components.md#code), CodeEditor). **Built:** CodeEditor, DiagnosticList.
+- **F8. A severity is not a tone.** CodeEditor's diagnostics say `error`, `warning` and `info`, the
+  words checkers emit; they are drawn as `err`, `warn` and `quiet` (a note that asks nothing), and
+  any other severity as `muted`, each with its icon (F51,
+  [`components.md`](components.md#code), CodeEditor). **Built:** CodeEditor, DiagnosticList.
 - **F9. Pending is `quiet`, not `off`.** A request on its way is drawn in `--pb-quiet`, as
   GhostWire's `pending` is ([`graph.md`](graph.md#ghostwire)); `off` is stopped, or not a
   candidate. So the two never read alike, nor quiet as the person's own choice, `--pb-quiet` is a
@@ -73,10 +74,10 @@ The change tones draw an edit that is queued, not true yet (F10):
   not the rule ([`tokens.md`](tokens.md#checking-a-brand)).
 - **F13. Never colour alone.** A tone always comes with a word, a shape or a mark: Pill's word,
   Badge's word, NodeBox's change badge and struck title, DiffView's `+` and `-`, CodeEditor's
-  gutter circle, diamond and ring, PortRow's accepting handle growing. A wire's change tone is
+  and DiagnosticList's severity icons, PortRow's accepting handle growing. A wire's change tone is
   always dashed; an `err` or `refused` wire carries a label, or its reason in the inspector; a
   KeyValue value's tone adds a dot, as Pill's. **Built:** Pill, Badge, NodeBox, DiffView,
-  CodeEditor, PortRow, KeyValue, Wire (a change tone dashed whatever `dashed` says). **The app's:**
+  CodeEditor, DiagnosticList, PortRow, KeyValue, Wire (a change tone dashed whatever `dashed` says). **The app's:**
   the words of an `err` or `refused` wire, as its `label` or, for a longer reason, in the
   inspector when it is selected.
 
@@ -86,7 +87,7 @@ The change tones draw an edit that is queued, not true yet (F10):
   text, badges, hints, ports and group headings ([`tokens.md`](tokens.md#the-tokens), Type).
 - **F15. Titles, headings and emphasis.** Panel, Dialog, Sheet, SectionTitle and NodeBox titles are
   `text-md` at weight 600. Group headings (a palette's, a shortcut sheet's) are `text-sm` at 600 in
-  `muted`. Emphasis is 600, never more, the palette's matched letters and WarnMark's "!" included
+  `muted`. Emphasis is 600, never more, the palette's matched letters included
   ([`tokens.md`](tokens.md#the-tests)). **Built:** their stylesheets.
 - **F16. Code face for code.** A value written as code takes `--pb-font-code`: `font="code"` on
   TextInput and Select, port types, a Pill's `detail`, key caps, code boxes.
@@ -223,5 +224,19 @@ Reduced motion: [ux-rules](ux-rules.md#reduced-motion).
   stroke whatever the box's size, round caps and joins, in `currentColor`; an app's own glyph
   follows the same grid, drawn 12 px inside the 16 px box at the same stroke, so it sits beside
   them. **Built:** the icon set ([`icons.md`](icons.md)), which CloseGlyph, ThemeSwitch, DiffView,
-  AppShell and CanvasTools draw with; [`Glyph`](components.md#actions), which an app draws its own
-  with; IconButton and ToolGroup set a text glyph at 16 px, the same box.
+  AppShell, CanvasTools, WarnMark, CodeEditor and DiagnosticList draw with;
+  [`Glyph`](components.md#actions), which an app draws its own with; IconButton and ToolGroup set
+  an app's text glyph at 16 px, the same box.
+- **F51. Every symbol patchbay draws is from its icon set,** so all of its symbols share one look: a
+  mark that stands for something (a warning, a severity, close, delete, a fold, a tool) is a
+  `<Name>Glyph`, at the glyph box (`--pb-glyph`), outlined in its tone, never a text character, a
+  shape drawn in CSS or an SVG of its own. One meaning, one icon: delete for good is `DeleteGlyph`
+  (trash), close and dismiss are `CloseGlyph`, a minus that is not a removal keeps its own icon
+  (`ZoomOutGlyph`), as [`icons.md`](icons.md#one-meaning-one-icon) lists. Drawings are not
+  symbols and stay drawn: a wire, a meter, Spinner's turning ring, a port's handle, a node's
+  stripe, a focus ring, a wavy diagnostic underline, Pill's and KeyValue's tone dot, a splitter's
+  grip; so do words and their typography (StatusWords' `·`, a toast's `×3`, key caps such as `⌘`,
+  DiffView's `+` and `-`, which are the diff's own text). **Built:** WarnMark, CodeEditor,
+  DiagnosticList, the components F50 names, and the stories; a unit test,
+  `src/icons/symbols.test.ts`, fails on a text glyph in a component or story, a pseudo-element
+  that draws a character, and an inline SVG outside the icon set, `Glyph` and Wire.

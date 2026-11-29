@@ -1,0 +1,25 @@
+/* A severity's mark (SeverityMark.tsx): its icon in the severity's tone (docs/foundations.md#tones, F8): error in err,
+   warning in warn, info in quiet, any other in muted. Under forced colours every mark is the system's text colour; the
+   icon's shape still tells them apart. */
+.pb-severity-mark {
+  color: var(--pb-muted);
+}
+
+.pb-severity-mark[data-mark="error"] {
+  color: var(--pb-err);
+}
+
+.pb-severity-mark[data-mark="warning"] {
+  color: var(--pb-warn);
+}
+
+.pb-severity-mark[data-mark="info"] {
+  color: var(--pb-quiet);
+}
+
+@media (forced-colors: active) {
+  .pb-severity-mark {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+}

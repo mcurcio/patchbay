@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
+import { tokenColor } from "../../test/token-color";
 import { WarnMark } from "./WarnMark";
 
 const meta = {
@@ -11,11 +12,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The mark alone; its words are for screen readers only. */
+/** The mark alone: the icon set's warning in the warning tone, in the glyph box; its words are for screen readers only. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("!")).toHaveAttribute("aria-hidden", "true");
+    const mark = canvasElement.querySelector(".pb-warn-mark");
+    await expect(mark).toHaveAttribute("aria-hidden", "true");
+    if (mark === null) throw new Error("no mark");
+    await expect(getComputedStyle(mark).color).toBe(tokenColor(canvasElement, "warn"));
+    const icon = mark.querySelector("svg.pb-warning-glyph");
+    await expect(icon?.getBoundingClientRect().width).toBe(16);
+    await expect(icon?.getBoundingClientRect().height).toBe(16);
     await expect(canvas.getByText("rose in the last minute")).toBeInTheDocument();
   },
 };

@@ -97,12 +97,14 @@ describe("PortRow", () => {
   });
 
   it("marks a problem with a warning mark that reads its words", () => {
-    render(
+    const { container } = render(
       <Flow>
         <PortRow id="in" side="input" label="in" problem="Nothing is connected" />
       </Flow>,
     );
-    expect(screen.getByText("!")).toHaveAttribute("title", "Nothing is connected");
+    const mark = container.querySelector(".pb-warn-mark");
+    expect(mark).toHaveAttribute("title", "Nothing is connected");
+    expect(mark?.querySelector("svg.pb-warning-glyph")).not.toBeNull();
     expect(screen.getByText("Nothing is connected")).toHaveClass("pb-warn-mark-text");
   });
 

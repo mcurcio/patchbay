@@ -1,28 +1,17 @@
-/* The warning mark: a filled circle in the warning tone with its "!" in on-strong. */
+/* The warning mark: the icon set's warning, outlined as every icon is, in the warning tone, in the glyph box
+   (--pb-glyph, which the icon sets) beside the words. */
 .pb-warn-mark {
-  box-sizing: border-box;
-  display: inline-block;
+  display: inline-flex;
   flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: var(--pb-radius-pill);
-  background: var(--pb-warn);
-  color: var(--pb-on-strong);
-  font-family: var(--pb-font-ui);
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 12px;
-  text-align: center;
   vertical-align: middle;
+  color: var(--pb-warn);
 }
 
-/* Forced colours replace the circle's fill with the canvas, leaving a bare "!"; the circle stays, in the system's text
-   colour with the "!" in the canvas's. */
+/* Forced colours: the icon in the system's text colour. */
 @media (forced-colors: active) {
   .pb-warn-mark {
     forced-color-adjust: none;
-    background: CanvasText;
-    color: Canvas;
+    color: CanvasText;
   }
 }
 

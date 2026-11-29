@@ -117,6 +117,39 @@ export const Labels: Story = {
   },
 };
 
+/**
+ * Every severity's mark, each its icon of the set in its tone: error, warning, info and one the list does not know
+ * ("note"), each 16 px and centred on its row's first line however the words wrap.
+ */
+export const EverySeverity: Story = {
+  args: {
+    diagnostics: [
+      { line: 6, severity: "error", message: "an error" },
+      {
+        line: 7,
+        severity: "warning",
+        message: "a warning whose words run on long enough to wrap onto a second line in a narrow list",
+      },
+      { line: 3, severity: "info", message: "a note for the reader" },
+      { line: 1, severity: "note", message: "a severity the list does not know" },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const rows = canvas.getAllByRole("button").filter((row) => row.classList.contains("pb-diagnostic-go"));
+    const icons = rows.map((row) => row.querySelector(".pb-diagnostic-mark svg"));
+    await expect(icons.map((icon) => icon?.getAttribute("data-mark"))).toEqual(["error", "warning", "info", "other"]);
+    for (const [index, icon] of icons.entries()) {
+      const box = icon?.getBoundingClientRect();
+      await expect(box?.width).toBe(16);
+      const words = rows[index]?.querySelector(".pb-diagnostic-words");
+      const line = parseFloat(getComputedStyle(words ?? document.body).lineHeight);
+      const top = words?.getBoundingClientRect().top ?? 0;
+      // The icon's middle is the first line's middle.
+      await expect((box?.top ?? 0) + 8).toBeCloseTo(top + line / 2, 0);
+    }
+  },
+};
+
 /** In right-to-left text the mark sits at the inline start, on the right. */
 export const RightToLeft: Story = {
   render: (args) => (

@@ -7,6 +7,7 @@ import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { type CodeDiagnostic, CodeEditor } from "../code-editor";
 import { DiagnosticList, defaultDiagnosticListLabels } from "./DiagnosticList";
+import severityCss from "../code-editor/SeverityMark.css?raw";
 import css from "./DiagnosticList.css?raw";
 
 const text = "node a {\n\tgain = 2\n\tmode = loud\n}\n";
@@ -32,6 +33,14 @@ describe("DiagnosticList", () => {
       "other",
     ]);
     expect(rows[0]?.querySelector(".pb-diagnostic-mark")).toHaveAttribute("aria-hidden", "true");
+    expect(rows.map((row) => row.querySelector(".pb-diagnostic-mark svg")?.classList.contains("pb-icon"))).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(rows[0]?.querySelector("svg")).toHaveClass("pb-error-glyph");
+    expect(rows[1]?.querySelector("svg")).toHaveClass("pb-warning-glyph");
+    expect(rows[2]?.querySelector("svg")).toHaveClass("pb-help-glyph");
   });
 
   it("says the count in a status line, there while the list is empty too", () => {
@@ -89,7 +98,7 @@ describe("DiagnosticList", () => {
     expect(css).toMatch(
       /@media \(hover: none\) and \(pointer: coarse\) \{\s*\.pb-diagnostic-go \{\s*min-height: var\(--pb-touch-target\);/,
     );
-    expect(css).toMatch(/@media \(forced-colors: active\)[^@]*CanvasText/);
+    expect(severityCss).toMatch(/@media \(forced-colors: active\)[^@]*CanvasText/);
     expect(css).toMatch(/-webkit-tap-highlight-color: transparent;/);
   });
 });
