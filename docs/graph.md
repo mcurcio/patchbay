@@ -178,6 +178,7 @@ set. `NodeBox` and `PortRow` size themselves from the tokens; layout code reads 
 | `NODE_WIDTH` | `--pb-node-width` | 240 | The default width; `NodeBox`'s `width` overrides it per node |
 | `NODE_HEADER` | `--pb-node-header` | 46 | The header (title and subtitle), with or without a subtitle |
 | `NODE_LINE` | `--pb-node-line` | 22 | The `line` row, when there is one |
+| `NODE_CALLOUT` | `--pb-node-callout` | 36 | The callout row, when there is one: one line of words and a 22 px copy button (36 px on touch, the row's height) |
 | `NODE_ROW` | `--pb-node-row` | 22 | One port row, or one row of readings ([`MeterRow`](#meterrow)) |
 | `NODE_PAD` | `--pb-node-pad` | 8 | Above the first row and below the last, port rows and rows of readings together |
 | `NODE_FOOTER` | `--pb-node-footer` | 28 | The footer, when there is one |
@@ -185,13 +186,14 @@ set. `NodeBox` and `PortRow` size themselves from the tokens; layout code reads 
 | `HANDLE_SIZE` | `--pb-node-handle` | 10 | A handle's dot |
 | `HANDLE_HIT` | `--pb-node-handle-hit` | 20 | A handle's hit area, centred on the dot; 32 on a touch screen |
 
-`nodeBoxSize({ inputs, outputs, ports, meters?, line, controls?, footer, width? }) → { width, height }` is the
-one formula, from counts and presences: `NODE_HEADER`, plus `NODE_LINE` with a line, plus
+`nodeBoxSize({ inputs, outputs, ports, meters?, line, callout?, controls?, footer, width? }) → { width, height }` is the
+one formula, from counts and presences: `NODE_HEADER`, plus `NODE_LINE` with a line, plus `NODE_CALLOUT`
+with a callout row (`callout`, false by default), plus
 `2 × NODE_PAD + rows × NODE_ROW` when there are any rows (rows is the port rows, inputs plus outputs
 stacked or the larger of the two side by side, a layout it does not know stacked, plus `meters`,
 the rows of readings, 0 by default; a count below 0 is none), plus `NODE_CONTROLS` with a controls
-row (`controls`, false by default), plus `NODE_FOOTER` with a footer. A shape without `meters` or
-`controls` is sized as it was before they existed. The box's 1 px border is inside these sizes; the selection ring is an outline outside them.
+row (`controls`, false by default), plus `NODE_FOOTER` with a footer. A shape without `meters`,
+`callout` or `controls` is sized as it was before they existed. The box's 1 px border is inside these sizes; the selection ring is an outline outside them.
 
 ```ts
 const { width, height } = nodeBoxSize({ inputs: 1, outputs: 2, ports: "stacked", line: false, footer: true });
@@ -200,7 +202,7 @@ const knobbed = nodeBoxSize({ inputs: 1, outputs: 1, ports: "stacked", line: fal
 ```
 
 - **The tests.** `src/graph/node-box/geometry.test.ts` holds each token equal to its constant and
-  covers rows of readings, with and without ports, and the controls row;
+  covers rows of readings, with and without ports, the callout row and the controls row;
   `tokens.test.ts` fails on an example brand that sets a `--pb-node-*` token; the `All` stories of
   `NodeBox` measure rendered boxes in Chromium, under each example brand, against `nodeBoxSize`.
 - **Touch.** A touch screen's 36 px target rule has one exception here: handles sit 22 px apart, so
@@ -228,9 +230,11 @@ const nodeTypes = { source: SourceBox };
 | `disabled?` | A dashed border, the stripe hatched (the tone and the surface in stripes), the words in `--pb-muted`. Drawing only: whether its ports still connect is the app's rule |
 | `failed?` | The border in `--pb-err`, the header on `--pb-err-soft` and the line in `--pb-err`; the reason goes in `line`. With `disabled`, both looks |
 | `change?` | `"added" \| "removed" \| "renamed" \| "changed"`, open: an edit not yet applied. A 2 px border in `--pb-added`, `--pb-removed`, `--pb-renamed` or `--pb-warn`, drawn inward so the size holds, and a [`Badge`](components.md#state) of the same tone in the header with the change's word, so it never rests on colour; `removed` also strikes the title through. A change it does not know: a `--pb-line-strong` border, and the string itself as the badge's word |
-| `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)): the change badge's `added`, `removed`, `renamed` and `changed`, English in `defaultNodeBoxLabels` |
+| `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)): the change badge's `added`, `removed`, `renamed` and `changed`, and the callout's copy button's `copy`, `copied`, `copySelected` and `copyRefused` ([`CopyButton`](components.md#actions)'s `copy`, `copied`, `selected` and `refused`; optional in `NodeBoxLabels`), English in `defaultNodeBoxLabels` |
 | `status?` | Slot at the header's end (a `Pill`) |
 | `line?` | `ReactNode`, one row under the header saying why the node is silent: `--pb-muted`, `--pb-err` when `failed`; one line, ellipsis; a string is also its tooltip, and a cut line is written out whole in the inspector with the node's state, the app's ([U47](ux-rules.md#feedback)) |
+| `callout?` | Slot: a banner row under the line (under the header without one) and before the ports, for a value the person must act on, such as a code to type on another device. `NODE_CALLOUT` high, on `--pb-sunken` between two 1 px `--pb-accent` rules (`CanvasText` under forced colours), its words in 600 on one line, cut with an ellipsis (a string is also its tooltip; the whole value belongs in the inspector too, the app's) and selectable, so `nodeBoxSize({ callout: true })` sizes the box. It carries React Flow's `nodrag`, `nopan` and `nokey`, as the controls row does |
+| `calloutCopy?` | The text the callout's copy button copies: given, a small [`CopyButton`](components.md#actions) sits at the callout's inline end, copying it without moving the node, and selecting the callout's words where the clipboard refuses. On touch it grows to 36 px, the row's height, over its rules, and the box keeps its size |
 | `inputs?`, `outputs?` | `PortSpec[]`: each [`PortRow`](#portrow)'s props without `side` (`NodeBox` sets it), keyed by `id` |
 | `ports?` | `"stacked"` (the default: the inputs' rows, then the outputs') or `"side-by-side"` (two columns, the inputs on the left and the outputs on the right, row *n* of each on one line), open; one it does not know is stacked |
 | `meters?` | `MeterRowSpec[]`: rows of readings, each a [`MeterRow`](#meterrow)'s props, keyed by `id`. Drawn after every port row (after the outputs when stacked, below both columns, each the box's width, when side by side) and before the footer, inside the ports' padding: `NODE_PAD` above the first row and below the last, ports and rows of readings together, so `nodeBoxSize({ meters })` sizes the box. No row of readings sits beside a port, whatever the counts |

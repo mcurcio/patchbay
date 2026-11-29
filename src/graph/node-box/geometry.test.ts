@@ -6,6 +6,7 @@ import tokensCss from "../../tokens/tokens.css?raw";
 import {
   HANDLE_HIT,
   HANDLE_SIZE,
+  NODE_CALLOUT,
   NODE_CONTROLS,
   NODE_FOOTER,
   NODE_HEADER,
@@ -33,6 +34,7 @@ const constants = {
   "--pb-node-width": NODE_WIDTH,
   "--pb-node-header": NODE_HEADER,
   "--pb-node-line": NODE_LINE,
+  "--pb-node-callout": NODE_CALLOUT,
   "--pb-node-row": NODE_ROW,
   "--pb-node-pad": NODE_PAD,
   "--pb-node-footer": NODE_FOOTER,
@@ -119,5 +121,15 @@ describe("nodeBoxSize", () => {
     const shape = { ...none, inputs: 2, outputs: 1, meters: 1, line: true };
     expect(nodeBoxSize({ ...shape, controls: false })).toEqual(nodeBoxSize(shape));
     expect(NODE_CONTROLS).toBe(68);
+  });
+
+  it("adds the callout row under the line, and sizes a box without it as before", () => {
+    expect(nodeBoxSize({ ...none, outputs: 1, line: true, callout: true, footer: true }).height).toBe(
+      46 + 22 + 36 + 2 * 8 + 22 + 28,
+    );
+    expect(nodeBoxSize({ ...none, callout: true }).height).toBe(46 + 36);
+    const shape = { ...none, inputs: 1, line: true };
+    expect(nodeBoxSize({ ...shape, callout: false })).toEqual(nodeBoxSize(shape));
+    expect(NODE_CALLOUT).toBe(36);
   });
 });

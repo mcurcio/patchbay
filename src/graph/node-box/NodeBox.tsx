@@ -1,11 +1,12 @@
 // A node's box (docs/graph.md#nodebox): the body of an app's own React Flow node type, a header (title, subtitle, a
-// change's badge and a status slot), a line saying why the node is silent, its ports as PortRows, its readings as
+// change's badge and a status slot), a line saying why the node is silent, a callout row for a value the person must
+// act on (with a CopyButton when the app gives the text to copy), its ports as PortRows, its readings as
 // MeterRows below every port, a row of controls, and a footer. Its
 // sizes come from the --pb-node-* tokens, the same values as the geometry constants an app lays its nodes out with
 // (nodeBoxSize), so a rendered box is the size the layout made room for.
 import { useNodeId, useUpdateNodeInternals } from "@xyflow/react";
 import { type ComponentPropsWithoutRef, type CSSProperties, type ReactNode, useEffect, useId, useRef } from "react";
-import { Badge } from "../../primitives";
+import { Badge, CopyButton, defaultCopyButtonLabels } from "../../primitives";
 import { MeterRow, type MeterRowProps } from "../meter-row";
 import { PortRow, type PortRowProps } from "../port-row";
 import type { NodePorts } from "./geometry";
@@ -17,19 +18,34 @@ export type NodeBoxTone = "ok" | "warn" | "err" | "quiet" | "off" | "accent" | "
 /** An edit not yet applied: an open enum, and one it does not know is a plain border with its own string as the word. */
 export type NodeBoxChange = "added" | "removed" | "renamed" | "changed" | (string & {});
 
-/** The box's own words, each replaceable: the change badge's word for each known change. */
+/**
+ * The box's own words, each replaceable: the change badge's word for each known change, and the callout's copy
+ * button's words (`CopyButton`'s, optional here so a full set of the change words alone stays a whole set).
+ */
 export interface NodeBoxLabels {
   added: string;
   removed: string;
   renamed: string;
   changed: string;
+  /** The callout's copy button's name and tooltip: "Copy". */
+  copy?: string;
+  /** Said once the callout's text is copied: "Copied". */
+  copied?: string;
+  /** Said when the clipboard refused and the callout's text is selected instead. */
+  copySelected?: string;
+  /** Said when the clipboard refused and nothing could be selected. */
+  copyRefused?: string;
 }
 
-export const defaultNodeBoxLabels: NodeBoxLabels = {
+export const defaultNodeBoxLabels: Required<NodeBoxLabels> = {
   added: "added",
   removed: "removed",
   renamed: "renamed",
   changed: "changed",
+  copy: defaultCopyButtonLabels.copy,
+  copied: defaultCopyButtonLabels.copied,
+  copySelected: defaultCopyButtonLabels.selected,
+  copyRefused: defaultCopyButtonLabels.refused,
 };
 
 /** One port of a box: a `PortRow`'s props without `side`, which `NodeBox` sets. */
@@ -57,6 +73,13 @@ export type NodeBoxProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "chil
   status?: ReactNode;
   /** One row under the header saying why the node is silent; a string is also its tooltip. */
   line?: ReactNode;
+  /**
+   * A slot: a banner row under the line for a value the person must act on (a code to type elsewhere), `NODE_CALLOUT`
+   * high, one line cut with an ellipsis; a string is also its tooltip. Pressing, dragging and keys in it are its own.
+   */
+  callout?: ReactNode;
+  /** The text the callout's copy button copies; given, a `CopyButton` sits at the callout's end. */
+  calloutCopy?: string;
   /** The input ports, keyed by `id`. */
   inputs?: readonly PortSpec[];
   /** The output ports, keyed by `id`. */
@@ -91,6 +114,8 @@ export function NodeBox({
   labels,
   status,
   line,
+  callout,
+  calloutCopy,
   inputs = [],
   outputs = [],
   ports = "stacked",
@@ -104,12 +129,17 @@ export function NodeBox({
   ...rest
 }: NodeBoxProps) {
   const titleId = useId();
+  const calloutText = useRef<HTMLSpanElement>(null);
   const layout = ports === "side-by-side" ? "side-by-side" : "stacked";
   usePortsMeasured(inputs, outputs, layout);
 
   const words = { ...defaultNodeBoxLabels, ...labels };
   const changeWord =
-    change === undefined ? undefined : knownChanges.includes(change) ? words[change as keyof NodeBoxLabels] : change;
+    change === undefined
+      ? undefined
+      : knownChanges.includes(change)
+        ? words[change as "added" | "removed" | "renamed" | "changed"]
+        : change;
   const hasPorts = inputs.length > 0 || outputs.length > 0;
   const hasRows = hasPorts || meters.length > 0;
   const inputRows = inputs.map((port) => <PortRow key={port.id} {...port} side="input" />);
@@ -146,6 +176,31 @@ export function NodeBox({
       {line !== undefined && (
         <div className="pb-node-line" title={typeof line === "string" ? line : undefined}>
           {line}
+        </div>
+      )}
+      {callout !== undefined && (
+        <div className="pb-node-callout nodrag nopan nokey">
+          <span
+            ref={calloutText}
+            className="pb-node-callout-text"
+            title={typeof callout === "string" ? callout : undefined}
+          >
+            {callout}
+          </span>
+          {calloutCopy !== undefined && (
+            <CopyButton
+              className="pb-node-callout-copy"
+              size="sm"
+              text={calloutCopy}
+              target={calloutText}
+              labels={{
+                copy: words.copy,
+                copied: words.copied,
+                selected: words.copySelected,
+                refused: words.copyRefused,
+              }}
+            />
+          )}
         </div>
       )}
       {hasRows &&

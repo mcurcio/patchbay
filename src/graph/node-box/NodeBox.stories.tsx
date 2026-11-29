@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Badge, Button, Knob, type KnobProps, Pill, Switch } from "../../primitives";
 import { type BoxNode, StoryCanvas, storyNodeTypes } from "../../test/story-canvas";
 import { tokenColor } from "../../test/token-color";
+import { underTouch } from "../../test/touch-rules";
 import { Lamp } from "../lamp";
 import { Meter } from "../meter";
 import { ReductionMeter } from "../reduction-meter";
@@ -136,6 +137,38 @@ const readingNode: BoxNode["data"] = {
     { id: "held", label: "held", muted: true, trailing: <Lamp {...held(null)} label="held" /> },
   ],
 };
+
+/** A node waiting on the person: a code to enter elsewhere, in the callout, with its copy button. */
+const calloutNode: BoxNode["data"] = {
+  title: "link-1",
+  subtitle: "link",
+  tone: "accent",
+  status: <Pill tone="accent" label="pairing" pulse />,
+  line: "Waiting to be paired",
+  callout: (
+    <>
+      Enter <code style={{ fontFamily: "var(--pb-font-code)" }}>4821-7093</code> on the other device
+    </>
+  ),
+  calloutCopy: "4821-7093",
+  outputs: [{ id: "out", label: "out" }],
+};
+
+/** Gives the page a clipboard that takes a write (kept here) or refuses it, so no story needs a permission. */
+function stubClipboard(accepts: boolean): { written: string[] } {
+  const written: string[] = [];
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: {
+      writeText: (text: string) => {
+        if (!accepts) return Promise.reject(new DOMException("refused", "NotAllowedError"));
+        written.push(text);
+        return Promise.resolve();
+      },
+    },
+  });
+  return { written };
+}
 
 const meta = {
   title: "Graph/NodeBox",
@@ -302,6 +335,78 @@ export const Line: Story = {
   args: { ...levelNode, tone: "warn", line: "Waiting for the upstream source to start sending a signal" },
 };
 
+/**
+ * A callout: a banner row under the line for a value the person must act on, between accent rules, with a copy button
+ * at its end; a press copies the value without moving the node, and says Copied.
+ */
+export const Callout: Story = {
+  args: calloutNode,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const clipboard = stubClipboard(true);
+    const box = await canvas.findByRole("group", { name: "link-1" });
+    const row = box.querySelector<HTMLElement>(".pb-node-callout");
+    if (row === null) throw new Error("no callout");
+    await expect(row.offsetHeight).toBe(36);
+    await expect(getComputedStyle(row).borderTopColor).toBe(tokenColor(canvasElement, "accent"));
+    await expect(box.offsetHeight).toBe(
+      nodeBoxSize({ inputs: 0, outputs: 1, ports: "stacked", line: true, callout: true, footer: false }).height,
+    );
+    const flowNode = canvasElement.querySelector<HTMLElement>('[data-id="n"]');
+    const before = flowNode?.style.transform;
+    await userEvent.click(canvas.getByRole("button", { name: "Copy" }));
+    await waitFor(() => expect(clipboard.written).toEqual(["4821-7093"]));
+    await expect(canvasElement.querySelector(".pb-copy-button-announce")).toHaveTextContent("Copied");
+    await expect(flowNode?.style.transform).toBe(before);
+  },
+};
+
+/** The callout under the example harbor brand in dark. */
+export const CalloutHarborDark: Story = { ...Callout, globals: { brand: "harbor", theme: "dark" } };
+
+/** And under the example ember brand in light. */
+export const CalloutEmberLight: Story = { ...Callout, globals: { brand: "ember", theme: "light" } };
+
+/** The clipboard refuses: the callout's words are selected instead, to copy with the keyboard. */
+export const CalloutRefused: Story = {
+  args: calloutNode,
+  play: async ({ canvas, userEvent }) => {
+    stubClipboard(false);
+    await userEvent.click(await canvas.findByRole("button", { name: "Copy" }));
+    await waitFor(() => expect(window.getSelection()?.toString()).toBe("Enter 4821-7093 on the other device"));
+  },
+};
+
+/** On touch the copy button is a full 36 px target, the row's height, and the box keeps its size. */
+export const CalloutTouch: Story = {
+  args: calloutNode,
+  play: async ({ canvas }) => {
+    const box = await canvas.findByRole("group", { name: "link-1" });
+    const height = box.offsetHeight;
+    await underTouch(async () => {
+      const button = canvas.getByRole("button", { name: "Copy" }).getBoundingClientRect();
+      const row = box.querySelector(".pb-node-callout")?.getBoundingClientRect();
+      await expect(button.height).toBeGreaterThanOrEqual(36);
+      await expect(button.top).toBeGreaterThanOrEqual(row?.top ?? 0);
+      await expect(button.bottom).toBeLessThanOrEqual(row?.bottom ?? 0);
+      await expect(box.offsetHeight).toBe(height);
+    });
+  },
+};
+
+/**
+ * In right-to-left text (React Flow's canvas lays itself out left to right, so the app sets `dir` on the box) the copy
+ * button sits at the callout's inline end, on the left.
+ */
+export const CalloutRightToLeft: Story = {
+  args: { ...calloutNode, dir: "rtl" },
+  play: async ({ canvas }) => {
+    const box = await canvas.findByRole("group", { name: "link-1" });
+    const button = canvas.getByRole("button", { name: "Copy" }).getBoundingClientRect();
+    const text = box.querySelector(".pb-node-callout-text")?.getBoundingClientRect();
+    await expect(button.right <= (text?.left ?? 0)).toBe(true);
+  },
+};
+
 /** A layout it does not know is stacked. */
 export const UnknownLayout: Story = { args: { ...stagedNode, ports: "diagonal" } };
 
@@ -426,6 +531,7 @@ const measured: { id: string; data: BoxNode["data"] }[] = [
   { id: "staged", data: stagedNode },
   { id: "reading", data: readingNode },
   { id: "controls", data: controlsNode },
+  { id: "callout", data: calloutNode },
   { id: "controlsOnly", data: { title: "dial-2", subtitle: "control", controls: controlsRow } },
   { id: "readingSide", data: { ...readingNode, ports: "side-by-side", footer: <Badge tone="muted">idle</Badge> } },
   {
@@ -454,7 +560,10 @@ const measured: { id: string; data: BoxNode["data"] }[] = [
 ];
 
 function shapeOf(
-  data: Pick<NodeBoxProps, "inputs" | "outputs" | "ports" | "meters" | "line" | "controls" | "footer" | "width">,
+  data: Pick<
+    NodeBoxProps,
+    "inputs" | "outputs" | "ports" | "meters" | "line" | "callout" | "controls" | "footer" | "width"
+  >,
 ) {
   return {
     inputs: data.inputs?.length ?? 0,
@@ -462,6 +571,7 @@ function shapeOf(
     ports: data.ports ?? "stacked",
     meters: data.meters?.length ?? 0,
     line: data.line !== undefined,
+    callout: data.callout !== undefined,
     controls: data.controls !== undefined,
     footer: data.footer !== undefined,
     width: data.width,
