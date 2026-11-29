@@ -1,5 +1,5 @@
 /* A canvas's tools (CanvasTools.tsx): the tool group floats in React Flow's panel, which keeps its own inset from the
-   canvas's edge. The minimap is React Flow's, coloured by tokens.css's --xy-minimap-* map; it keeps the group's frame. */
+   canvas's edge. The minimap is React Flow's, coloured by tokens.css's --xy-minimap-* map, a node in its tone's token; it keeps the group's frame. */
 .pb-canvas-tools {
   display: flex;
 }
@@ -11,9 +11,44 @@
   overflow: hidden;
 }
 
-/* Forced colours: the minimap's frame stays visible. */
+/* A minimap node in the tone the app's nodeTone names (CanvasTools.tsx). */
+.pb-canvas-minimap .pb-minimap-tone-ok {
+  fill: var(--pb-ok);
+}
+
+.pb-canvas-minimap .pb-minimap-tone-warn {
+  fill: var(--pb-warn);
+}
+
+.pb-canvas-minimap .pb-minimap-tone-err {
+  fill: var(--pb-err);
+}
+
+.pb-canvas-minimap .pb-minimap-tone-quiet {
+  fill: var(--pb-quiet);
+}
+
+.pb-canvas-minimap .pb-minimap-tone-off {
+  fill: var(--pb-off);
+}
+
+.pb-canvas-minimap .pb-minimap-tone-accent {
+  fill: var(--pb-accent);
+}
+
+.pb-canvas-minimap .pb-minimap-tone-muted {
+  fill: var(--pb-muted);
+}
+
+/* Forced colours: the minimap's frame stays visible, and a toned node is the system's text colour, so it is seen on
+   the system's canvas (its tone is the box's own to say, in words). */
 @media (forced-colors: active) {
   .pb-canvas-minimap {
     border-color: CanvasText;
+  }
+
+  .pb-canvas-minimap [class*="pb-minimap-tone-"] {
+    forced-color-adjust: none;
+    fill: CanvasText;
   }
 }

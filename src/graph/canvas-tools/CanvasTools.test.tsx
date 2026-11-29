@@ -162,6 +162,38 @@ describe("CanvasTools", () => {
     expect(container.querySelector(".react-flow__minimap-node.state-kept")).not.toBeNull();
   });
 
+  it("adds each node's tone class beside the app's own, and none for a tone it does not know", async () => {
+    const tone = (node: Node) => (node.data.state === "added" ? "ok" : "sparkly");
+    const { container, rerender } = render(
+      <Canvas>
+        <CanvasTools minimap minimapNodeClassName="shape" nodeTone={tone} />
+      </Canvas>,
+    );
+    await waitFor(() => {
+      expect(container.querySelector(".react-flow__minimap-node.shape.pb-minimap-tone-ok")).not.toBeNull();
+    });
+    const shapes = [...container.querySelectorAll(".react-flow__minimap-node")];
+    expect(shapes.map((shape) => shape.getAttribute("class"))).toEqual([
+      "react-flow__minimap-node shape pb-minimap-tone-ok",
+      "react-flow__minimap-node shape",
+    ]);
+    rerender(
+      <Canvas>
+        <CanvasTools minimap nodeTone={() => "err"} />
+      </Canvas>,
+    );
+    await waitFor(() => {
+      expect(container.querySelectorAll(".react-flow__minimap-node.pb-minimap-tone-err")).toHaveLength(2);
+    });
+  });
+
+  it("fills each tone's node with its token, and with the text colour under forced colours", () => {
+    for (const tone of ["ok", "warn", "err", "quiet", "off", "accent", "muted"]) {
+      expect(css).toContain(`.pb-canvas-minimap .pb-minimap-tone-${tone} {\n  fill: var(--pb-${tone});`);
+    }
+    expect(css).toMatch(/@media \(forced-colors: active\)[^@]*pb-minimap-tone-[^@]*fill: CanvasText/);
+  });
+
   it("takes a string as the minimap's node class", async () => {
     const { container } = render(
       <Canvas>

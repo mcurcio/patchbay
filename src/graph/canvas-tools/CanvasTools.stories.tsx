@@ -5,6 +5,7 @@ import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 import { Glyph, IconButton } from "../../primitives";
 import { type BoxNode, storyNodeTypes } from "../../test/story-canvas";
+import { tokenColor } from "../../test/token-color";
 import { CanvasTools, type CanvasToolsProps } from "./CanvasTools";
 
 const nodes: BoxNode[] = [
@@ -94,6 +95,31 @@ export const AllHarborDark: Story = { ...All, globals: { brand: "harbor", theme:
 
 /** And under the example ember brand in light. */
 export const AllEmberLight: Story = { ...All, globals: { brand: "ember", theme: "light" } };
+
+/**
+ * The minimap draws each node in the tone the app names for it, by its token: the first node in err; the second's
+ * tone is one the minimap does not know, so it keeps the app's own class colour.
+ */
+export const NodeTones: Story = {
+  args: { nodeTone: (node: BoxNode) => (node.id === "src" ? "err" : "sparkly") },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Minimap" }));
+    await waitFor(() => expect(canvasElement.querySelector(".pb-minimap-tone-err")).not.toBeNull());
+    const toned = canvasElement.querySelector(".pb-minimap-tone-err");
+    if (toned === null) throw new Error("no toned node");
+    await expect(getComputedStyle(toned).fill).toBe(tokenColor(canvasElement, "err"));
+    const other = canvasElement.querySelector(".story-minimap-added");
+    if (other === null) throw new Error("no other node");
+    await expect(other.getAttribute("class")).not.toMatch(/pb-minimap-tone/);
+    await expect(getComputedStyle(other).fill).toBe(tokenColor(canvasElement, "added"));
+  },
+};
+
+/** The tones under the example harbor brand in dark. */
+export const NodeTonesHarborDark: Story = { ...NodeTones, globals: { brand: "harbor", theme: "dark" } };
+
+/** And under the example ember brand in light. */
+export const NodeTonesEmberLight: Story = { ...NodeTones, globals: { brand: "ember", theme: "light" } };
 
 /** Only what every canvas has: zoom and fit, with the app's words, and one more tool of the app's after them. */
 export const Plain: Story = {

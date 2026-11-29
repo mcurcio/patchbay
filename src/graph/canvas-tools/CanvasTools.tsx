@@ -2,7 +2,7 @@
 // gives them, tidy and the minimap, as one ToolGroup in React Flow's <Panel>, and React Flow's <MiniMap> while the
 // minimap is on. The layout behind tidy and the minimap's state are the app's; the zoom and fit move the view through
 // React Flow over --pb-motion-slow, at once under reduced motion. The minimap can be dragged and wheeled, as React
-// Flow's own pannable and zoomable minimap; every view move the person makes through the tools (a zoom tool, the
+// Flow's own pannable and zoomable minimap, each node drawn in the tone token the app's nodeTone names; every view move the person makes through the tools (a zoom tool, the
 // minimap) is said through onViewMove, so useFollowFit's stop() can stop following (docs/ux-rules.md#the-view-and-the-canvas,
 // U63): those moves are made by code, and React Flow gives them no event.
 import {
@@ -63,6 +63,11 @@ export type CanvasToolsProps<NodeType extends Node = Node> = {
   onMinimap?: (next: boolean) => void;
   /** The class of each node's shape in the minimap, so the app colours it by the node's state. */
   minimapNodeClassName?: string | ((node: NodeType) => string);
+  /**
+   * Each node's tone in the minimap, by `NodeBox`'s tone words (`ok`, `warn`, `err`, `quiet`, `off`, `accent`,
+   * `muted`): its shape is filled with that tone's token. A tone it does not know, or none, keeps the minimap's own fill.
+   */
+  nodeTone?: (node: NodeType) => string | undefined;
   keyShortcuts?: CanvasToolsShortcuts;
   /** Words to replace; the rest keep their defaults. */
   labels?: Partial<CanvasToolsLabels>;
@@ -71,6 +76,21 @@ export type CanvasToolsProps<NodeType extends Node = Node> = {
   /** More tools (IconButtons) after patchbay's. */
   children?: ReactNode;
 };
+
+/** The tones a minimap node is filled in, each by its token (CanvasTools.css). */
+const minimapTones: readonly string[] = ["ok", "warn", "err", "quiet", "off", "accent", "muted"];
+
+/** The minimap node's class: the app's, then the tone's when it is one the minimap draws. */
+function minimapClass<NodeType extends Node>(
+  node: NodeType,
+  className: string | ((node: NodeType) => string) | undefined,
+  nodeTone: ((node: NodeType) => string | undefined) | undefined,
+): string {
+  const own = typeof className === "function" ? className(node) : (className ?? "");
+  const tone = nodeTone?.(node);
+  if (tone === undefined || !minimapTones.includes(tone)) return own;
+  return own === "" ? `pb-minimap-tone-${tone}` : `${own} pb-minimap-tone-${tone}`;
+}
 
 /** Each tool's icon, from the icon set (docs/icons.md). */
 const glyphs = {
@@ -90,6 +110,7 @@ export function CanvasTools<NodeType extends Node = Node>({
   minimap = false,
   onMinimap,
   minimapNodeClassName,
+  nodeTone,
   keyShortcuts,
   labels,
   className,
@@ -199,7 +220,11 @@ export function CanvasTools<NodeType extends Node = Node>({
         <MiniMap<NodeType>
           className="pb-canvas-minimap"
           ariaLabel={words.minimap}
-          nodeClassName={minimapNodeClassName}
+          nodeClassName={
+            nodeTone === undefined
+              ? minimapNodeClassName
+              : (node: NodeType) => minimapClass(node, minimapNodeClassName, nodeTone)
+          }
           pannable
           zoomable
         />
