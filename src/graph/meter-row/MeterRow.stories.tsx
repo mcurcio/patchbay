@@ -74,10 +74,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// React Flow draws a node hidden (visibility: hidden) until it has measured it, and a hidden element has no role to
+// find, so a play that looks a row's reading up by role waits for the node to be shown (findByRole).
+
 /** A reduction meter in its trailing slot. */
 export const WithReduction: Story = {
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole("img", { name: "reduction" })).toBeInTheDocument();
+    await expect(await canvas.findByRole("img", { name: "reduction" })).toBeInTheDocument();
     await expect(canvasElement.querySelector(".pb-meter-row")).toHaveAttribute("data-meter-id", "reduction");
   },
 };
@@ -86,7 +89,7 @@ export const WithReduction: Story = {
 export const WithLamp: Story = {
   args: { id: "open", label: "open", trailing: lamp(true, "open") },
   play: async ({ canvas, canvasElement }) => {
-    const shown = canvas.getByRole("img", { name: "open: on" }).getBoundingClientRect();
+    const shown = (await canvas.findByRole("img", { name: "open: on" })).getBoundingClientRect();
     const slot = canvasElement.querySelector(".pb-meter-row-trailing")?.getBoundingClientRect();
     if (slot === undefined) throw new Error("no slot");
     await expect(shown.right).toBeCloseTo(slot.right, 0);
