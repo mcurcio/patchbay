@@ -4,6 +4,7 @@ export * from "./banner";
 export * from "./change-list";
 export * from "./code-editor";
 export * from "./command-palette";
+export * from "./condition-list";
 export * from "./data-table";
 export * from "./diagnostic-list";
 export * from "./diff-view";

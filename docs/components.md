@@ -721,6 +721,28 @@ default times), `live?`, `labels?`, plus native `div` props.
   given), `severityFilter` ("Severity"), `allSeverities`, `subjectFilter` ("Subject"),
   `allSubjects`.
 
+**`ConditionList`**: conditions that hold or have held (a thing's ongoing troubles and the ones
+that cleared), each with how many times it began, when it last did, and its sentence.
+`conditions: { id, active, count, last, message, subject?, code?, severity? }[]` (`active` holding
+now, else settled; `last` a `Date`, ms since the epoch or a string `Date` parses; `severity` while
+active, `"error" | "warning" | "info"`, `warning` by default, open: any other has the neutral
+mark), `onSubject?(subject, condition)` (given, each subject is an [`EntityLink`](#actions) that
+calls it), `formatTime?(time)`, `now?` and `locale?` (as `EventLog`'s), `labels?`, plus native
+`div` props.
+
+- **Order:** active first, then settled, each latest `last` first; one time's keep the order given
+  (`conditionOrder` is the rule).
+- **Rows:** an active condition's mark is its severity's icon in its tone (`EventLog`'s); a settled
+  one's is `CheckCircleGlyph`, and its words are muted, so the state rests on the shape and on the
+  word "Active" or "Settled" a screen reader reads before it (the marks are hidden), never on
+  colour alone. Under the sentence, a muted line of its facts: its code in code type, its subject,
+  its count ("once", "12 times") and "last" with the time (a short-unit
+  [`RelativeTime`](#text-and-facts) by default). Rules between rows in `--pb-line` (`CanvasText`
+  under forced colours, where the settled mark is the text colour too).
+- **None:** "No conditions" in place of the list. **Touch:** its words are 16 px.
+- **`labels`** (`ConditionListLabels`, `defaultConditionListLabels`): `list` ("Conditions"),
+  `empty`, `active`, `settled`, `count(count)`, `last` ("last").
+
 ### Commands and keys
 
 **`CommandPalette`**: a search field over the app's commands, in a portal on `<body>`. `open`,
