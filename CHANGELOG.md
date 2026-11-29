@@ -1,3 +1,9 @@
+## [0.15.0](https://github.com/mcurcio/patchbay/compare/v0.14.0...v0.15.0) (2026-11-29)
+
+### Features
+
+* range controls, readings, structure and feed parts for live graph editors ([#23](https://github.com/mcurcio/patchbay/issues/23)) ([355649b](https://github.com/mcurcio/patchbay/commit/355649b7967c286ab6d92f759b1b82a9af55f70f))
+
 ## [0.14.0](https://github.com/mcurcio/patchbay/compare/v0.13.0...v0.14.0) (2026-11-29)
 
 ### Features
