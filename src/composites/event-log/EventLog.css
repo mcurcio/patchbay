@@ -1,0 +1,113 @@
+/* A log of what happened (EventLog.tsx): a head with the count and the filters, then one row per entry, newest first:
+   its severity's mark (SeverityMark, centred on the first line), its time in muted digits of one width, its subject in
+   600, and its sentence, which wraps under them in a narrow log. It sets its own box, type and focus rings. */
+.pb-event-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-space-2);
+  min-width: 0;
+  font-family: var(--pb-font-ui);
+  font-size: var(--pb-text-sm);
+  color: var(--pb-text);
+}
+
+.pb-event-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pb-space-2) var(--pb-space-3);
+}
+
+.pb-event-count,
+.pb-event-none {
+  margin: 0;
+  color: var(--pb-muted);
+}
+
+.pb-event-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pb-space-2);
+}
+
+.pb-select.pb-event-filter {
+  width: auto;
+}
+
+.pb-event-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pb-event-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--pb-space-3);
+  padding: var(--pb-space-1) var(--pb-space-2);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  border-block-end: 1px solid var(--pb-line);
+}
+
+.pb-event-row:last-child {
+  border-block-end: 0;
+}
+
+/* The mark's box is one line high, so its icon sits centred on the first line however the sentence wraps. */
+.pb-event-mark {
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  align-items: center;
+  height: 1.4em;
+}
+
+/* The severity's word: read before the entry, drawn by the mark alone. */
+.pb-event-severity {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pb-event-time {
+  flex: none;
+  color: var(--pb-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-event-subject {
+  flex: none;
+  max-width: 100%;
+  font-weight: 600;
+}
+
+.pb-event-message {
+  flex: 1 1 16em;
+  min-width: 0;
+}
+
+/* On a touch screen the filters' text is 16 px (Select's own rule) and the rows' words grow with it. */
+@media (hover: none) and (pointer: coarse) {
+  .pb-event-log {
+    font-size: var(--pb-text-touch);
+  }
+}
+
+/* Forced colours: the rules between rows stay visible in the system's text colour. */
+@media (forced-colors: active) {
+  .pb-event-row {
+    border-block-end-color: CanvasText;
+  }
+}

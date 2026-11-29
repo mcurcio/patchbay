@@ -680,6 +680,47 @@ folded away), `onDismiss(id)`, `onHold?(held)`, `placement?`, `labels?` (its wor
   `--pb-motion-slow`, still under reduced motion; under forced colours the stripe stays, in the
   system's text colour.
 
+**`EventLog`**: what happened, as a list of timestamped entries, newest first (a node's events, a
+session's history). `entries: { id, time, severity, subject?, message }[]` (`time` a `Date`, ms
+since the epoch or a string `Date` parses; `severity` `"error" | "warning" | "info"`, open: any other
+is drawn with the neutral mark and its own word; `subject` the name of what it happened to;
+`message` the sentence, a `ReactNode`), `severity?` and `subject?` (the filters, held by the app:
+only entries of that severity, exactly, and about that subject are shown; empty or not given
+shows all), `onSeverityChange?(severity)` and `onSubjectChange?(subject)` (given, the built-in
+filter for each is shown), `filters?` (a slot for the app's own filter controls, before the
+built-in ones), `onSubject?(subject, entry)` (given, each subject is an [`EntityLink`](#actions)
+that calls it), `formatTime?(time)` (draws the time the app's way), `now?` and `locale?` (for the
+default times), `live?`, `labels?`, plus native `div` props.
+
+- **Rows:** newest first by `time`; entries of one time keep the order given, and a time that is
+  not a time goes last (`eventLogOrder` is the rule). Each row is its severity's mark (the icon
+  set's, in its tone, as `DiagnosticList`'s: `ErrorGlyph` in `--pb-err`, `WarningGlyph` in
+  `--pb-warn`, `InfoGlyph` in `--pb-quiet`, `HelpGlyph` in `--pb-muted` for any other), centred on
+  the first line and hidden from screen readers, which read the severity's word before the entry
+  instead; the time, muted, by default a [`RelativeTime`](#text-and-facts) with short units ("3 min.
+  ago", its absolute time as its title); the subject in 600; and the sentence, which wraps under
+  them in a narrow log. Rules between rows in `--pb-line` (`CanvasText` under forced colours).
+- **The head:** a count, "5 events", or while filtered "2 of 5 events", and the filters at its far
+  end. The built-in ones are `Select`s named by `severityFilter` and `subjectFilter`, offering every
+  severity the entries have (error, warning, info, then the rest) and every subject (sorted), each
+  after its "all" choice, and the current value even when no entry has it. A choice asks the
+  app's callback; nothing changes until the app passes the new value. They are reached by Tab, in
+  the platform's own list.
+- **None:** "No events" while there are no entries, "No events match the filters" while the filters
+  leave none, in place of the rows.
+- **`live`:** the rows sit in a `role="log"` named by the count, there from the start even while
+  empty, so a screen reader reads each new entry politely as it arrives. Off by default, as a
+  busy log read aloud would drown the page.
+- **Many rows:** not virtualised. Rows are memoised and the order and the filters are worked out
+  once per change of the entries or the filters, and every default time ticks on the one timer
+  `RelativeTime`'s share, so five hundred rows draw at once and a tick redraws only the times. The
+  scroll box is the app's.
+- **Touch:** the rows' words and the filters' are 16 px.
+- **`labels`** (`EventLogLabels`, `defaultEventLogLabels`): `list` ("Events"), `count(shown,
+  total)`, `empty`, `noMatch`, `severity(severity)` ("Error", "Warning", "Info", else the word as
+  given), `severityFilter` ("Severity"), `allSeverities`, `subjectFilter` ("Subject"),
+  `allSubjects`.
+
 ### Commands and keys
 
 **`CommandPalette`**: a search field over the app's commands, in a portal on `<body>`. `open`,
