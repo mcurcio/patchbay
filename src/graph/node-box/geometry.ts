@@ -62,8 +62,9 @@ export function nodePortRows(inputs: number, outputs: number, ports: NodePorts):
 
 /**
  * A node box's size in px, the one formula layout code sizes nodes with: the header, the line when there is one, the
- * callout row when there is one, the port rows and the rows of readings with the padding above and below them when there are any, the controls row when
- * there is one, and the footer when there is one. The box's 1 px border is inside it; the selection ring is outside.
+ * callout row when there is one, the port rows and the rows of readings with the padding above and below them when
+ * there are any, the controls row when there is one, and the footer when there is one. The box's 1 px border is
+ * inside it; the selection ring is outside.
  */
 export function nodeBoxSize({
   inputs,

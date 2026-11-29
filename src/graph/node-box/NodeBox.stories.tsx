@@ -557,6 +557,18 @@ const measured: { id: string; data: BoxNode["data"] }[] = [
       width: 200,
     },
   },
+  {
+    id: "everyRow",
+    data: {
+      ...calloutNode,
+      inputs: readingNode.inputs,
+      ports: "side-by-side",
+      meters: readingNode.meters,
+      controls: controlsRow,
+      footer: <Badge tone="muted">idle</Badge>,
+      width: 280,
+    },
+  },
 ];
 
 function shapeOf(
@@ -580,7 +592,8 @@ function shapeOf(
 
 /**
  * A level node, a staged edit, reading nodes (stacked, side by side, and rows of readings with no ports), nodes with a
- * controls row (under ports, and alone), a bare box and a stacked one with a line and a footer, each measured.
+ * controls row (under ports, and alone), a bare box, a stacked one with a line and a footer, and one with every row at
+ * once (line, callout, ports side by side, readings, controls and footer), each measured.
  */
 export const All: Story = {
   render: () => (
