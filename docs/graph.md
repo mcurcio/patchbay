@@ -10,7 +10,7 @@ while a wire is dragged).
 
 ```ts
 import "@xyflow/react/dist/style.css";
-import { CanvasTools, ConnectHints, ConnectStatus, connectTargets, EmptyCanvas, EmptyCanvasHint, GhostNode, GhostWire, mergeFlowProps, Meter, NodeBox, nodeBoxSize, PortRow, useAddAt, useConnectHints, useContextAt, useFollowFit, Wire } from "@mcurcio/patchbay/graph";
+import { CanvasTools, ConnectHints, ConnectStatus, connectTargets, EmptyCanvas, EmptyCanvasHint, GhostNode, GhostWire, mergeFlowProps, Meter, NodeBox, nodeBoxSize, PortRow, ReductionMeter, useAddAt, useConnectHints, useContextAt, useFollowFit, Wire } from "@mcurcio/patchbay/graph";
 ```
 
 Importing the layer loads its stylesheet (`dist/graph.css`) and imports `@xyflow/react` (React Flow
@@ -80,6 +80,53 @@ Other native `<div>` props (`className`, `id`, `data-*`, pointer handlers) pass 
 - **Reduced motion.** The level is information, not decoration, so it still moves; nothing else
   animates. **Forced colours:** the bar in `Highlight`, the tick and the lit lamp in `CanvasText`,
   the track and an unlit lamp outlined in `CanvasText`.
+- It takes no focus and has no keyboard path of its own: it shows, and does nothing.
+
+## `ReductionMeter`
+
+A bar of an amount taken away, in dB: it hangs from its full
+end, nothing taken away, and grows toward the other end on a linear scale from 0 to `max`, with a
+tick holding the largest amount. It is painted as [`Meter`](#meter) is, through refs, and never
+re-renders through React for a reading; its box is `Meter`'s, so one under a `Meter` lines up with it.
+
+```tsx
+<ReductionMeter subscribe={readings.subscribe} read={() => readings.get(id)} max={24} label="Reduction" ref={meter} />
+```
+
+| Prop | What it is |
+|---|---|
+| `subscribe` | `(listener) => unsubscribe`: the listener means a new reading is ready to read |
+| `read` | `() => number \| null`: the amount taken away in dB, 0 and up, or `null` for no reading (not a number is no reading too). Drawn clamped to 0 … `max` |
+| `max?` | dB at the bar's far end, 24; drawn within 1 to 120 (`reductionMaxRange`), a value outside at the nearer bound |
+| `orientation?` | `"horizontal"` (the default: hangs from the inline end) or `"vertical"` (hangs from the top); open, and one it does not know is drawn horizontal |
+| `holdMs?` | 1500: the tick (`--pb-meter-peak`) holds the largest amount this long, as `Meter`'s peak |
+| `fallDbPerS?` | 20: then the tick falls at this rate until it meets the current reading, which it then rides |
+| `label?` | Its accessible name (`role="img"`): what is taken away, the app's words, winning over `labels.name`; the numbers are never announced |
+| `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)), English in `defaultReductionMeterLabels`: `name`, "Reduction"; `title`, `(db: number \| null) => string`, writes the tooltip; the default, `defaultReductionTitle`, reads "reduction 4.2 dB" (`formatMeterDb`'s one decimal) and "no reading" for `null` |
+| `ref?` | A `MeterHandle`: `reset()` draws no reading and forgets the hold, as when the source closes |
+
+Other native `<div>` props pass through.
+
+- **The scale.** An amount's place is `db / max`, clamped (`reductionFraction`); `defaultReductionScale`
+  holds the defaults above. The bar is `--pb-meter-reduction` on the track (`--pb-sunken`), at
+  3:1 on the track and the box in light and dark, which `tokens.test.ts` holds for the base and the
+  example brands ([`tokens.md`](tokens.md#the-tests)). Nothing taken away is an empty bar and no tick.
+- **No reading** is the track alone with a dashed `--pb-line-strong` edge, no bar and no tick, so it
+  never reads as nothing taken away; the hold is forgotten, so a reading that comes back starts
+  afresh.
+- **Moving.** As `Meter`'s: a new reading asks for one animation frame, and frames go on only while
+  the tick is above the current reading (held or falling) or, while hovered, until the tooltip has
+  caught up. The tooltip is written on pointer entry and then at most every `meterTitleEveryMs`
+  (250 ms) while hovered; an app that needs the number read writes it in the inspector with
+  `formatMeterDb` ([U47](ux-rules.md#feedback)).
+- **Size and direction.** `Meter`'s box: 6 px thick, its container's width (48 px at least), with
+  an empty 6 px square where `Meter`'s clip lamp is, so the tracks line up. Horizontal hangs from
+  the inline end: the right in left-to-right text and the left in right-to-left text
+  ([U72](ux-rules.md#right-to-left)); vertical hangs from the top, the square above it. It sets two
+  fractions of its own on its element, `--pb-reduction-level` and `--pb-reduction-tick`.
+- **Reduced motion.** The reading still moves; nothing animates. **Forced colours:** the bar in
+  `Highlight`, the tick in `CanvasText`, the track outlined in `CanvasText` (dashed in `GrayText`
+  with no reading).
 - It takes no focus and has no keyboard path of its own: it shows, and does nothing.
 
 ## Geometry

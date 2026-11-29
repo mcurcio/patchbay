@@ -32,7 +32,7 @@ and a dark value; the rest are the same in both themes.
 | Tones | `--pb-ok`, `--pb-warn`, `--pb-err`, `--pb-quiet`, `--pb-off`, `--pb-warn-soft`, `--pb-err-soft` | What a state is drawn in, and the soft surfaces under a warning or an error |
 | Derived | `--pb-scrim`, `--pb-accent-hover` | Behind a modal dialog (the canvas, 72 % opaque); a filled accent control under the pointer (the accent, 15 % toward the text colour). Mixed from the tokens above, so they follow the theme and a brand with no dark value of their own |
 | Changes | `--pb-added`, `--pb-removed`, `--pb-renamed` | An edit not yet applied |
-| Meters | `--pb-meter-low`, `--pb-meter-mid`, `--pb-meter-hot`, `--pb-meter-peak` | A level bar's three zones and its peak tick |
+| Meters | `--pb-meter-low`, `--pb-meter-mid`, `--pb-meter-hot`, `--pb-meter-peak`, `--pb-meter-reduction` | A level bar's three zones and its peak tick (also a reduction bar's held tick); a reduction bar ([`ReductionMeter`](graph.md#reductionmeter)) |
 | Code | `--pb-code-surface`, `--pb-code-surface-readonly`, `--pb-code-border`, `--pb-code-text`, `--pb-code-directive`, `--pb-code-keyword`, `--pb-code-variable`, `--pb-code-number`, `--pb-code-string`, `--pb-code-comment`, `--pb-code-punctuation`, `--pb-code-error`, `--pb-code-error-surface` | A code box and its highlighter's token colours (the surfaces, border, text and error surface point at the tokens above) |
 | Shape | `--pb-radius-box` (8 px), `--pb-radius-control` (6 px), `--pb-radius-pill`, `--pb-shadow`, `--pb-shadow-lifted` | Boxes; controls and text boxes; pills; a resting and a lifted shadow |
 | Motion | `--pb-motion-fast` (120 ms), `--pb-motion-slow` (180 ms), `--pb-motion-pulse` (2 s), `--pb-motion-flow` (1 s), `--pb-motion-spin` (0.8 s) | Hover and selection; what slides; a pulsing dot; a wire's flow; the busy spinner's turn |
@@ -176,6 +176,8 @@ blanks stylesheets otherwise) and fails:
   and each code token on the code surfaces (the code error also on its own surface). It runs
   [`checkBrandContrast`](#checking-a-brand) for the base alone and each example brand, in light,
   chosen dark and system dark.
+- naming the brand and theme, when `--pb-meter-reduction` falls below 3:1 (WCAG 2's for a graphic)
+  on `--pb-sunken` or `--pb-raised`, for the base and each example brand in each theme;
 - naming the theme and the token, when `--pb-quiet` is less than 0.08 from `--pb-accent` or
   `--pb-off` in OKLab (the straight-line distance of L, a and b), for the base and each example
   brand in each theme, so quiet stays a slate of its own ([F9](foundations.md#tones));

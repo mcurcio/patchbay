@@ -14,4 +14,5 @@ export * from "./ghost-wire";
 export * from "./meter";
 export * from "./node-box";
 export * from "./port-row";
+export * from "./reduction-meter";
 export * from "./wire";
