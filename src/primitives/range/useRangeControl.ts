@@ -1,13 +1,15 @@
 // What Fader and Knob share (docs/components.md#range-gestures): a visually hidden native range input that takes the
 // focus, the keys and a screen reader's adjustments, over a drawn surface that takes the pointer, both turned into one
 // gesture (useRangeGesture) on the value's taper. The input's own scale is travel, 0 to 1000; its words
-// (aria-valuetext) are the value's.
+// (aria-valuetext) are the value's. A wheel over the focused control steps it as the arrows do.
 import {
   type ChangeEvent,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
   type RefObject,
+  useCallback,
+  useEffect,
   useId,
   useRef,
 } from "react";
@@ -37,7 +39,7 @@ export interface RangeControlProps extends RangeGestureCallbacks {
   unit?: string;
   /** The min end is silence, shown as `labels.silence` ("-∞") rather than its number. */
   minIsSilence?: boolean;
-  /** What a double-click, Delete or Backspace resets the value to; none, no reset. */
+  /** What a double-click, an Alt-press, Delete or Backspace resets the value to; none, no reset. */
   resetValue?: number;
   /** Not usable: no focus, no keys, no pointer; drawn muted. */
   disabled?: boolean;
@@ -45,6 +47,12 @@ export interface RangeControlProps extends RangeGestureCallbacks {
   readOnly?: boolean;
   /** Why it is disabled or read-only: its tooltip, and a description a screen reader reads. */
   reason?: string;
+  /**
+   * A touch swipe across the drag's axis scrolls the page (`touch-action: pan-y` on a horizontal track, `pan-x` on a
+   * vertical track or a knob), and the drag takes its own axis alone; true by default. False, the control takes every
+   * touch (`touch-action: none`).
+   */
+  touchScroll?: boolean;
 }
 
 /** The input's own scale: travel in thousandths. */
@@ -52,6 +60,22 @@ export const RANGE_INPUT_SCALE = 1000;
 
 /** A knob's whole travel in a vertical drag, in px; with Shift, ten times finer. */
 export const KNOB_DRAG_PX = 200;
+
+/**
+ * The wheel's travel that is one step (an arrow's), in px: a mouse wheel's notch in Chromium and Safari. A wheel that
+ * counts in lines (Firefox's, three to a notch) takes three lines to the step, and one in pages ten steps to the page
+ * (a Page key's). Smaller deltas, a touchpad's, add up to a step.
+ */
+export const RANGE_WHEEL_STEP_PX = 100;
+
+/** The steps (fractional, more positive) a wheel event asks for: up is more, as is left where Shift turns it sideways. */
+export function rangeWheelSteps(event: Pick<WheelEvent, "deltaX" | "deltaY" | "deltaMode">): number {
+  const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX;
+  if (!Number.isFinite(delta) || delta === 0) return 0;
+  // deltaMode: 0 px, 1 lines, 2 pages (WheelEvent.DOM_DELTA_*; jsdom lacks the constants on some versions).
+  const steps = event.deltaMode === 1 ? delta / 3 : event.deltaMode === 2 ? delta * 10 : delta / RANGE_WHEEL_STEP_PX;
+  return -steps;
+}
 
 /** How a control's pointer moves it: to where it is along a track, or by a vertical drag (a knob). */
 export type RangeDrag = "track" | "vertical";
@@ -83,6 +107,7 @@ export function useRangeControl(props: RangeControlProps, options: Options) {
     disabled = false,
     readOnly = false,
     reason,
+    touchScroll = true,
   } = props;
   const spec: RangeSpec = { min, max, taper, decimals, unit, minIsSilence };
   const interactive = !disabled && !readOnly;
@@ -91,6 +116,8 @@ export function useRangeControl(props: RangeControlProps, options: Options) {
   const captured = useRef<{ element: Element; pointerId: number } | null>(null);
   const knobDrag = useRef<{ y: number; travel: number } | null>(null);
   const reasonId = useId();
+  // The wheel's part of a step not yet taken, kept while it turns one way (rangeWheelSteps).
+  const wheelRest = useRef(0);
 
   const travel = rangeTravelOf(spec, value);
   const text = rangeValueText(spec, value, options.silence);
@@ -127,9 +154,58 @@ export function useRangeControl(props: RangeControlProps, options: Options) {
     return true;
   };
 
+  // A wheel over the focused control steps it, one gesture with the keys' (begun by the first step, ended by Enter or
+  // the focus leaving, cancelled by Escape), and is marked handled so the page does not scroll; an unfocused control,
+  // a read-only one, and a wheel with Ctrl or Meta (the browser's zoom) leave it to the page. A drag holds the gesture,
+  // so its wheel moves nothing.
+  const onWheel = (event: WheelEvent) => {
+    const field = input.current;
+    if (field === null || !interactive || !field.matches(":focus")) return;
+    if (event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    if (captured.current !== null) return;
+    const steps = rangeWheelSteps(event);
+    if (steps === 0) return;
+    const rest = Math.sign(steps) === Math.sign(wheelRest.current) ? wheelRest.current + steps : steps;
+    const whole = Math.trunc(rest);
+    wheelRest.current = rest - whole;
+    if (whole === 0) return;
+    let next = gesture.current();
+    for (let i = 0; i < Math.abs(whole); ++i) {
+      next = rangeValueAfterKey(spec, next, whole > 0 ? "ArrowUp" : "ArrowDown", event.shiftKey) ?? next;
+    }
+    gesture.begin("keys");
+    move(next);
+  };
+  const latestWheel = useRef(onWheel);
+  useEffect(() => {
+    latestWheel.current = onWheel;
+  });
+  // React's own wheel listener is passive, so it cannot keep the page from scrolling: the surface gets a native one.
+  const surfaceRef = useCallback((element: HTMLElement | null) => {
+    if (element === null) return undefined;
+    const listener = (event: WheelEvent) => {
+      latestWheel.current(event);
+    };
+    element.addEventListener("wheel", listener, { passive: false });
+    return () => {
+      element.removeEventListener("wheel", listener);
+    };
+  }, []);
+
   const surfaceProps = {
+    ref: surfaceRef,
+    "data-touch-scroll": touchScroll ? "" : undefined,
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       if (!interactive || event.button !== 0) return;
+      if (event.altKey) {
+        // An Alt-press resets as Delete and Backspace do, in the same gesture; without a reset it is not the control's.
+        if (resetValue === undefined) return;
+        event.preventDefault();
+        input.current?.focus({ preventScroll: true });
+        reset("keys");
+        return;
+      }
       event.preventDefault();
       input.current?.focus({ preventScroll: true });
       if (typeof event.currentTarget.setPointerCapture === "function") {
@@ -162,10 +238,12 @@ export function useRangeControl(props: RangeControlProps, options: Options) {
       release();
       gesture.endIf("pointer");
     },
+    // The browser took the pointer over (a touch's pan of the page, a system gesture): the gesture is cancelled, not
+    // committed, so the value goes back to where it began.
     onPointerCancel: (event: PointerEvent<HTMLElement>) => {
       if (captured.current?.pointerId !== event.pointerId) return;
       release();
-      gesture.endIf("pointer");
+      gesture.cancel();
     },
     onLostPointerCapture: (event: PointerEvent<HTMLElement>) => {
       if (captured.current?.pointerId !== event.pointerId) return;
@@ -237,6 +315,7 @@ export function useRangeControl(props: RangeControlProps, options: Options) {
     },
     onBlur: () => {
       release();
+      wheelRest.current = 0;
       gesture.end();
     },
   };

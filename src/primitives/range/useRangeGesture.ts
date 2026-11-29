@@ -1,6 +1,6 @@
 // The one gesture a range control holds at a time (docs/components.md#range-gestures): begun by a pointer's press or
 // the first stepping key, changed as it moves, ended when the pointer lets go, the focus leaves or Enter is pressed,
-// and cancelled by Escape, which hands the app the value it began at. Fader, Knob and NumberStepper share it.
+// and cancelled by Escape (or the browser taking the pointer over), which hands the app the value it began at. Fader, Knob and NumberStepper share it.
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 /** A gesture's callbacks: each is given the value it is about. */
@@ -11,7 +11,7 @@ export interface RangeGestureCallbacks {
   onChange?: (value: number) => void;
   /** The gesture ended (released, the focus left, Enter): the value it ends at. */
   onEnd?: (value: number) => void;
-  /** Escape cancelled the gesture: the value it began at, which the app shows again. */
+  /** Escape, or the browser taking the pointer over, cancelled the gesture: the value it began at, which the app shows again. */
   onCancel?: (startValue: number) => void;
 }
 

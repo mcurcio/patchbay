@@ -21,11 +21,13 @@ export * from "./radio-group";
 export {
   DB_TAPER_POINTS,
   KNOB_DRAG_PX,
+  RANGE_WHEEL_STEP_PX,
   rangeRounded,
   rangeTravelOf,
   rangeValueAfterKey,
   rangeValueAt,
   rangeValueText,
+  rangeWheelSteps,
 } from "./range";
 export type { RangeControlProps, RangeCurve, RangeGestureCallbacks, RangeSpec, RangeTaper } from "./range";
 export * from "./relative-time";

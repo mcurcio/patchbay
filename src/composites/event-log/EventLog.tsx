@@ -4,9 +4,10 @@
 // Selects shown for each filter whose change callback it gives. Times are said by RelativeTime (on its shared timers)
 // unless the app formats them. Rows are memoised and filtering is computed once per change of the entries or the
 // filters, so five hundred rows stay quick without virtualising. A count says how many are shown; with `live` the
-// rows are a WAI-ARIA log, whose new entries a screen reader reads politely.
-import { type ComponentPropsWithRef, memo, type ReactNode, useId, useMemo } from "react";
-import { EntityLink, RelativeTime, Select } from "../../primitives";
+// rows are a WAI-ARIA log, whose new entries a screen reader reads politely. With `maxBlockSize` the rows scroll in a
+// box of their own under the head, a tab stop while it overflows, as DataTable's box is.
+import { type ComponentPropsWithRef, type CSSProperties, memo, type ReactNode, useId, useMemo, useRef } from "react";
+import { EntityLink, RelativeTime, Select, useScrollFocus } from "../../primitives";
 import { markLevel } from "../code-editor";
 import { SeverityMark } from "../code-editor/SeverityMark";
 import "./EventLog.css";
@@ -89,6 +90,12 @@ export type EventLogProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
   locale?: string;
   /** The rows are a WAI-ARIA log (`role="log"`): a screen reader reads new entries politely as they come. */
   live?: boolean;
+  /**
+   * The rows' box's largest block size (a CSS length; a number is px): given, the rows scroll in a box of their own
+   * under the head, a region named by `labels.list` and a tab stop while it overflows. Not given, the log grows with its
+   * rows and the scroll box is the app's.
+   */
+  maxBlockSize?: CSSProperties["maxBlockSize"];
   /** Words to replace; the rest keep their defaults. */
   labels?: Partial<EventLogLabels>;
 };
@@ -156,6 +163,25 @@ const EventRow = memo(function EventRow({ entry, severityWord, onSubject, format
   );
 });
 
+/** The rows' own scroll box: a named region, a tab stop while its content overflows (useScrollFocus). */
+function EventScroll({
+  maxBlockSize,
+  label,
+  children,
+}: {
+  maxBlockSize: CSSProperties["maxBlockSize"];
+  label: string;
+  children: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  useScrollFocus(box);
+  return (
+    <div ref={box} className="pb-event-scroll" role="region" aria-label={label} style={{ maxBlockSize }}>
+      {children}
+    </div>
+  );
+}
+
 /** Lists what happened, newest first, under a count and the filters. */
 export function EventLog({
   entries,
@@ -169,6 +195,7 @@ export function EventLog({
   now,
   locale,
   live = false,
+  maxBlockSize,
   labels,
   className,
   ...rest
@@ -212,6 +239,14 @@ export function EventLog({
         />
       ))}
     </ol>
+  );
+
+  const body = live ? (
+    <div className="pb-event-live" role="log" aria-labelledby={countId}>
+      {rows}
+    </div>
+  ) : (
+    shown.length > 0 && rows
   );
 
   return (
@@ -265,12 +300,12 @@ export function EventLog({
         )}
       </div>
       {shown.length === 0 && <p className="pb-event-none">{entries.length === 0 ? words.empty : words.noMatch}</p>}
-      {live ? (
-        <div className="pb-event-live" role="log" aria-labelledby={countId}>
-          {rows}
-        </div>
+      {maxBlockSize === undefined ? (
+        body
       ) : (
-        shown.length > 0 && rows
+        <EventScroll maxBlockSize={maxBlockSize} label={words.list}>
+          {body}
+        </EventScroll>
       )}
     </div>
   );

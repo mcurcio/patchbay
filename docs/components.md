@@ -357,10 +357,11 @@ that never passes the new value back sees nothing move.
 | `decimals?` | The places the value is rounded to, sent at and shown at; 2 by default |
 | `unit?` | Written after the value, with a space ("-3.5 dB") |
 | `minIsSilence?` | The min end is silence: shown and read as `labels.silence` (`"-∞"`) and the unit, not its number |
-| `resetValue?` | What a double-click, Delete or Backspace resets the value to; without it there is no reset, and those keys are not the control's |
+| `resetValue?` | What a double-click, an Alt-press, Delete or Backspace resets the value to; without it there is no reset, and those keys and that press are not the control's |
 | `disabled?` | No focus, no keys, no pointer; drawn muted |
 | `readOnly?` | Focusable and read (`aria-readonly`), never changed: the keys are marked handled but move nothing |
 | `reason?` | Why it is disabled or read-only: the control's tooltip and a description its input names (`aria-describedby`), so a screen reader reads it |
+| `touchScroll?` | A touch swipe across the drag's axis scrolls the page, and the drag takes its own axis alone; true by default. False, the control takes every touch (below, **Touch**) |
 | `onBegin?`, `onChange?`, `onEnd?`, `onCancel?` | The gesture ([range gestures](#range-gestures)) |
 | `labels?` | Its words ([rule 8](#rules-every-component-keeps)): `silence` (`"-∞"`), in `defaultFaderLabels` and `defaultKnobLabels` |
 
@@ -379,14 +380,34 @@ on screen are hidden from screen readers, which read the input's.
   Each key it takes is marked handled (`preventDefault`), so the canvas and the app's shortcuts
   leave it alone ([U14](ux-rules.md#focus-and-keyboard)); an app in a canvas marks the control
   `nokey` as well ([U11](ux-rules.md#focus-and-keyboard)), as `NodeBox`'s controls row does.
+- **Wheel:** over the surface (the track, the dial) of a focused control, the wheel steps it as Up
+  and Down do: up is more, a step is an arrow's (1 % of the travel, 0.1 % with Shift, at least one
+  place's unit), and the event is marked handled, so the page does not scroll. Where a browser turns
+  a Shift-wheel sideways, its sideways delta counts the same way (left is more). A step is
+  `RANGE_WHEEL_STEP_PX` (100) of the wheel's pixels, a mouse notch in Chromium and Safari; three
+  lines (Firefox's notch); a tenth of a page. A touchpad's small deltas add up to a step, and what
+  is left is dropped when the wheel turns the other way or the focus leaves (`rangeWheelSteps(event)`
+  is the rule, pure). The steps are the keys' gesture: the first begins it, Enter or the focus
+  leaving ends it, Escape cancels it, so there is no timer and a burst of ticks is one gesture. Over
+  a control that is not focused, or a read-only one, and with Ctrl or Meta held (the browser's
+  zoom), the wheel is the page's. During a drag the wheel is marked handled and moves nothing.
 - **Pointer:** a press focuses the input, captures the pointer and begins a gesture; the release
-  (or a cancelled or lost capture) ends it. A double-click resets to `resetValue`, as a gesture of
-  its own (begin, change, end).
+  (or a lost capture) ends it. A cancelled one (`pointercancel`: the browser took the pointer over,
+  as when a touch becomes a pan of the page) cancels the gesture, as Escape does: `onCancel` with
+  the start value, no `onEnd`. A double-click resets to `resetValue`, as a gesture of its own
+  (begin, change, end). An Alt-press (Option on a Mac) resets to it as Delete does, in the keys'
+  gesture (begin, change; Enter or the focus leaving ends it, Escape cancels it), focusing the input
+  and starting no drag; without a `resetValue` it does nothing.
 - **Escape** cancels a held gesture (a drag included, which lets go of the pointer) and is marked
   handled ([U19](ux-rules.md#escape)); with no gesture held it is not the control's, and goes on to
   whatever closes next.
-- **Touch:** the surface takes the pointer with `touch-action: none`, so a drag never scrolls the
-  page. **Reduced motion:** nothing animates but the thumb's hover colour, at `--pb-motion-fast`.
+- **Touch:** with `touchScroll` (the default) the drag claims its own axis alone and leaves the
+  other to the page: a horizontal `Fader`'s surface is `touch-action: pan-y`, so a vertical swipe
+  over it scrolls the page; a vertical `Fader`'s and a `Knob`'s (whose drag is vertical) `pan-x`.
+  When the browser takes a touch for its pan it cancels the press (`pointercancel`), and the
+  gesture is cancelled, so the value the press jumped to goes back. With `touchScroll={false}` the
+  surface is `touch-action: none` and takes every touch, so a drag never scrolls the page (a
+  control on a canvas that pans itself, or in a page that does not scroll). **Reduced motion:** nothing animates but the thumb's hover colour, at `--pb-motion-fast`.
   **Forced colours:** the fill or arc in `Highlight`, the track in `CanvasText` (`GrayText` when
   disabled or read-only), the focus ring in `CanvasText`, with `forced-color-adjust: none` on the
   drawing, whose fills would otherwise be lost ([U73](ux-rules.md#forced-colours)); as a native
@@ -489,10 +510,10 @@ One gesture at a time, its callbacks (`RangeGestureCallbacks`) each given the va
 
 | Callback | When |
 |---|---|
-| `onBegin(value)` | A press on the surface, or the first key that steps (or a screen reader's first adjustment): the value it begins at |
+| `onBegin(value)` | A press on the surface, the first key or wheel step that steps (or a screen reader's first adjustment), or a reset: the value it begins at |
 | `onChange(value)` | Each new value, already rounded to the places and clamped; never twice the same |
-| `onEnd(value)` | The pointer's release; for a gesture the keys began, the focus leaving or Enter. Also when the control becomes disabled or read-only, or unmounts, so a gesture is never left open |
-| `onCancel(startValue)` | Escape: the value the gesture began at, which the app shows again (the control does not call `onChange` for it); no `onEnd` follows |
+| `onEnd(value)` | The pointer's release; for a gesture the keys, the wheel or an Alt-press began, the focus leaving or Enter. Also when the control becomes disabled or read-only, or unmounts, so a gesture is never left open |
+| `onCancel(startValue)` | Escape, or the browser taking the pointer over (`pointercancel`): the value the gesture began at, which the app shows again (the control does not call `onChange` for it); no `onEnd` follows |
 
 A press during a gesture the keys began takes it on, and its release ends it. The callbacks suit an
 app that sends a value many times a second while a hand holds it and commits once at the end
@@ -690,7 +711,8 @@ shows all), `onSeverityChange?(severity)` and `onSubjectChange?(subject)` (given
 filter for each is shown), `filters?` (a slot for the app's own filter controls, before the
 built-in ones), `onSubject?(subject, entry)` (given, each subject is an [`EntityLink`](#actions)
 that calls it), `formatTime?(time)` (draws the time the app's way), `now?` and `locale?` (for the
-default times), `live?`, `labels?`, plus native `div` props.
+default times), `live?`, `maxBlockSize?` (a CSS length, a number in px: the rows' own scroll box,
+below), `labels?`, plus native `div` props.
 
 - **Rows:** newest first by `time`; entries of one time keep the order given, and a time that is
   not a time goes last (`eventLogOrder` is the rule). Each row is its severity's mark (the icon
@@ -713,8 +735,15 @@ default times), `live?`, `labels?`, plus native `div` props.
   busy log read aloud would drown the page.
 - **Many rows:** not virtualised. Rows are memoised and the order and the filters are worked out
   once per change of the entries or the filters, and every default time ticks on the one timer
-  `RelativeTime`'s share, so five hundred rows draw at once and a tick redraws only the times. The
-  scroll box is the app's.
+  `RelativeTime`'s share, so five hundred rows draw at once and a tick redraws only the times.
+- **Scrolling:** without `maxBlockSize` the log grows with its rows and the scroll box is the
+  app's; nothing is added. With it, the rows (and the `live` log round them) sit in a box of their
+  own under the head, at most that block size, that scrolls on its own (`overscroll-behavior:
+  contain`), so the count and the filters stay in sight, the newest row at its top. As
+  `DataTable`'s box, it is a `role="region"` (named by `labels.list`) and a tab stop while its
+  content overflows (`useScrollFocus`), so the browser's arrow keys and Page Up and Down scroll it,
+  with an inset 2 px accent focus ring (`CanvasText` under forced colours); a log that fits adds no
+  stop. The empty and no-match lines stay above it.
 - **Touch:** the rows' words and the filters' are 16 px.
 - **`labels`** (`EventLogLabels`, `defaultEventLogLabels`): `list` ("Events"), `count(shown,
   total)`, `empty`, `noMatch`, `severity(severity)` ("Error", "Warning", "Info", else the word as
