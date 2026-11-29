@@ -152,6 +152,28 @@ through).
 - **Touch:** its hit area grows to a full 36 px target round the chip while the chip keeps its size
   in the line ([F38](foundations.md#density-and-touch)).
 
+**`CopyButton`**: copies a text to the clipboard (a code the person types elsewhere, an id, an
+address): an `IconButton` drawing `ClipboardGlyph`. `text` (what a press copies), `target?` (a ref
+to the element that shows the text), `onCopy?(outcome)` (after each press: `"copied"`,
+`"selected"` or `"refused"`), `copiedFor?` (ms the check mark shows; `COPIED_FOR_MS`, 2000, by
+default), `labels?`, plus `IconButton`'s props but its `label` and busy (`size`, `tone`, `title`,
+`disabled` and `ref` pass through; an `onClick` that prevents the press stops the copy).
+
+- **A press** writes `text` with `navigator.clipboard.writeText`. Once it is written the glyph turns
+  to `CheckGlyph` in `--pb-ok` for `copiedFor` (the shape says it, not the colour alone; under
+  forced colours the mark is `ButtonText`), and a polite live region beside the button, there from
+  the start and emptied at each press so the same words are said again, says `copied`. The
+  button's name stays the same throughout, so the focus on it is not renamed.
+- **Refused:** where there is no clipboard (an insecure page) or it refuses (no permission), the
+  text in `target` is selected instead (an input's or textarea's value, focused; any other
+  element's contents), so the person can copy it with the keyboard, and the region says
+  `selected`. With no `target` it says `refused`.
+- **Keyboard and touch** are `IconButton`'s: in the Tab order, Enter and Space press it, 36 px on
+  touch.
+- **`labels`** (`CopyButtonLabels`, `defaultCopyButtonLabels`): `copy` (its name and tooltip:
+  "Copy"), `copied` ("Copied"), `selected` ("Could not copy; the text is selected, so copy it with
+  the keyboard"), `refused` ("Could not copy").
+
 **`CloseGlyph`**: the close glyph, a cross in the current text colour, hidden from screen readers.
 It is the one look for Close (what the person opened: a dialog, a sheet, the inspector) and Dismiss
 (news that came by itself: a banner, a toast), always as the child of an `IconButton` named by the

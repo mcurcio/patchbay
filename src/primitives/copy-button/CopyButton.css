@@ -1,0 +1,25 @@
+/* A copy button (CopyButton.tsx): IconButton's look, its check mark in the ok tone for the moment after a copy (the
+   glyph's shape says it too, so it never rests on colour alone). Under forced colours the mark is the button's text
+   colour. */
+.pb-copy-button[data-copied] .pb-icon-button-glyph {
+  color: var(--pb-ok);
+}
+
+/* The live region that says what a press did: for screen readers only, and out of the layout. */
+.pb-copy-button-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (forced-colors: active) {
+  .pb-copy-button[data-copied] .pb-icon-button-glyph {
+    color: ButtonText;
+  }
+}

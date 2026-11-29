@@ -4,6 +4,7 @@ export * from "./badge";
 export * from "./button";
 export * from "./button-group";
 export * from "./checkbox";
+export * from "./copy-button";
 export * from "./dialog";
 export * from "./disclosure";
 export * from "./entity-link";
