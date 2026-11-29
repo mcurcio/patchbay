@@ -181,23 +181,26 @@ set. `NodeBox` and `PortRow` size themselves from the tokens; layout code reads 
 | `NODE_ROW` | `--pb-node-row` | 22 | One port row, or one row of readings ([`MeterRow`](#meterrow)) |
 | `NODE_PAD` | `--pb-node-pad` | 8 | Above the first row and below the last, port rows and rows of readings together |
 | `NODE_FOOTER` | `--pb-node-footer` | 28 | The footer, when there is one |
+| `NODE_CONTROLS` | `--pb-node-controls` | 68 | The controls row, when there is one: a 28 px knob with a line of words above and below, and a rule |
 | `HANDLE_SIZE` | `--pb-node-handle` | 10 | A handle's dot |
 | `HANDLE_HIT` | `--pb-node-handle-hit` | 20 | A handle's hit area, centred on the dot; 32 on a touch screen |
 
-`nodeBoxSize({ inputs, outputs, ports, meters?, line, footer, width? }) → { width, height }` is the
+`nodeBoxSize({ inputs, outputs, ports, meters?, line, controls?, footer, width? }) → { width, height }` is the
 one formula, from counts and presences: `NODE_HEADER`, plus `NODE_LINE` with a line, plus
 `2 × NODE_PAD + rows × NODE_ROW` when there are any rows (rows is the port rows, inputs plus outputs
 stacked or the larger of the two side by side, a layout it does not know stacked, plus `meters`,
-the rows of readings, 0 by default; a count below 0 is none), plus `NODE_FOOTER` with a footer. A
-shape without `meters` is sized as it was before they existed. The box's 1 px border is inside these sizes; the selection ring is an outline outside them.
+the rows of readings, 0 by default; a count below 0 is none), plus `NODE_CONTROLS` with a controls
+row (`controls`, false by default), plus `NODE_FOOTER` with a footer. A shape without `meters` or
+`controls` is sized as it was before they existed. The box's 1 px border is inside these sizes; the selection ring is an outline outside them.
 
 ```ts
 const { width, height } = nodeBoxSize({ inputs: 1, outputs: 2, ports: "stacked", line: false, footer: true });
 const metered = nodeBoxSize({ inputs: 3, outputs: 1, ports: "stacked", meters: 2, line: false, footer: false });
+const knobbed = nodeBoxSize({ inputs: 1, outputs: 1, ports: "stacked", line: false, controls: true, footer: true });
 ```
 
 - **The tests.** `src/graph/node-box/geometry.test.ts` holds each token equal to its constant and
-  covers rows of readings, with and without ports;
+  covers rows of readings, with and without ports, and the controls row;
   `tokens.test.ts` fails on an example brand that sets a `--pb-node-*` token; the `All` stories of
   `NodeBox` measure rendered boxes in Chromium, under each example brand, against `nodeBoxSize`.
 - **Touch.** A touch screen's 36 px target rule has one exception here: handles sit 22 px apart, so
@@ -231,6 +234,7 @@ const nodeTypes = { source: SourceBox };
 | `inputs?`, `outputs?` | `PortSpec[]`: each [`PortRow`](#portrow)'s props without `side` (`NodeBox` sets it), keyed by `id` |
 | `ports?` | `"stacked"` (the default: the inputs' rows, then the outputs') or `"side-by-side"` (two columns, the inputs on the left and the outputs on the right, row *n* of each on one line), open; one it does not know is stacked |
 | `meters?` | `MeterRowSpec[]`: rows of readings, each a [`MeterRow`](#meterrow)'s props, keyed by `id`. Drawn after every port row (after the outputs when stacked, below both columns, each the box's width, when side by side) and before the footer, inside the ports' padding: `NODE_PAD` above the first row and below the last, ports and rows of readings together, so `nodeBoxSize({ meters })` sizes the box. No row of readings sits beside a port, whatever the counts |
+| `controls?` | Slot: one row of small controls ([`Knob`](components.md#knob)s, a [`Switch`](components.md#forms), a `NumberStepper`), after every port row and row of readings and before the footer, `NODE_CONTROLS` high above a `--pb-line` rule, laid side by side from the inline start and centred in its height; what does not fit is cut, as the box's size is fixed, so `nodeBoxSize({ controls: true })` sizes the box. It carries React Flow's `nodrag`, `nopan` and `nokey` classes, so a press or a drag in it is the control's and never moves the node or the view, and its keys (an arrow, Delete) never move or delete the node; an app that renames React Flow's `noDragClassName` or `noPanClassName` adds its own names to what it passes |
 | `footer?` | Slot: one row at the foot (badges), above a `--pb-line` rule |
 | `selected?` | From `NodeProps`: a 2 px outline in `--pb-accent` |
 | `width?` | px, `NODE_WIDTH` by default |
@@ -240,7 +244,8 @@ Other native `<div>` props (`className`, `data-*`, `ref`) pass through to the ro
 - **Focus and keys.** The root is `role="group"`, named by the title (`aria-labelledby`). React
   Flow's node wrapper keeps the focus, the selection, the dragging and the Delete key; it draws no
   focus ring, so the box draws one, 2 px in the accent and 2 px clear of the box, while the wrapper
-  has `:focus-visible`. `NodeBox` adds no tab stop beyond what its slots hold.
+  has `:focus-visible`. `NodeBox` adds no tab stop beyond what its slots hold (a controls row's
+  controls are tab stops of their own, in the order they are given).
 - **Measuring.** When its ordered list of port ids or its `ports` layout changes, `NodeBox` calls
   React Flow's `updateNodeInternals` for its own node (`useNodeId`), so a handle added or moved is
   measured and a wire to it is drawn; React Flow measures a node's handles itself when it first

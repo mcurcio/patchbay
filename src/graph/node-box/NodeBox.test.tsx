@@ -177,6 +177,37 @@ describe("NodeBox", () => {
     expect(screen.getByText("bar").parentElement).toHaveClass("pb-meter-row-trailing");
   });
 
+  it("draws its controls row after every row and before the footer, its own to press, drag and key in", () => {
+    const { container } = render(
+      <Flow>
+        <NodeBox
+          title="n"
+          inputs={inputs}
+          meters={[{ id: "r", label: "reduction" }]}
+          controls={<button type="button">knob</button>}
+          footer={<span>idle</span>}
+        />
+      </Flow>,
+    );
+    const parts = [...(container.querySelector(".pb-node-box")?.children ?? [])].map((part) => part.classList[0] ?? "");
+    expect(parts).toEqual(["pb-node-header", "pb-node-ports", "pb-node-controls", "pb-node-footer"]);
+    const row = screen.getByRole("button", { name: "knob" }).parentElement;
+    expect(row).toHaveClass("pb-node-controls", "nodrag", "nopan", "nokey");
+  });
+
+  it("draws no controls row without controls", () => {
+    const { container } = render(
+      <Flow>
+        <NodeBox title="n" inputs={inputs} />
+      </Flow>,
+    );
+    expect(container.querySelector(".pb-node-controls")).toBeNull();
+  });
+
+  it("sizes the controls row by its token, above a rule", () => {
+    expect(css).toMatch(/\.pb-node-controls\s*\{[^}]*block-size:\s*var\(--pb-node-controls\)/);
+  });
+
   it("draws its rows of readings below both columns when side by side", () => {
     const { container } = render(
       <Flow>

@@ -6,6 +6,7 @@ import tokensCss from "../../tokens/tokens.css?raw";
 import {
   HANDLE_HIT,
   HANDLE_SIZE,
+  NODE_CONTROLS,
   NODE_FOOTER,
   NODE_HEADER,
   NODE_LINE,
@@ -35,6 +36,7 @@ const constants = {
   "--pb-node-row": NODE_ROW,
   "--pb-node-pad": NODE_PAD,
   "--pb-node-footer": NODE_FOOTER,
+  "--pb-node-controls": NODE_CONTROLS,
   "--pb-node-handle": HANDLE_SIZE,
   "--pb-node-handle-hit": HANDLE_HIT,
 };
@@ -107,5 +109,15 @@ describe("nodeBoxSize", () => {
 
   it("counts no rows for negative counts", () => {
     expect(nodeBoxSize({ ...none, inputs: -1, outputs: -3 }).height).toBe(NODE_HEADER);
+  });
+
+  it("adds the controls row after every row and before the footer, and sizes a box without it as before", () => {
+    expect(nodeBoxSize({ ...none, inputs: 1, outputs: 1, controls: true, footer: true }).height).toBe(
+      46 + 2 * 8 + 2 * 22 + 68 + 28,
+    );
+    expect(nodeBoxSize({ ...none, controls: true }).height).toBe(46 + 68);
+    const shape = { ...none, inputs: 2, outputs: 1, meters: 1, line: true };
+    expect(nodeBoxSize({ ...shape, controls: false })).toEqual(nodeBoxSize(shape));
+    expect(NODE_CONTROLS).toBe(68);
   });
 });

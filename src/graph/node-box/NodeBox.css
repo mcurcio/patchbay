@@ -176,6 +176,21 @@
   flex-direction: row-reverse;
 }
 
+/* The controls row: small controls (knobs, a switch) side by side, centred in its fixed height, above a rule. What does
+   not fit is cut, as the footer's badges are, since the box's size is fixed. */
+.pb-node-controls {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--pb-space-3);
+  block-size: var(--pb-node-controls);
+  padding-inline: calc(4px + var(--pb-space-3)) var(--pb-space-3);
+  overflow: hidden;
+  border-block-start: 1px solid var(--pb-line);
+  cursor: default;
+}
+
 /* The footer: one row of badges. */
 .pb-node-footer {
   box-sizing: border-box;

@@ -3,6 +3,7 @@ export type { MeterRowSpec, NodeBoxChange, NodeBoxLabels, NodeBoxProps, NodeBoxT
 export {
   HANDLE_HIT,
   HANDLE_SIZE,
+  NODE_CONTROLS,
   NODE_FOOTER,
   NODE_HEADER,
   NODE_LINE,

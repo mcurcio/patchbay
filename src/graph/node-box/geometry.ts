@@ -15,6 +15,8 @@ export const NODE_ROW = 22;
 export const NODE_PAD = 8;
 /** The footer, when there is one, in px (`--pb-node-footer`). */
 export const NODE_FOOTER = 28;
+/** The controls row (a row of knobs or other small controls), when there is one, in px (`--pb-node-controls`). */
+export const NODE_CONTROLS = 68;
 /** A handle's dot, in px (`--pb-node-handle`). */
 export const HANDLE_SIZE = 10;
 /** A handle's hit area, centred on the dot, in px (`--pb-node-handle-hit`); 32 px on a touch screen. */
@@ -26,7 +28,10 @@ export const HANDLE_HIT = 20;
  */
 export type NodePorts = "stacked" | "side-by-side" | (string & {});
 
-/** What decides a node box's size: its port counts, their layout, its rows of readings, and whether it has a line and a footer. */
+/**
+ * What decides a node box's size: its port counts, their layout, its rows of readings, and whether it has a line, a
+ * controls row and a footer.
+ */
 export type NodeBoxShape = {
   /** How many input ports. */
   inputs: number;
@@ -38,6 +43,8 @@ export type NodeBoxShape = {
   meters?: number;
   /** Whether it has a `line` row. */
   line: boolean;
+  /** Whether it has a controls row (`NodeBox`'s `controls`); false by default. */
+  controls?: boolean;
   /** Whether it has a footer. */
   footer: boolean;
   /** Its width in px; `NODE_WIDTH` by default. */
@@ -51,15 +58,28 @@ export function nodePortRows(inputs: number, outputs: number, ports: NodePorts):
 
 /**
  * A node box's size in px, the one formula layout code sizes nodes with: the header, the line when there is one, the
- * port rows and the rows of readings with the padding above and below them when there are any, and the footer when
- * there is one. The box's 1 px border is inside it; the selection ring is outside.
+ * port rows and the rows of readings with the padding above and below them when there are any, the controls row when
+ * there is one, and the footer when there is one. The box's 1 px border is inside it; the selection ring is outside.
  */
-export function nodeBoxSize({ inputs, outputs, ports, meters = 0, line, footer, width = NODE_WIDTH }: NodeBoxShape): {
+export function nodeBoxSize({
+  inputs,
+  outputs,
+  ports,
+  meters = 0,
+  line,
+  controls = false,
+  footer,
+  width = NODE_WIDTH,
+}: NodeBoxShape): {
   width: number;
   height: number;
 } {
   const rows = nodePortRows(Math.max(0, inputs), Math.max(0, outputs), ports) + Math.max(0, meters);
   const height =
-    NODE_HEADER + (line ? NODE_LINE : 0) + (rows > 0 ? 2 * NODE_PAD + rows * NODE_ROW : 0) + (footer ? NODE_FOOTER : 0);
+    NODE_HEADER +
+    (line ? NODE_LINE : 0) +
+    (rows > 0 ? 2 * NODE_PAD + rows * NODE_ROW : 0) +
+    (controls ? NODE_CONTROLS : 0) +
+    (footer ? NODE_FOOTER : 0);
   return { width, height };
 }

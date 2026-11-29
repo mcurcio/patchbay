@@ -1,6 +1,6 @@
 // A node's box (docs/graph.md#nodebox): the body of an app's own React Flow node type, a header (title, subtitle, a
 // change's badge and a status slot), a line saying why the node is silent, its ports as PortRows, its readings as
-// MeterRows below every port, and a footer. Its
+// MeterRows below every port, a row of controls, and a footer. Its
 // sizes come from the --pb-node-* tokens, the same values as the geometry constants an app lays its nodes out with
 // (nodeBoxSize), so a rendered box is the size the layout made room for.
 import { useNodeId, useUpdateNodeInternals } from "@xyflow/react";
@@ -65,6 +65,11 @@ export type NodeBoxProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "chil
   ports?: NodePorts;
   /** Rows of readings (a `MeterRow` each), keyed by `id`: after every port row, before the footer. */
   meters?: readonly MeterRowSpec[];
+  /**
+   * A slot: one row of small controls (`Knob`s, a `Switch`) after every row and before the footer, `NODE_CONTROLS`
+   * high. Pressing, dragging and keys in it are its own, never the canvas's (React Flow's `nodrag`, `nopan`, `nokey`).
+   */
+  controls?: ReactNode;
   /** A slot: one row at the foot (badges). */
   footer?: ReactNode;
   /** Selected, from React Flow's `NodeProps`: a 2 px outline in the accent. */
@@ -90,6 +95,7 @@ export function NodeBox({
   outputs = [],
   ports = "stacked",
   meters = [],
+  controls,
   footer,
   selected = false,
   width,
@@ -164,6 +170,7 @@ export function NodeBox({
             {meterRows}
           </div>
         ))}
+      {controls !== undefined && <div className="pb-node-controls nodrag nopan nokey">{controls}</div>}
       {footer !== undefined && <div className="pb-node-footer">{footer}</div>}
     </div>
   );

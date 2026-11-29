@@ -3,7 +3,8 @@ import "@xyflow/react/dist/style.css";
 import { type Edge, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState } from "@xyflow/react";
 import { expect, waitFor } from "storybook/test";
 import type { LiveSubscribe } from "../../hooks";
-import { Badge, Button, Pill } from "../../primitives";
+import { useState } from "react";
+import { Badge, Button, Knob, type KnobProps, Pill, Switch } from "../../primitives";
 import { type BoxNode, StoryCanvas, storyNodeTypes } from "../../test/story-canvas";
 import { tokenColor } from "../../test/token-color";
 import { Lamp } from "../lamp";
@@ -24,6 +25,49 @@ function held<T>(value: T) {
   const subscribe: LiveSubscribe = () => () => undefined;
   return { subscribe, read: () => value };
 }
+
+/** A knob whose value the story holds, as an app does. */
+function HeldKnob(props: Omit<KnobProps, "onChange">) {
+  const [value, setValue] = useState(props.value);
+  return <Knob {...props} value={value} onChange={setValue} onCancel={setValue} />;
+}
+
+/** A switch whose state the story holds. */
+function HeldSwitch({ label, checked }: { label: string; checked: boolean }) {
+  const [on, setOn] = useState(checked);
+  return <Switch aria-label={label} checked={on} onChange={setOn} />;
+}
+
+/** A row of controls: three knobs and a switch. */
+const controlsRow = (
+  <>
+    <HeldKnob
+      label="gain"
+      value={-6}
+      min={-60}
+      max={12}
+      taper="db"
+      decimals={1}
+      unit="dB"
+      minIsSilence
+      resetValue={0}
+    />
+    <HeldKnob label="mix" value={0.5} resetValue={0.5} />
+    <HeldKnob label="width" value={1} min={0} max={2} decimals={2} />
+    <HeldSwitch label="bypass" checked={false} />
+  </>
+);
+
+/** A processing node with a row of controls under its ports. */
+const controlsNode: BoxNode["data"] = {
+  title: "Shaper 1",
+  subtitle: "processor",
+  tone: "ok",
+  inputs: [{ id: "in", label: "in" }],
+  outputs: [{ id: "out", label: "out" }],
+  controls: controlsRow,
+  footer: <Badge tone="muted">idle</Badge>,
+};
 
 const node = (id: string, x: number, y: number, data: BoxNode["data"], selected = false): BoxNode => ({
   id,
@@ -332,12 +376,57 @@ export const GrowingPorts: Story = {
   },
 };
 
+/**
+ * A row of controls under the ports: the knobs and the switch are the row's, so a drag on a knob turns it and leaves
+ * the node where it is, and its keys (an arrow, Delete as its reset) never move or delete the node.
+ */
+export const Controls: Story = {
+  render: () => <StoryCanvas height={280} nodes={[node("shaper", 24, 24, controlsNode, true)]} />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const gain = await canvas.findByRole("slider", { name: "gain" });
+    const row = canvasElement.querySelector(".pb-node-controls");
+    await expect(row).toHaveClass("nodrag", "nopan", "nokey");
+    const flowNode = canvasElement.querySelector<HTMLElement>('[data-id="shaper"]');
+    if (flowNode === null || row === null) throw new Error("no node");
+    const before = flowNode.style.transform;
+    const dial = gain.closest(".pb-knob")?.querySelector(".pb-knob-body");
+    if (dial === null || dial === undefined) throw new Error("no dial");
+    const box = dial.getBoundingClientRect();
+    const at = (type: string, clientY: number) =>
+      dial.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          isPrimary: true,
+          clientX: box.left + box.width / 2,
+          clientY,
+        }),
+      );
+    at("pointerdown", box.top + box.height / 2);
+    at("pointermove", box.top + box.height / 2 - 30);
+    at("pointerup", box.top + box.height / 2 - 30);
+    await waitFor(() => expect(gain).not.toHaveAttribute("aria-valuetext", "-6.0 dB"));
+    await expect(flowNode.style.transform).toBe(before);
+    gain.focus();
+    await userEvent.keyboard("{ArrowLeft}{Delete}");
+    await expect(gain).toHaveAttribute("aria-valuetext", "0.0 dB");
+    await expect(flowNode.style.transform).toBe(before);
+    await expect(canvasElement.querySelector('[data-id="shaper"]')).not.toBeNull();
+    await userEvent.click(canvas.getByRole("switch", { name: "bypass" }));
+    await expect(canvas.getByRole("switch", { name: "bypass" })).toBeChecked();
+  },
+};
+
 /** Shapes whose rendered size is checked against nodeBoxSize, the formula layout code uses. */
 const measured: { id: string; data: BoxNode["data"] }[] = [
   { id: "bare", data: { title: "bare" } },
   { id: "level", data: levelNode },
   { id: "staged", data: stagedNode },
   { id: "reading", data: readingNode },
+  { id: "controls", data: controlsNode },
+  { id: "controlsOnly", data: { title: "dial-2", subtitle: "control", controls: controlsRow } },
   { id: "readingSide", data: { ...readingNode, ports: "side-by-side", footer: <Badge tone="muted">idle</Badge> } },
   {
     id: "readingsOnly",
@@ -364,21 +453,24 @@ const measured: { id: string; data: BoxNode["data"] }[] = [
   },
 ];
 
-function shapeOf(data: Pick<NodeBoxProps, "inputs" | "outputs" | "ports" | "meters" | "line" | "footer" | "width">) {
+function shapeOf(
+  data: Pick<NodeBoxProps, "inputs" | "outputs" | "ports" | "meters" | "line" | "controls" | "footer" | "width">,
+) {
   return {
     inputs: data.inputs?.length ?? 0,
     outputs: data.outputs?.length ?? 0,
     ports: data.ports ?? "stacked",
     meters: data.meters?.length ?? 0,
     line: data.line !== undefined,
+    controls: data.controls !== undefined,
     footer: data.footer !== undefined,
     width: data.width,
   };
 }
 
 /**
- * A level node, a staged edit, reading nodes (stacked, side by side, and rows of readings with no ports), a bare box and
- * a stacked one with a line and a footer, each measured.
+ * A level node, a staged edit, reading nodes (stacked, side by side, and rows of readings with no ports), nodes with a
+ * controls row (under ports, and alone), a bare box and a stacked one with a line and a footer, each measured.
  */
 export const All: Story = {
   render: () => (
