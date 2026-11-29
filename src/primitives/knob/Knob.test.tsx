@@ -93,6 +93,57 @@ describe("Knob", () => {
     expect(onBegin).not.toHaveBeenCalled();
   });
 
+  it("steps by the wheel while focused, the page kept from scrolling", async () => {
+    const calls: string[] = [];
+    const { container } = render(
+      <>
+        <Knob
+          label="Mix"
+          value={0.5}
+          onBegin={(v) => calls.push(`begin ${v}`)}
+          onChange={(v) => calls.push(`change ${v}`)}
+          onEnd={(v) => calls.push(`end ${v}`)}
+        />
+        <button type="button">next</button>
+      </>,
+    );
+    expect(fireEvent.wheel(body(container), { deltaY: -100 })).toBe(true);
+    screen.getByRole("slider").focus();
+    expect(fireEvent.wheel(body(container), { deltaY: -200 })).toBe(false);
+    await userEvent.tab();
+    expect(calls).toEqual(["begin 0.5", "change 0.52", "end 0.52"]);
+  });
+
+  it("resets by an Alt-press, and does nothing on one without a resetValue", () => {
+    const onChange = vi.fn();
+    const { container, rerender } = render(<Knob label="Mix" value={0.9} onChange={onChange} />);
+    fireEvent.pointerDown(body(container), { button: 0, pointerId: 1, altKey: true, clientY: 10 });
+    expect(onChange).not.toHaveBeenCalled();
+    rerender(<Knob label="Mix" value={0.9} resetValue={0} onChange={onChange} />);
+    fireEvent.pointerDown(body(container), { button: 0, pointerId: 1, altKey: true, clientY: 10 });
+    expect(onChange).toHaveBeenCalledWith(0);
+    expect(screen.getByRole("slider")).toHaveFocus();
+  });
+
+  it("cancels a drag the browser takes over (pointercancel)", () => {
+    const onCancel = vi.fn();
+    const onEnd = vi.fn();
+    const { container } = render(<Knob label="Mix" value={0.5} onCancel={onCancel} onEnd={onEnd} />);
+    fireEvent.pointerDown(body(container), { button: 0, pointerId: 3, clientY: 100 });
+    fireEvent.pointerMove(body(container), { pointerId: 3, clientY: 60 });
+    fireEvent.pointerCancel(body(container), { pointerId: 3 });
+    expect(onCancel).toHaveBeenCalledWith(0.5);
+    expect(onEnd).not.toHaveBeenCalled();
+  });
+
+  it("leaves a sideways touch to the page by default, and takes every touch without touchScroll", () => {
+    const { container, rerender } = render(<Knob label="Mix" value={0.5} />);
+    expect(body(container)).toHaveAttribute("data-touch-scroll", "");
+    rerender(<Knob label="Mix" value={0.5} touchScroll={false} />);
+    expect(body(container)).not.toHaveAttribute("data-touch-scroll");
+    expect(css).toMatch(/\.pb-knob-body\[data-touch-scroll\]\s*\{[^}]*touch-action:\s*pan-x/);
+  });
+
   it("keeps its drawn size on touch, and grows its hit area to the touch target", () => {
     const touch = /@media \(hover: none\) and \(pointer: coarse\)\s*\{([\s\S]*?)\n\}/.exec(css);
     expect(touch?.[1]).toMatch(/\.pb-knob-body::after\s*\{[^}]*var\(--pb-touch-target\)/);

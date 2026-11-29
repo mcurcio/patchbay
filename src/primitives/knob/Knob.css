@@ -45,6 +45,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* With touchScroll (the default) the vertical drag takes its own axis alone: a sideways swipe scrolls the page. */
+.pb-knob-body[data-touch-scroll] {
+  touch-action: pan-x;
+}
+
 .pb-knob-dial {
   --pb-knob-arc: var(--pb-accent);
   position: relative;

@@ -227,6 +227,147 @@ describe("Fader", () => {
     expect(onEnd).toHaveBeenCalledWith(0.5);
   });
 
+  it("steps by the wheel while focused, as the arrows do, and keeps the page from scrolling", async () => {
+    const calls: string[] = [];
+    const { container } = render(
+      <>
+        <Held
+          label="Mix"
+          initial={0.5}
+          decimals={3}
+          onBegin={(v) => calls.push(`begin ${v}`)}
+          onChange={(v) => calls.push(`change ${v}`)}
+          onEnd={(v) => calls.push(`end ${v}`)}
+        />
+        <button type="button">next</button>
+      </>,
+    );
+    const surface = container.querySelector(".pb-fader-surface");
+    if (surface === null) throw new Error("no surface");
+    // Unfocused, the wheel is the page's.
+    expect(fireEvent.wheel(surface, { deltaY: -100 })).toBe(true);
+    expect(calls).toEqual([]);
+    screen.getByRole("slider").focus();
+    expect(fireEvent.wheel(surface, { deltaY: -100 })).toBe(false);
+    expect(fireEvent.wheel(surface, { deltaY: -100 })).toBe(false);
+    // Down is less; Shift is finer, its delta sideways as a browser turns it.
+    fireEvent.wheel(surface, { deltaY: 100 });
+    fireEvent.wheel(surface, { deltaX: -100, shiftKey: true });
+    await userEvent.tab();
+    expect(calls).toEqual(["begin 0.5", "change 0.51", "change 0.52", "change 0.51", "change 0.511", "end 0.511"]);
+  });
+
+  it("adds a touchpad's small deltas up to a step, counts lines and pages, and starts again when it turns", () => {
+    const onChange = vi.fn();
+    const { container } = render(<Held label="Mix" initial={0.5} decimals={3} onChange={onChange} />);
+    const surface = container.querySelector(".pb-fader-surface");
+    if (surface === null) throw new Error("no surface");
+    screen.getByRole("slider").focus();
+    fireEvent.wheel(surface, { deltaY: -40 });
+    fireEvent.wheel(surface, { deltaY: -40 });
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.wheel(surface, { deltaY: -40 });
+    expect(onChange).toHaveBeenLastCalledWith(0.51);
+    // A turn drops what was left the other way: 20 px down is no step yet.
+    fireEvent.wheel(surface, { deltaY: 20 });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    fireEvent.wheel(surface, { deltaY: -3, deltaMode: 1 });
+    expect(onChange).toHaveBeenLastCalledWith(0.52);
+    fireEvent.wheel(surface, { deltaY: 1, deltaMode: 2 });
+    expect(onChange).toHaveBeenLastCalledWith(0.42);
+  });
+
+  it("leaves the wheel to the page while read-only, and with Ctrl or Meta (the zoom)", () => {
+    const onChange = vi.fn();
+    const { container, rerender } = render(<Fader label="Mix" value={0.5} readOnly onChange={onChange} />);
+    const surface = container.querySelector(".pb-fader-surface");
+    if (surface === null) throw new Error("no surface");
+    screen.getByRole("slider").focus();
+    expect(fireEvent.wheel(surface, { deltaY: -100 })).toBe(true);
+    rerender(<Fader label="Mix" value={0.5} onChange={onChange} />);
+    screen.getByRole("slider").focus();
+    expect(fireEvent.wheel(surface, { deltaY: -100, ctrlKey: true })).toBe(true);
+    expect(fireEvent.wheel(surface, { deltaY: -100, metaKey: true })).toBe(true);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("cancels a wheel's gesture on Escape, as the keys'", async () => {
+    const onCancel = vi.fn();
+    const onEnd = vi.fn();
+    const { container } = render(<Held label="Mix" initial={0.5} onCancel={onCancel} onEnd={onEnd} />);
+    const surface = container.querySelector(".pb-fader-surface");
+    if (surface === null) throw new Error("no surface");
+    const slider = screen.getByRole("slider");
+    slider.focus();
+    fireEvent.wheel(surface, { deltaY: -300 });
+    expect(slider).toHaveAttribute("aria-valuetext", "0.53");
+    await userEvent.keyboard("{Escape}");
+    expect(onCancel).toHaveBeenCalledWith(0.5);
+    expect(slider).toHaveAttribute("aria-valuetext", "0.50");
+    slider.blur();
+    expect(onEnd).not.toHaveBeenCalled();
+  });
+
+  it("resets by an Alt-press in the keys' gesture, which Enter or the focus leaving ends", async () => {
+    const calls: string[] = [];
+    const { container } = render(
+      <Held
+        label="Mix"
+        initial={0.8}
+        resetValue={0.25}
+        onBegin={(v) => calls.push(`begin ${v}`)}
+        onChange={(v) => calls.push(`change ${v}`)}
+        onEnd={(v) => calls.push(`end ${v}`)}
+      />,
+    );
+    const surface = container.querySelector(".pb-fader-surface");
+    if (surface === null) throw new Error("no surface");
+    expect(fireEvent.pointerDown(surface, { button: 0, pointerId: 1, altKey: true, clientX: 0 })).toBe(false);
+    expect(screen.getByRole("slider")).toHaveFocus();
+    fireEvent.pointerUp(surface, { pointerId: 1 });
+    expect(calls).toEqual(["begin 0.8", "change 0.25"]);
+    await userEvent.keyboard("{Enter}");
+    expect(calls).toEqual(["begin 0.8", "change 0.25", "end 0.25"]);
+  });
+
+  it("does nothing on an Alt-press without a resetValue", () => {
+    const onBegin = vi.fn();
+    const { container } = render(<Held label="Mix" initial={0.8} onBegin={onBegin} />);
+    const surface = container.querySelector(".pb-fader-surface");
+    if (surface === null) throw new Error("no surface");
+    expect(fireEvent.pointerDown(surface, { button: 0, pointerId: 1, altKey: true })).toBe(true);
+    expect(onBegin).not.toHaveBeenCalled();
+    expect(screen.getByRole("slider")).not.toHaveFocus();
+  });
+
+  it("cancels a press the browser takes over (pointercancel), never committing it", () => {
+    const onCancel = vi.fn();
+    const onEnd = vi.fn();
+    const { container } = render(<Held label="Mix" initial={0.5} onCancel={onCancel} onEnd={onEnd} />);
+    const surface = container.querySelector(".pb-fader-surface");
+    if (surface === null) throw new Error("no surface");
+    fireEvent.pointerDown(surface, { button: 0, pointerId: 1 });
+    fireEvent.pointerCancel(surface, { pointerId: 1 });
+    expect(onCancel).toHaveBeenCalledWith(0.5);
+    screen.getByRole("slider").blur();
+    expect(onEnd).not.toHaveBeenCalled();
+  });
+
+  it("leaves the cross axis's touch to the page by default, and takes every touch without touchScroll", () => {
+    const { container, rerender } = render(<Fader label="Mix" value={0.5} />);
+    const surface = () => container.querySelector(".pb-fader-surface");
+    expect(surface()).toHaveAttribute("data-touch-scroll", "");
+    rerender(<Fader label="Mix" value={0.5} touchScroll={false} />);
+    expect(surface()).not.toHaveAttribute("data-touch-scroll");
+    expect(css).toMatch(/\.pb-fader-surface\s*\{[^}]*touch-action:\s*none/);
+    expect(css).toMatch(
+      /\[data-orientation="horizontal"\] \.pb-fader-surface\[data-touch-scroll\]\s*\{[^}]*touch-action:\s*pan-y/,
+    );
+    expect(css).toMatch(
+      /\[data-orientation="vertical"\] \.pb-fader-surface\[data-touch-scroll\]\s*\{[^}]*touch-action:\s*pan-x/,
+    );
+  });
+
   it("is vertical by orientation, and horizontal for one it does not know", () => {
     const { container, rerender } = render(<Fader label="Mix" value={0.5} orientation="vertical" />);
     expect(container.firstElementChild).toHaveAttribute("data-orientation", "vertical");

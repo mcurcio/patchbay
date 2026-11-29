@@ -180,6 +180,61 @@ export const Touch: Story = {
   },
 };
 
+/** A wheel over the focused knob turns it as the arrows do and keeps the page still; unfocused, it is the page's. */
+export const Wheel: Story = {
+  play: async ({ args, canvas, canvasElement }) => {
+    const slider = canvas.getByRole("slider");
+    const dial = canvasElement.querySelector(".pb-knob-body");
+    if (dial === null) throw new Error("no dial");
+    const wheel = (deltaY: number) =>
+      dial.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY }));
+    await expect(wheel(-100)).toBe(true);
+    slider.focus();
+    await expect(wheel(100)).toBe(false);
+    await waitFor(() => expect(slider).toHaveAttribute("aria-valuetext", "0.49"));
+    slider.blur();
+    await expect(args.onEnd).toHaveBeenLastCalledWith(0.49);
+  },
+};
+
+/** The wheel story under the example harbor brand in dark. */
+export const WheelHarborDark: Story = { ...Wheel, globals: { brand: "harbor", theme: "dark" } };
+
+/** And under the example ember brand in light. */
+export const WheelEmberLight: Story = { ...Wheel, globals: { brand: "ember", theme: "light" } };
+
+/** An Alt-press resets to resetValue, as Delete does; a sideways touch is the page's (pan-x). */
+export const AltResetAndTouch: Story = {
+  args: { value: 0.9, resetValue: 0 },
+  play: async ({ canvas, canvasElement }) => {
+    const slider = canvas.getByRole("slider");
+    const dial = canvasElement.querySelector(".pb-knob-body");
+    if (dial === null) throw new Error("no dial");
+    await expect(getComputedStyle(dial).touchAction).toBe("pan-x");
+    const box = dial.getBoundingClientRect();
+    dial.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        pointerId: 1,
+        isPrimary: true,
+        altKey: true,
+        clientX: box.left + box.width / 2,
+        clientY: box.top + box.height / 2,
+      }),
+    );
+    await waitFor(() => expect(slider).toHaveAttribute("aria-valuetext", "0.00"));
+    await expect(slider).toHaveFocus();
+  },
+};
+
+/** The Alt-press story under the example harbor brand in dark. */
+export const AltResetAndTouchHarborDark: Story = { ...AltResetAndTouch, globals: { brand: "harbor", theme: "dark" } };
+
+/** And under the example ember brand in light. */
+export const AltResetAndTouchEmberLight: Story = { ...AltResetAndTouch, globals: { brand: "ember", theme: "light" } };
+
 /** A row of them, every look. */
 export const All: Story = {
   render: (args) => (

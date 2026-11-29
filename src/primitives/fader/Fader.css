@@ -32,6 +32,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* With touchScroll (the default) the drag takes its own axis alone: a swipe across the track scrolls the page. */
+.pb-fader[data-orientation="horizontal"] .pb-fader-surface[data-touch-scroll] {
+  touch-action: pan-y;
+}
+
+.pb-fader[data-orientation="vertical"] .pb-fader-surface[data-touch-scroll] {
+  touch-action: pan-x;
+}
+
 .pb-fader-track {
   position: relative;
   flex: 1;

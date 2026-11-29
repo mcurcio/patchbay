@@ -228,6 +228,116 @@ export const Touch: Story = {
   },
 };
 
+/** A wheel over the focused fader steps it as the arrows do and keeps the page still; unfocused, it is the page's. */
+export const Wheel: Story = {
+  play: async ({ args, canvas, canvasElement }) => {
+    const slider = canvas.getByRole("slider");
+    const surface = canvasElement.querySelector(".pb-fader-surface");
+    if (surface === null) throw new Error("no surface");
+    const wheel = (deltaY: number) =>
+      surface.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY }));
+    await expect(wheel(-100)).toBe(true);
+    await expect(slider).toHaveAttribute("aria-valuetext", "0.50");
+    slider.focus();
+    await expect(wheel(-100)).toBe(false);
+    await expect(wheel(-100)).toBe(false);
+    await waitFor(() => expect(slider).toHaveAttribute("aria-valuetext", "0.52"));
+    await expect(args.onBegin).toHaveBeenCalledTimes(1);
+    slider.blur();
+    await expect(args.onEnd).toHaveBeenLastCalledWith(0.52);
+  },
+};
+
+/** The wheel story under the example harbor brand in dark. */
+export const WheelHarborDark: Story = { ...Wheel, globals: { brand: "harbor", theme: "dark" } };
+
+/** And under the example ember brand in light. */
+export const WheelEmberLight: Story = { ...Wheel, globals: { brand: "ember", theme: "light" } };
+
+/** An Alt-press resets to resetValue, in a gesture Enter or the focus leaving ends, as Delete's is. */
+export const AltReset: Story = {
+  args: { value: 0.8, resetValue: 0.25 },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const slider = canvas.getByRole("slider");
+    const track = canvasElement.querySelector(".pb-fader-track")?.getBoundingClientRect();
+    const surface = canvasElement.querySelector(".pb-fader-surface");
+    if (track === undefined || surface === null) throw new Error("no track");
+    const at = (type: string) =>
+      surface.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          pointerId: 1,
+          isPrimary: true,
+          altKey: true,
+          clientX: track.left + track.width * 0.9,
+          clientY: track.top + track.height / 2,
+        }),
+      );
+    at("pointerdown");
+    at("pointerup");
+    await waitFor(() => expect(slider).toHaveAttribute("aria-valuetext", "0.25"));
+    await expect(slider).toHaveFocus();
+    await expect(args.onEnd).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onEnd).toHaveBeenLastCalledWith(0.25);
+  },
+};
+
+/** The Alt-press story under the example harbor brand in dark. */
+export const AltResetHarborDark: Story = { ...AltReset, globals: { brand: "harbor", theme: "dark" } };
+
+/** And under the example ember brand in light. */
+export const AltResetEmberLight: Story = { ...AltReset, globals: { brand: "ember", theme: "light" } };
+
+/**
+ * On touch the drag takes its own axis alone: a horizontal fader leaves vertical swipes to the page (pan-y), a
+ * vertical one sideways swipes (pan-x), unless touchScroll is false. A press the browser takes over for its pan is
+ * cancelled, never committed.
+ */
+export const TouchScroll: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: "var(--pb-space-4)", maxWidth: "360px" }}>
+      <Held {...args} label="Across" />
+      <Held {...args} label="Up" orientation="vertical" />
+      <Held {...args} label="Every touch" touchScroll={false} />
+    </div>
+  ),
+  play: async ({ args, canvas, canvasElement }) => {
+    const surfaces = [...canvasElement.querySelectorAll(".pb-fader-surface")];
+    await expect(surfaces.map((surface) => getComputedStyle(surface).touchAction)).toEqual(["pan-y", "pan-x", "none"]);
+    const surface = surfaces[0];
+    const track = canvasElement.querySelector(".pb-fader-track")?.getBoundingClientRect();
+    if (surface === undefined || track === undefined) throw new Error("no track");
+    const at = (type: string) =>
+      surface.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          pointerId: 1,
+          pointerType: "touch",
+          isPrimary: true,
+          clientX: track.left + track.width * 0.9,
+          clientY: track.top + track.height / 2,
+        }),
+      );
+    const slider = canvas.getByRole("slider", { name: "Across" });
+    at("pointerdown");
+    await waitFor(() => expect(slider).toHaveAttribute("aria-valuetext", "0.90"));
+    at("pointercancel");
+    await expect(args.onCancel).toHaveBeenCalledWith(0.5);
+    await waitFor(() => expect(slider).toHaveAttribute("aria-valuetext", "0.50"));
+    await expect(args.onEnd).not.toHaveBeenCalled();
+  },
+};
+
+/** The touch story under the example harbor brand in dark. */
+export const TouchScrollHarborDark: Story = { ...TouchScroll, globals: { brand: "harbor", theme: "dark" } };
+
+/** And under the example ember brand in light. */
+export const TouchScrollEmberLight: Story = { ...TouchScroll, globals: { brand: "ember", theme: "light" } };
+
 /** Every look at once. */
 export const All: Story = {
   render: (args) => (
