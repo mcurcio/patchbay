@@ -133,6 +133,25 @@ through, `ref` included.
   pressed button is outlined in `Highlight` inside its edge, so the choice does not rest on the
   face the system replaced.
 
+**`EntityLink`**: a reference to another thing (a wire's ends, the thing a toast is about, a row in
+a list of uses): a button drawn as a link in a chip, naming the thing, that asks the app to select
+it. `children` (the thing's name, which names the button), `onSelect?()` (called on a press, unless
+an `onClick` prevented it; what selecting means, such as showing the thing on the canvas, is the
+app's), `icon?` (a glyph of the [icon set](icons.md) before the name, hidden from screen readers),
+`font?: "ui" | "code"` (the name's face: code for a name written as code; open, others draw as
+ui), plus native button props (`type` is `"button"` by default; `ref`, `title` and `disabled` pass
+through).
+
+- **Keyboard:** the button's own: it is in the Tab order, and Enter and Space press it.
+- **Inline:** it takes the size and line height of the text around it, so it sits in a sentence,
+  a toast or a `KeyValue` value; a long name wraps inside the chip, never past its column.
+- **Look:** the name in the accent on the sunken surface, edged in the line; hovered, the name is
+  underlined and the edge turns to the accent. The 2 px accent focus ring sits 1 px clear. Disabled
+  (a thing that is gone) is muted and takes no press. Under forced colours it is drawn in
+  `LinkText` (`GrayText` when disabled).
+- **Touch:** its hit area grows to a full 36 px target round the chip while the chip keeps its size
+  in the line ([F38](foundations.md#density-and-touch)).
+
 **`CloseGlyph`**: the close glyph, a cross in the current text colour, hidden from screen readers.
 It is the one look for Close (what the person opened: a dialog, a sheet, the inspector) and Dismiss
 (news that came by itself: a banner, a toast), always as the child of an `IconButton` named by the

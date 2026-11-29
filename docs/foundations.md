@@ -175,11 +175,12 @@ Reduced motion: [ux-rules](ux-rules.md#reduced-motion).
   grows less, and React Flow's `connectionRadius` finishes a near drop
   ([`graph.md`](graph.md#geometry), Touch).
 - **F38. A small mark keeps its size.** Its hit area grows to a full target and its drawing does
-  not: a splitter's bar, a gutter mark ([`components.md`](components.md#layout), Splitter;
-  [`components.md`](components.md#code), CodeEditor).
+  not: a splitter's bar, a gutter mark, a reference chip in a line of text
+  ([`components.md`](components.md#layout), Splitter; [`components.md`](components.md#code), CodeEditor;
+  [`components.md`](components.md#actions), EntityLink).
 - **F39. The component draws its own press.** Pressable things set
   `-webkit-tap-highlight-color: transparent`. **Built:** Button (and so IconButton and ThemeSwitch),
-  ToolGroup, Checkbox, RadioGroup, Splitter, DiffView, Disclosure.
+  ToolGroup, Checkbox, RadioGroup, Splitter, DiffView, Disclosure, EntityLink.
 - **F40. A target can be found without hover.** On touch, an IconButton has its `line-strong` edge
   at rest and a Splitter draws its grip (a short bar) at rest. **Built:** IconButton, Splitter
   ([`components.md`](components.md#actions), IconButton; [`components.md`](components.md#layout),

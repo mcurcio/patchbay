@@ -1,0 +1,89 @@
+/* A reference chip (EntityLink.tsx): the name in the accent on the sunken surface, edged in the line, at the size and
+   line height of the text around it, so it sits in a sentence. Hovered, it is underlined and edged in the accent. */
+.pb-entity-link {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--pb-space-1);
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 var(--pb-space-1);
+  font-family: var(--pb-font-ui);
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--pb-accent);
+  text-align: start;
+  vertical-align: baseline;
+  background: var(--pb-sunken);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-control);
+  cursor: pointer;
+  transition:
+    border-color var(--pb-motion-fast),
+    color var(--pb-motion-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pb-entity-link[data-font="code"] {
+  font-family: var(--pb-font-code);
+}
+
+.pb-entity-link-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pb-entity-link-icon {
+  display: inline-flex;
+  align-self: center;
+}
+
+.pb-entity-link:hover:not(:disabled) {
+  border-color: var(--pb-accent);
+}
+
+.pb-entity-link:hover:not(:disabled) .pb-entity-link-name {
+  text-decoration: underline;
+}
+
+.pb-entity-link:focus-visible {
+  outline: 2px solid var(--pb-accent);
+  outline-offset: 1px;
+}
+
+/* A thing that is gone: muted, not pressable. */
+.pb-entity-link:disabled {
+  color: var(--pb-muted);
+  cursor: default;
+}
+
+/* A finger: the hit area grows to a full target round the chip, which keeps its size in the line
+   (docs/foundations.md#density-and-touch, F38). */
+@media (hover: none) and (pointer: coarse) {
+  .pb-entity-link::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: min(0px, calc((100% - var(--pb-touch-target)) / 2));
+    block-size: var(--pb-touch-target);
+    translate: 0 -50%;
+  }
+}
+
+/* Forced colours: the name and edge in the system's link colour, a gone one in its grey. */
+@media (forced-colors: active) {
+  .pb-entity-link {
+    color: LinkText;
+    border-color: LinkText;
+  }
+
+  .pb-entity-link:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  .pb-entity-link:focus-visible {
+    outline-color: CanvasText;
+  }
+}

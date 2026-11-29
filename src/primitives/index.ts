@@ -6,6 +6,7 @@ export * from "./button-group";
 export * from "./checkbox";
 export * from "./dialog";
 export * from "./disclosure";
+export * from "./entity-link";
 export * from "./fader";
 export * from "./field";
 export * from "./glyph";
