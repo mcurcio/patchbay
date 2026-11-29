@@ -98,4 +98,47 @@ describe("KeyValue", () => {
     expect(plain).toMatch(/\.pb-key-value-row\[data-tone\] dd \{\s*color: var\(--pb-muted\);/);
     expect(plain.indexOf(".pb-key-value-row[data-tone] dd {")).toBeLessThan(plain.indexOf('[data-tone="ok"]'));
   });
+
+  it("adds a row's aside as a second definition after its value, and marks the list", () => {
+    const { container } = render(
+      <KeyValue
+        rows={[
+          { key: "Dropped", value: "12", aside: "+3", tone: "warn" },
+          { key: "Cycles", value: "4096" },
+        ]}
+      />,
+    );
+    expect(container.querySelector("dl")).toHaveAttribute("data-aside");
+    const rows = container.querySelectorAll(".pb-key-value-row");
+    expect([...(rows[0]?.children ?? [])].map((cell) => cell.tagName)).toEqual(["DT", "DD", "DD"]);
+    expect(rows[0]?.children[2]).toHaveClass("pb-key-value-aside");
+    expect(rows[0]?.children[2]).toHaveTextContent(/^\+3$/);
+    expect(rows[1]?.children).toHaveLength(2);
+  });
+
+  it("leaves rows without an aside as they were", () => {
+    const { container } = render(<KeyValue rows={[{ key: "Cycles", value: "4096" }]} />);
+    expect(container.querySelector("dl")).not.toHaveAttribute("data-aside");
+    expect(container.querySelector(".pb-key-value-aside")).toBeNull();
+    expect(container.querySelector("dt")).not.toHaveAttribute("data-font");
+  });
+
+  it("sets a key in the code face", () => {
+    render(<KeyValue rows={[{ key: "odd_name", value: "1", keyFont: "code" }]} />);
+    expect(screen.getByText("odd_name")).toHaveAttribute("data-font", "code");
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).toMatch(
+      /dt\[data-font="code"\] \{\s*font-family: var\(--pb-font-code\);/,
+    );
+  });
+
+  it("places each cell in its column while any row has an aside, and keeps a tone off the aside", () => {
+    const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(plain).toMatch(
+      /\.pb-key-value\[data-aside\] \{\s*grid-template-columns: max-content minmax\(0, 1fr\) max-content;/,
+    );
+    expect(plain).toMatch(/\.pb-key-value\[data-aside\] dt \{\s*grid-column: 1;/);
+    expect(plain).toMatch(
+      /\.pb-key-value \.pb-key-value-row > \.pb-key-value-aside \{\s*grid-column: 3;[^}]*color: var\(--pb-muted\);/,
+    );
+  });
 });

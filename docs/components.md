@@ -221,10 +221,20 @@ and change its label.
 `level?` (h2 to h6, h3 by default).
 
 **`KeyValue`**: facts as a `<dl>`, keys and values side by side. `rows: { key, value, tone?,
-title? }[]` (a row's `tone`, one of `Pill`'s seven, colours its value and adds a dot before it, as
-`Pill`'s, hidden from screen readers; one it does not know draws both in `--pb-muted`; its `title`
-is the key's tooltip; two rows may share a key), `label?` (the list's name when no heading gives
-one). Under forced colours the dot keeps its shape in the system's text colour.
+title?, aside?, keyFont? }[]` (a row's `tone`, one of `Pill`'s seven, colours its value and adds a
+dot before it, as `Pill`'s, hidden from screen readers; one it does not know draws both in
+`--pb-muted`; its `title` is the key's tooltip; two rows may share a key), `label?` (the list's
+name when no heading gives one). Under forced colours the dot keeps its shape in the system's text
+colour.
+
+- **`aside`** is a trailing slot after the value (a recent change beside a running total, a unit, a
+  small action): a second `<dd>` of the key, read after the value. While any row has one the list
+  has a third column at the inline end (`data-aside` on the list), the asides lined up in it in
+  `--pb-muted` (a value's tone does not reach them; content of the app's own, such as a `Badge`,
+  keeps its look), and a row without one leaves its cell empty. A list with no asides is drawn as
+  before.
+- **`keyFont?: "ui" | "code"`** sets the key's face: code for a name written as code, one the app
+  has no words for (open: others draw as ui).
 
 ### Forms
 

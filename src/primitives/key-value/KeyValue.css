@@ -25,6 +25,32 @@
   overflow-wrap: anywhere;
 }
 
+/* A key written as code. */
+.pb-key-value dt[data-font="code"] {
+  font-family: var(--pb-font-code);
+}
+
+/* With an aside on any row, a third column at the end: each key, value and aside placed in its own column, so a row
+   without an aside leaves its third cell empty and the next row starts on a line of its own. */
+.pb-key-value[data-aside] {
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+}
+
+.pb-key-value[data-aside] dt {
+  grid-column: 1;
+}
+
+.pb-key-value[data-aside] dd {
+  grid-column: 2;
+}
+
+/* The aside: muted, at the inline end; a value's tone does not reach it. */
+.pb-key-value .pb-key-value-row > .pb-key-value-aside {
+  grid-column: 3;
+  justify-self: end;
+  color: var(--pb-muted);
+}
+
 /* A toned value's dot, in the value's colour, as Pill's: the tone never rests on colour alone
    (docs/foundations.md#tones, F13). */
 .pb-key-value-dot {
