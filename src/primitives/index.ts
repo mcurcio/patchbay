@@ -29,6 +29,7 @@ export * from "./select";
 export * from "./sheet";
 export * from "./spinner";
 export * from "./splitter";
+export * from "./switch";
 export * from "./text-input";
 export * from "./theme-switch";
 export * from "./tool-group";

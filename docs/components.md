@@ -62,7 +62,7 @@ Common prop names mean the same everywhere:
 | `open`, `onClose` | Shown or not, held by the app; `onClose` asks the app to set `open` to false |
 | `className` | Added to the component's own `pb-` class, never replacing it |
 
-Components built on a native element (`Button`, `TextInput`, `Select`, `Checkbox`, `Field`,
+Components built on a native element (`Button`, `TextInput`, `Select`, `Checkbox`, `Switch`, `Field`,
 `Splitter`, `Toolbar`, `Panel`, `Spinner`, `ThemeSwitch`, and `RadioGroup` to its fieldset) pass
 every other native prop through, `ref` included (React 19's `ref` as a prop).
 
@@ -217,6 +217,27 @@ stack), `hint?`, `error?`.
   none). The radios are picked in the accent, and edged in the error tone while invalid.
 - `disabled` on the group disables every option. On touch each row is at least 36 px tall, with a
   20 px radio and 16 px words.
+
+**`Switch`**: an on/off toggle that acts at once, as a setting does: a `<button role="switch">` whose state is
+`aria-checked`, distinct from a `Checkbox`, which is a choice a form keeps until it is sent (WAI-ARIA's
+switch pattern). `checked` (the app's), `onChange?(checked)` (asks for the other state; it changes
+when the app passes it back), `label?` (the words beside it, a `<label>` for the button, so they
+name it and a press on them turns it; without them, name it by a `Field` or `aria-label`),
+`showState?` (the state's word after the track, `labels.on` or `labels.off`, hidden from screen
+readers, which read `aria-checked`), `labels?` (`on`, `off`; `defaultSwitchLabels`), plus native
+button props (`type` is `"button"` by default; `id` and `aria-*` reach the button, so a `Field`
+wires it; an `onClick` that calls `preventDefault` keeps the state).
+
+- **Keyboard:** the button's own: Space and Enter turn it.
+- **Look:** a 32 by 18 px pill track with a 12 px thumb, at the inline start while off (in
+  `--pb-muted` on `--pb-sunken`) and the inline end while on (in `--pb-on-strong` on the track
+  filled in `--pb-accent`), so the state is the thumb's side as well as the fill, never colour
+  alone; in right-to-left text on is to the left. The thumb slides at `--pb-motion-fast` (at once
+  under reduced motion). Disabled mutes the words and draws the track empty, the thumb still on its
+  side. The focus ring is round the track, 2 px in the accent.
+- **Touch:** at least 36 px tall, with 16 px words. **Forced colours:** the track edged in
+  `CanvasText` and filled in `Highlight` while on, the thumb in `CanvasText` (`HighlightText` while
+  on), `GrayText` when disabled.
 
 ### Range controls
 
