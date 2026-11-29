@@ -179,7 +179,7 @@ Reduced motion: [ux-rules](ux-rules.md#reduced-motion).
   [`components.md`](components.md#code), CodeEditor).
 - **F39. The component draws its own press.** Pressable things set
   `-webkit-tap-highlight-color: transparent`. **Built:** Button (and so IconButton and ThemeSwitch),
-  ToolGroup, Checkbox, RadioGroup, Splitter, DiffView.
+  ToolGroup, Checkbox, RadioGroup, Splitter, DiffView, Disclosure.
 - **F40. A target can be found without hover.** On touch, an IconButton has its `line-strong` edge
   at rest and a Splitter draws its grip (a short bar) at rest. **Built:** IconButton, Splitter
   ([`components.md`](components.md#actions), IconButton; [`components.md`](components.md#layout),

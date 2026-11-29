@@ -57,13 +57,13 @@ Common prop names mean the same everywhere:
 | `size` | `md` (the default) or `sm`, the compact one for dense rows |
 | `label` | The accessible name, or the words a screen reader reads (`Pill`'s and `Checkbox`'s are also shown) |
 | `labels` | The component's own words, a partial object over its English defaults ([rule 8](#rules-every-component-keeps)) |
-| `title` | On `Dialog`, `Sheet`, `Panel` and `NodeBox`, the heading that also names it; elsewhere the native hover tooltip |
+| `title` | On `Dialog`, `Sheet`, `Panel` and `NodeBox`, the heading that also names it, and on `Disclosure` the header button's words; elsewhere the native hover tooltip |
 | `actions` | A slot at the far end of a header, or the foot of a dialog |
 | `open`, `onClose` | Shown or not, held by the app; `onClose` asks the app to set `open` to false |
 | `className` | Added to the component's own `pb-` class, never replacing it |
 
 Components built on a native element (`Button`, `TextInput`, `Select`, `Checkbox`, `Switch`, `Field`,
-`Splitter`, `Toolbar`, `Panel`, `Spinner`, `ThemeSwitch`, and `RadioGroup` to its fieldset) pass
+`Splitter`, `Toolbar`, `Panel`, `Spinner`, `ThemeSwitch`, `Disclosure` to its root `div`, and `RadioGroup` to its fieldset) pass
 every other native prop through, `ref` included (React 19's `ref` as a prop).
 
 ## Icons (`/icons`)
@@ -403,6 +403,25 @@ scrolls on its own. `level?` (h1 to h6, h2 by default) is the title's heading. T
 region (an `aria-label` the app gives wins); with neither title nor actions there is no header. It
 draws no outer border: the layout that places it draws its edges. While the body overflows it is a
 tab stop (with an inset focus ring), so the keyboard can scroll it; a short body adds none.
+
+**`Disclosure`**: a collapsible section, WAI-ARIA's disclosure pattern: a header button that shows
+or hides the body below it (a form's less-used settings, a family of rows). `title` (the button's
+words, which name it), `open?` with `onOpen?(open)` (held by the app: a press asks for the other
+state and nothing changes until the app passes it), `defaultOpen?` (without `open` the section
+holds its own state, closed by default, and still tells `onOpen`), `level?` (h2 to h6: the button
+inside a heading of that level, as an accordion's; left out, the button stands alone), `actions?`
+(a slot at the header's far end, outside the button, so its controls keep their own names: a count,
+a reset), `children` (the body), plus native `div` props on its root.
+
+- **Keyboard:** the button's own: Enter and Space turn it. It says `aria-expanded` and
+  `aria-controls`, naming the body.
+- **The body stays mounted while closed**, hidden (`hidden`), so a draft or a scroll in it is kept;
+  it lines up with the words, past the chevron.
+- **Look:** the icon set's `ChevronRightGlyph` before the words (in 600 weight), pointing to the
+  inline end while closed (left in right-to-left text, mirrored by `:dir(rtl)`) and down while
+  open, turning at `--pb-motion-fast` (at once under reduced motion). The button fills the row,
+  sunken on hover, with the 2 px accent focus ring (`CanvasText` under forced colours). On touch it
+  is at least 36 px tall, with 16 px words.
 
 **`Splitter`**: a pane's resize handle, a WAI-ARIA separator. `orientation: "vertical" |
 "horizontal"` (a vertical bar resizes a width), `value`, `min`, `max` (px), `onChange(px)` (whole
