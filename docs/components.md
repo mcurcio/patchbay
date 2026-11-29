@@ -458,6 +458,9 @@ scrolls on its own. `level?` (h1 to h6, h2 by default) is the title's heading. T
 region (an `aria-label` the app gives wins); with neither title nor actions there is no header. It
 draws no outer border: the layout that places it draws its edges. While the body overflows it is a
 tab stop (with an inset focus ring), so the keyboard can scroll it; a short body adds none.
+`useScrollFocus(ref)` is that rule as a hook, for any box of an app's (or a composite's) that
+scrolls: it makes the box a tab stop exactly while its content overflows, watching its size and its
+content.
 
 **`Disclosure`**: a collapsible section, WAI-ARIA's disclosure pattern: a header button that shows
 or hides the body below it (a form's less-used settings, a family of rows). `title` (the button's
@@ -826,6 +829,38 @@ column 5: error E1: message", so a row reads as the mark's tooltip and the edito
 native `pre` props (`ref` included; name it with `aria-label` where no heading does). CRLF reads as
 LF; lines are kept as written, and a wide one scrolls sideways; the box is a tab stop, so it
 scrolls from the keyboard too. It has no words of its own, so no `labels`.
+
+### Tables
+
+**`DataTable`**: rows and columns as a native `<table>` (a family of settings, a list of things and
+their facts), in a box that scrolls on its own both ways. `caption` (names the table and its box),
+`captionHidden?` (the caption kept for screen readers only, when a heading beside it says it),
+`columns: { key, header, cell?, align? }[]` (in order; `cell(row, index)` draws a column's cell,
+and without one the row's field at `key` is shown when it is a string or a number; `align?: "start"
+| "end" | "center"`, open, others at the start: numbers at the end), `rows` (in the order shown),
+`rowKey(row, index)` (unique, kept across renders), `rowHeader?` (the column whose cells head their
+rows, `<th scope="row">`; the first by default, `null` for none), `muted?(row, index)` (a row that
+is there but not in use, drawn in `--pb-muted`), `size?` (`sm` for dense rows), `labels?` (its
+words, [rule 8](#rules-every-component-keeps): `empty`, "Nothing to show";
+`defaultDataTableLabels`), plus native `div` props on the box (`ref` included; size it with
+`style` or a class, as `maxBlockSize`).
+
+- **Headers:** the columns' headers are `<th scope="col">`, in `--pb-muted` at the small size and
+  600 weight, over the strong line; row headers are at 600 weight.
+- **Sticky:** the header row sticks to the box's top and the first column to its inline start (the
+  right in right-to-left text, by `inset-inline-start`), each on the surface so what scrolls under
+  it is hidden, the corner over both. The cells keep their own edges (`border-collapse: separate`),
+  so a stuck cell keeps its line.
+- **Keyboard:** the box is a `role="region"` named by the caption, and a tab stop while its content
+  overflows (`useScrollFocus`, as `Panel`'s body), so the browser's arrow keys and Page Up and Down
+  scroll it, with an inset 2 px accent focus ring; a table that fits adds no stop. Controls in
+  cells are in the Tab order as anywhere. It is a static table, not a WAI-ARIA grid: there is no
+  cell-by-cell arrow navigation.
+- **Muted** is emphasis, not state: a row's state the person must know is said in its cells' words
+  (a `Badge`, a word), since a muted colour alone says nothing to a screen reader.
+- **No rows** draws one cell across every column with `labels.empty`, muted.
+- It does not sort, filter or page: the app passes the rows in the order and number to show.
+- Under forced colours the edges are the system's text colour, so the stuck parts stay parted.
 
 ### Queued changes
 
