@@ -13,7 +13,7 @@ part is and takes).
 | [`tokens.md`](tokens.md) | The design tokens, the light and dark themes, writing a brand and checking its contrast (`/testing`), the base stylesheet, and the tests that hold them |
 | [`components.md`](components.md) | The rules every component keeps, and each built component, the shell and each hook: what it is for, its props, its keyboard and touch behaviour |
 | [`icons.md`](icons.md) | The icon set (`/icons`): Lucide's icons on the glyph grid, how one draws and is named, and every icon by group |
-| [`graph.md`](graph.md) | The graph layer's built parts (`Meter`, `ReductionMeter`, the node geometry, `NodeBox`, `PortRow`, `useConnectHints`, `connectTargets`, `ConnectStatus`, `EmptyCanvas`, `EmptyCanvasHint`, `GhostNode`, `Wire`, `GhostWire`, `CanvasTools`, `useAddAt`, `useContextAt`, `useFollowFit`): props, how they move, and how they draw |
+| [`graph.md`](graph.md) | The graph layer's built parts (`Meter`, `ReductionMeter`, `Lamp`, the node geometry, `NodeBox`, `PortRow`, `useConnectHints`, `connectTargets`, `ConnectStatus`, `EmptyCanvas`, `EmptyCanvasHint`, `GhostNode`, `Wire`, `GhostWire`, `CanvasTools`, `useAddAt`, `useContextAt`, `useFollowFit`): props, how they move, and how they draw |
 | [`design/`](design/patchbay.md) | Designs for work not built yet (`SchemaForm`, Storybook's screenshots, the overlay helper); when a part is built it moves into the pages above |
 
 A rule the code does not follow yet says so ("Not yet") and names the bead that holds the change.

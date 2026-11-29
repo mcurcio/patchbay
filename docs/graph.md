@@ -10,7 +10,7 @@ while a wire is dragged).
 
 ```ts
 import "@xyflow/react/dist/style.css";
-import { CanvasTools, ConnectHints, ConnectStatus, connectTargets, EmptyCanvas, EmptyCanvasHint, GhostNode, GhostWire, mergeFlowProps, Meter, NodeBox, nodeBoxSize, PortRow, ReductionMeter, useAddAt, useConnectHints, useContextAt, useFollowFit, Wire } from "@mcurcio/patchbay/graph";
+import { CanvasTools, ConnectHints, ConnectStatus, connectTargets, EmptyCanvas, EmptyCanvasHint, GhostNode, GhostWire, Lamp, mergeFlowProps, Meter, NodeBox, nodeBoxSize, PortRow, ReductionMeter, useAddAt, useConnectHints, useContextAt, useFollowFit, Wire } from "@mcurcio/patchbay/graph";
 ```
 
 Importing the layer loads its stylesheet (`dist/graph.css`) and imports `@xyflow/react` (React Flow
@@ -127,6 +127,42 @@ Other native `<div>` props pass through.
 - **Reduced motion.** The reading still moves; nothing animates. **Forced colours:** the bar in
   `Highlight`, the tick in `CanvasText`, the track outlined in `CanvasText` (dashed in `GrayText`
   with no reading).
+- It takes no focus and has no keyboard path of its own: it shows, and does nothing.
+
+## `Lamp`
+
+An on/off light: a disc filled in its tone while on, a hollow ring in `--pb-quiet` while off, and
+an empty dashed `--pb-line-strong` outline with no reading. The three are three shapes, not only
+three colours, and the state is in words in its accessible name and its tooltip, so it never rests
+on colour ([F13](foundations.md#tones)). It is painted through refs and never re-renders through
+React for a reading.
+
+```tsx
+<Lamp subscribe={readings.subscribe} read={() => readings.isOn(id)} label="Open" labels={{ title: openWords }} />
+```
+
+| Prop | What it is |
+|---|---|
+| `subscribe` | `(listener) => unsubscribe`: the listener means a new reading is ready to read |
+| `read` | `() => boolean \| null` (`LampState`): `true` on, `false` off, `null` no reading; anything else is no reading too |
+| `tone?` | `"ok"` (the default) `\| "warn" \| "err" \| "quiet" \| "accent"`, open: what it is lit in while on (`--pb-ok` and the rest). One it does not know is lit in `--pb-muted` |
+| `label?` | What the lamp shows, the app's words ("Open"); without it, `labels.name` |
+| `labels?` | Its words ([rule 8](components.md#rules-every-component-keeps)), English in `defaultLampLabels`: `name`, "Light"; `title`, `(on: boolean \| null) => string`, the state in words, "on", "off" and "no reading", the tooltip; `named`, `(name, state) => string`, the accessible name from the two, "Light: on" |
+| `ref?` | A `MeterHandle`: `reset()` draws no reading, as when the source closes |
+
+Other native `<span>` props pass through.
+
+- **Its name.** It is `role="img"`, its accessible name the state with what it shows ("Open:
+  closed", in an app's words): a lamp is a state, not a number, so the state is read with its
+  name, and an app need not write it again in words beside it. It is not a live region: a change
+  is read when the person reaches the lamp, never announced as it happens.
+- **Painting.** It writes its state, name and tooltip only when the state or its words change, not
+  on every reading, so a source read 30 times a second costs nothing while the state holds.
+- **Size.** An 8 px disc, as wide as it is tall; it sits wherever its slot puts it. In a row's
+  trailing slot ([`MeterRow`](#meterrow), [`PortRow`](#portrow)) that is the slot's end, where a
+  [`Meter`](#meter)'s clip lamp is.
+- **Reduced motion.** Nothing animates: the state changes at once. **Forced colours:** on is a
+  disc filled in `CanvasText`, off a `CanvasText` ring, no reading a dashed `GrayText` ring.
 - It takes no focus and has no keyboard path of its own: it shows, and does nothing.
 
 ## Geometry
