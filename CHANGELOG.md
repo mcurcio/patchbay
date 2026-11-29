@@ -1,3 +1,9 @@
+## [0.14.0](https://github.com/mcurcio/patchbay/compare/v0.13.0...v0.14.0) (2026-11-29)
+
+### Features
+
+* every symbol patchbay draws is from its icon set ([#22](https://github.com/mcurcio/patchbay/issues/22)) ([b18e11b](https://github.com/mcurcio/patchbay/commit/b18e11b34607a027eb2fcd145ae07c3cc1a46014))
+
 ## [0.13.0](https://github.com/mcurcio/patchbay/compare/v0.12.1...v0.13.0) (2026-11-28)
 
 ### Features
