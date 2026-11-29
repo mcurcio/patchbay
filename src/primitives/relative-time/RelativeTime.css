@@ -1,0 +1,6 @@
+/* A relative time (RelativeTime.tsx): the text around it's face and size, its digits of one width so a ticking number
+   does not shift the words after it, kept on one line. */
+.pb-relative-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

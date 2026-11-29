@@ -236,6 +236,32 @@ colour.
 - **`keyFont?: "ui" | "code"`** sets the key's face: code for a name written as code, one the app
   has no words for (open: others draw as ui).
 
+**`RelativeTime`**: a time said from now, "3 minutes ago", "in 5 seconds", or as a duration, "for
+3 minutes" (a state's age, when a thing last happened). `time` (a `Date`, ms since the epoch, or a
+string `Date` parses), `mode?: "ago" | "for"` (`ago` by default; open: others are said as `ago`),
+`now?` (ms since the epoch, for an app that ticks its own clock), `locale?` (a BCP 47 tag; the
+browser's by default), `unitDisplay?: "long" | "short" | "narrow"` (`long` by default: "3 minutes",
+"3 min", "3m"), `labels?`. Native `<time>` props pass through, `ref` included.
+
+- **Drawn** as a native `<time>`: its `datetime` is the time in ISO 8601 and its `title` (unless the
+  app gives one) the absolute time in full, so hovering says when, and the text is the words alone,
+  in the text around it's face and size, on one line, its digits of one width so a ticking number
+  does not shift what follows.
+- **The words** are said in the largest whole unit (seconds under a minute, then minutes, hours and
+  days), truncated toward zero: 90 seconds ago is "1 minute ago". A time that is not a time draws an
+  empty `<time>`.
+- **It follows the clock** on its own: every second while the time is under an hour away, every
+  minute after. The timers are shared: every `RelativeTime` that ticks at the same period listens
+  to one timer, started with the first and stopped with the last, so a list of five hundred runs
+  one or two. Given `now`, none runs and the words follow the app's `now`. The text is not a live
+  region: a screen reader reads it when it reaches it, not each second.
+- **`labels`** (`RelativeTimeLabels`, `defaultRelativeTimeLabels`): `ago(value, unit, options)`
+  (the signed span, negative in the past; `Intl.RelativeTimeFormat` with `numeric: "auto"`, so 0
+  is "now" and -1 day "yesterday"), `since(value, unit, options)` ("for " and
+  `Intl.NumberFormat`'s unit) and `absolute(time, options)` (`Intl.DateTimeFormat`'s medium date
+  and time), each told `{ locale, unitDisplay }`. `relativeTimeParts(ms)` is the unit rule, for an
+  app that says a span elsewhere.
+
 ### Forms
 
 **`Field`**: a labelled control. `label`, `error?`, `hint?`, `layout?: "stacked" | "inline"`

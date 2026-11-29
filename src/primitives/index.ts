@@ -27,6 +27,7 @@ export {
   rangeValueText,
 } from "./range";
 export type { RangeControlProps, RangeCurve, RangeGestureCallbacks, RangeSpec, RangeTaper } from "./range";
+export * from "./relative-time";
 export * from "./section-title";
 export * from "./select";
 export * from "./sheet";
