@@ -161,6 +161,26 @@ describe("EventLog", () => {
     expect(rows()[0]?.querySelector("time")).toHaveTextContent("1 sec. ago");
   });
 
+  it("draws no box of its own without maxBlockSize", () => {
+    const { container } = render(<EventLog entries={entries} now={NOW} />);
+    expect(container.querySelector(".pb-event-scroll")).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("scrolls its rows in a named box of their own with maxBlockSize, the head above it, newest still first", () => {
+    const { container, rerender } = render(<EventLog entries={entries} now={NOW} maxBlockSize={240} live />);
+    const box = screen.getByRole("region", { name: "Events" });
+    expect(box).toHaveClass("pb-event-scroll");
+    expect(box.style.maxBlockSize).toBe("240px");
+    expect(within(box).getByRole("log")).toBeInTheDocument();
+    expect(box.contains(container.querySelector(".pb-event-count"))).toBe(false);
+    expect(rows()[0]).toHaveTextContent("stopped: the input is gone");
+    rerender(<EventLog entries={entries} now={NOW} maxBlockSize="20rem" labels={{ list: "History" }} />);
+    expect(screen.getByRole("region", { name: "History" }).style.maxBlockSize).toBe("20rem");
+    expect(css).toMatch(/\.pb-event-scroll \{[^}]*overflow: auto;/);
+    expect(css).toMatch(/\.pb-event-scroll:focus-visible \{[^}]*outline: 2px solid var\(--pb-accent\)/);
+  });
+
   it("keeps the mark on the first line, the severity word for screen readers, and the rules under forced colours", () => {
     expect(css).toMatch(/\.pb-event-severity \{[^}]*clip-path: inset\(50%\);/);
     expect(css).toMatch(/\.pb-event-mark \{[^}]*height: 1\.4em;/);

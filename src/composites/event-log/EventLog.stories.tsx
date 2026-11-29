@@ -190,6 +190,44 @@ export const FiveHundred: Story = {
   },
 };
 
+/**
+ * With maxBlockSize the rows scroll in a box of their own under the head, which stays in sight: a region named by the
+ * list's word, a tab stop while it overflows (so the keyboard scrolls it), newest first at its top.
+ */
+export const Scrolled: Story = {
+  args: {
+    maxBlockSize: 200,
+    entries: Array.from({ length: 40 }, (_, index) => ({
+      id: String(index),
+      time: NOW - index * 7_000,
+      severity: index % 9 === 0 ? "error" : index % 4 === 0 ? "warning" : "info",
+      subject: `subject ${String(index % 5)}`,
+      message: `Entry number ${String(index)} said what happened.`,
+    })),
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const box = canvas.getByRole("region", { name: "Events" });
+    await expect(box.getBoundingClientRect().height).toBeLessThanOrEqual(200);
+    await expect(box.scrollHeight).toBeGreaterThan(box.clientHeight);
+    await expect(within(box).getAllByRole("listitem")[0]).toHaveTextContent("Entry number 0");
+    const count = canvasElement.querySelector(".pb-event-count");
+    if (count === null) throw new Error("no count");
+    await expect(box.contains(count)).toBe(false);
+    await waitFor(() => expect(box).toHaveAttribute("tabindex", "0"));
+    await userEvent.tab();
+    await expect(box).toHaveFocus();
+    await expect(getComputedStyle(box).outlineStyle).toBe("solid");
+    box.scrollTop = box.scrollHeight;
+    await waitFor(() => expect(box.scrollTop).toBeGreaterThan(0));
+  },
+};
+
+/** The scrolled log under the example harbor brand in dark. */
+export const ScrolledHarborDark: Story = { ...Scrolled, globals: { brand: "harbor", theme: "dark" } };
+
+/** And under the example ember brand in light. */
+export const ScrolledEmberLight: Story = { ...Scrolled, globals: { brand: "ember", theme: "light" } };
+
 /** On touch the rows' words are 16 px, as the filters' are. */
 export const Touch: Story = {
   render: (args) => <Filtered {...args} />,

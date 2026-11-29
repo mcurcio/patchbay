@@ -711,7 +711,8 @@ shows all), `onSeverityChange?(severity)` and `onSubjectChange?(subject)` (given
 filter for each is shown), `filters?` (a slot for the app's own filter controls, before the
 built-in ones), `onSubject?(subject, entry)` (given, each subject is an [`EntityLink`](#actions)
 that calls it), `formatTime?(time)` (draws the time the app's way), `now?` and `locale?` (for the
-default times), `live?`, `labels?`, plus native `div` props.
+default times), `live?`, `maxBlockSize?` (a CSS length, a number in px: the rows' own scroll box,
+below), `labels?`, plus native `div` props.
 
 - **Rows:** newest first by `time`; entries of one time keep the order given, and a time that is
   not a time goes last (`eventLogOrder` is the rule). Each row is its severity's mark (the icon
@@ -734,8 +735,15 @@ default times), `live?`, `labels?`, plus native `div` props.
   busy log read aloud would drown the page.
 - **Many rows:** not virtualised. Rows are memoised and the order and the filters are worked out
   once per change of the entries or the filters, and every default time ticks on the one timer
-  `RelativeTime`'s share, so five hundred rows draw at once and a tick redraws only the times. The
-  scroll box is the app's.
+  `RelativeTime`'s share, so five hundred rows draw at once and a tick redraws only the times.
+- **Scrolling:** without `maxBlockSize` the log grows with its rows and the scroll box is the
+  app's; nothing is added. With it, the rows (and the `live` log round them) sit in a box of their
+  own under the head, at most that block size, that scrolls on its own (`overscroll-behavior:
+  contain`), so the count and the filters stay in sight, the newest row at its top. As
+  `DataTable`'s box, it is a `role="region"` (named by `labels.list`) and a tab stop while its
+  content overflows (`useScrollFocus`), so the browser's arrow keys and Page Up and Down scroll it,
+  with an inset 2 px accent focus ring (`CanvasText` under forced colours); a log that fits adds no
+  stop. The empty and no-match lines stay above it.
 - **Touch:** the rows' words and the filters' are 16 px.
 - **`labels`** (`EventLogLabels`, `defaultEventLogLabels`): `list` ("Events"), `count(shown,
   total)`, `empty`, `noMatch`, `severity(severity)` ("Error", "Warning", "Info", else the word as
