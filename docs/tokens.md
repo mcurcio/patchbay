@@ -39,7 +39,7 @@ and a dark value; the rest are the same in both themes.
 | Density | `--pb-space-1` … `--pb-space-5` (2, 4, 8, 12, 16 px), `--pb-row` (22 px), `--pb-bar` (44 px) | Spacing steps; a compact control's height; the top bar's height |
 | Sizes | `--pb-control` (28 px), `--pb-glyph` (16 px), `--pb-check` (16 px), `--pb-check-touch` (20 px), `--pb-label-column` (130 px), `--pb-touch-target` (36 px), `--pb-touch-target-packed` (40 px), `--pb-text-touch` (16 px) | A control's height at `size="md"` and an icon button's or a tool's side (list rows people press are as tall); the glyph box ([F50](foundations.md#glyphs)), which a text glyph is set at; a tick box's or radio's side, and on touch; `Field`'s inline label column; the least a target is on touch, and the least for targets packed edge to edge (a tool group's, the palette's rows) ([F36](foundations.md#density-and-touch)); a text field's text on touch ([F18](foundations.md#type)) |
 | Node geometry | `--pb-node-width` (240 px), `--pb-node-header` (46 px), `--pb-node-line` (22 px), `--pb-node-callout` (36 px), `--pb-node-row` (22 px), `--pb-node-pad` (8 px), `--pb-node-footer` (28 px), `--pb-node-controls` (68 px), `--pb-node-handle` (10 px), `--pb-node-handle-hit` (20 px, 32 px on touch) | A node box's fixed sizes, equal to the constants `/graph` exports for layout code ([`graph.md`](graph.md#geometry)). A brand may not set them |
-| Type | `--pb-font-ui`, `--pb-font-code`, `--pb-text-sm` (12 px), `--pb-text-md` (13 px), `--pb-code-size` (12 px) | The faces; the two text sizes; the code boxes' size |
+| Type | `--pb-font-ui`, `--pb-font-code`, `--pb-text-sm` (12 px), `--pb-text-md` (13 px), `--pb-text-lg` (16 px), `--pb-code-size` (12 px) | The faces; the three text sizes ([F14](foundations.md#type)); the code boxes' size |
 
 The values live in `tokens.css` alone; a brand overrides them (all but the node geometry), it never
 adds tokens of its own.
@@ -99,7 +99,10 @@ Every rule is under the brand's attribute, in up to three blocks that mirror the
   density, shape) need only the first block.
 - **Not the node geometry.** The `--pb-node-*` tokens are the sizes an app lays its nodes out
   with before they render; a brand that changed one would draw boxes the layout did not make room
-  for, so a brand sets none of them.
+  for, so a brand sets none of them. Its text sizes must still fit them: a node's header
+  (`--pb-node-header`, 46 px) holds the title in `--pb-text-lg` over the subtitle in
+  `--pb-text-sm`, each at a line height of 1.3, so the two sizes together come to at most about
+  35 px.
 - **Few overrides.** A brand may override any other `--pb-` token, but usually touches few: the accent,
   the type (`--pb-font-ui`, `--pb-font-code` and the sizes), the density (the spacing steps,
   `--pb-row`, `--pb-bar`, `--pb-control`), and, in dark, the surfaces, lines and text where its canvas differs. A
@@ -153,7 +156,7 @@ above, the contrast rule through `checkBrandContrast`.
 | Example | Overrides |
 |---|---|
 | `harbor` | The accent, teal: `#0f766e` in light, `#2dd4bf` in dark. In dark, a navy canvas: the surfaces, lines and slate text (`--pb-surface`, `--pb-raised`, `--pb-sunken`, `--pb-line`, `--pb-line-strong`, `--pb-text`, `--pb-muted`), and `--pb-on-strong` as the canvas's colour. A roomier density: `--pb-space-3` to `--pb-space-5` (10, 14, 20 px), `--pb-row` (26 px), `--pb-bar` (48 px). |
-| `ember` | The accent, burnt orange: `#c2410c` in light, `#fb923c` in dark. The type: a humanist UI face where the system has one (`--pb-font-ui`) and text a point larger (`--pb-text-sm` 13 px, `--pb-text-md` 14 px). The base's surfaces stay. |
+| `ember` | The accent, burnt orange: `#c2410c` in light, `#fb923c` in dark. The type: a humanist UI face where the system has one (`--pb-font-ui`) and text a point larger (`--pb-text-sm` 13 px, `--pb-text-md` 14 px, `--pb-text-lg` 17 px). The base's surfaces stay. |
 
 ## The base stylesheet
 
@@ -199,6 +202,8 @@ blanks stylesheets otherwise) and fails:
   of 36 or 40 px inside the touch query; a `font-size` of 16 px; or a `grid-template-columns` with a
   px length;
 - naming the token, when `--pb-touch-target` is under 36 px, `--pb-touch-target-packed` under 40,
-  `--pb-check-touch` under 20 or `--pb-text-touch` under 16, for the base and each example brand.
+  `--pb-check-touch` under 20 or `--pb-text-touch` under 16, for the base and each example brand;
+- naming the brand, when a node's title in `--pb-text-lg` over its subtitle in `--pb-text-sm`, at
+  `NodeBox.css`'s line heights, is taller than `--pb-node-header`, for the base and each example brand.
 
 A failing pair changes the value, not the rule.

@@ -31,7 +31,7 @@ const outputs: PortSpec[] = [
 ];
 
 describe("NodeBox", () => {
-  it("is a group named by its title, the title also the header's tooltip", () => {
+  it("is a group named by its title, the title and subtitle also their own tooltips", () => {
     render(
       <Flow>
         <NodeBox title="Tone 1" subtitle="oscillator" />
@@ -40,6 +40,7 @@ describe("NodeBox", () => {
     expect(screen.getByRole("group", { name: "Tone 1" })).toHaveClass("pb-node-box");
     expect(screen.getByText("Tone 1")).toHaveAttribute("title", "Tone 1");
     expect(screen.getByText("oscillator")).toHaveClass("pb-node-subtitle");
+    expect(screen.getByText("oscillator")).toHaveAttribute("title", "oscillator");
   });
 
   it.each(["ok", "warn", "err", "quiet", "off", "accent", "muted", "sparkly"])("sets the %s tone", (tone) => {
@@ -370,6 +371,11 @@ describe("NodeBox's stylesheet", () => {
     ["pb-node-footer", "height: var(--pb-node-footer)"],
   ])("sizes .%s from the geometry tokens", (name, rule) => {
     expect(plain).toMatch(new RegExp(`\\.${name} \\{[^}]*${rule.replace(/[()]/g, "\\$&")}`));
+  });
+
+  it("sets the title in the large text at 600 and the subtitle in the small text", () => {
+    expect(plain).toMatch(/\.pb-node-title \{[^}]*font-size: var\(--pb-text-lg\);[^}]*font-weight: 600;/);
+    expect(plain).toMatch(/\.pb-node-subtitle \{[^}]*font-size: var\(--pb-text-sm\);/);
   });
 
   it("gives a row of readings the box's width below both columns when side by side, and mutes it when disabled", () => {

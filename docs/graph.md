@@ -224,8 +224,8 @@ const nodeTypes = { source: SourceBox };
 
 | Prop | What it is |
 |---|---|
-| `title` | `ReactNode`, one line, cut with an ellipsis; a string is also the header's tooltip, a convenience: a cut title is written out whole as the inspector's title when the node is selected, the app's ([U47](ux-rules.md#feedback), [F20](foundations.md#type)). It names the box's group |
-| `subtitle?` | `ReactNode`, the second header line in `--pb-muted` (the type) |
+| `title` | `ReactNode`, one line in `--pb-text-lg` at weight 600, cut with an ellipsis; a string is also its tooltip, a convenience: a cut title is written out whole as the inspector's title when the node is selected, the app's ([U47](ux-rules.md#feedback), [F20](foundations.md#type)). It names the box's group |
+| `subtitle?` | `ReactNode`, the second header line in `--pb-text-sm` and `--pb-muted` (the type), cut with an ellipsis; a string is also its tooltip |
 | `tone?` | `"ok" \| "warn" \| "err" \| "quiet" \| "off" \| "accent" \| "muted"`, open: a 4 px stripe down the box's start edge in the tone's token. None, or a tone it does not know, draws it in `--pb-line-strong` |
 | `disabled?` | A dashed border, the stripe hatched (the tone and the surface in stripes), the words in `--pb-muted`. Drawing only: whether its ports still connect is the app's rule |
 | `failed?` | The border in `--pb-err`, the header on `--pb-err-soft` and the line in `--pb-err`; the reason goes in `line`. With `disabled`, both looks |
@@ -567,7 +567,7 @@ request is answered ([U51, U52](ux-rules.md#live-pending-queued-refused)). `data
   line row; the ghost is drawn at that size, its 1 px border inside it, so a layout that sized the
   node sizes the ghost.
 - **Look.** A 1 px dashed border in `--pb-quiet` with the box radius, no surface and no shadow, its
-  words in `--pb-muted` (the title at weight 600, the subtitle and line in `--pb-text-sm`), at 60 %
+  words in `--pb-muted` (the title in `--pb-text-lg` at weight 600, the subtitle and line in `--pb-text-sm`), at 60 %
   opacity, as a pending [`GhostWire`](#ghostwire) is ([F9](foundations.md#tones)). It has no
   handles and no tone: a refused add's reason stays where it was asked (the form), and the ghost
   goes. **Forced colours:** the dashes and the words in `GrayText`.

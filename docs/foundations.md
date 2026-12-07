@@ -84,10 +84,11 @@ The change tones draw an edit that is queued, not true yet (F10):
 
 ## Type
 
-- **F14. Two UI sizes.** `--pb-text-md` for body text and titles; `--pb-text-sm` for secondary
-  text, badges, hints, ports and group headings ([`tokens.md`](tokens.md#the-tokens), Type).
-- **F15. Titles, headings and emphasis.** Panel, Dialog, Sheet, SectionTitle and NodeBox titles are
-  `text-md` at weight 600. Group headings (a palette's, a shortcut sheet's) are `text-sm` at 600 in
+- **F14. Three UI sizes.** `--pb-text-md` for body text and titles; `--pb-text-sm` for secondary
+  text, badges, hints, ports and group headings; `--pb-text-lg` for a node's title alone, so the
+  node's name leads its box over its type, status and ports ([`tokens.md`](tokens.md#the-tokens), Type).
+- **F15. Titles, headings and emphasis.** Panel, Dialog, Sheet and SectionTitle titles are
+  `text-md` at weight 600; NodeBox and GhostNode titles are `text-lg` at 600. Group headings (a palette's, a shortcut sheet's) are `text-sm` at 600 in
   `muted`. Emphasis is 600, never more, the palette's matched letters included
   ([`tokens.md`](tokens.md#the-tests)). **Built:** their stylesheets.
 - **F16. Code face for code.** A value written as code takes `--pb-font-code`: `font="code"` on

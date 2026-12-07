@@ -20,6 +20,7 @@ import {
 import { checkBrandContrast, contrastRatio } from "../testing";
 import tokensCss from "./tokens.css?raw";
 import baseCss from "./base.css?raw";
+import nodeBoxCss from "../graph/node-box/NodeBox.css?raw";
 
 const brandFiles = import.meta.glob<string>("../../examples/brands/*.css", {
   query: "?raw",
@@ -118,6 +119,24 @@ describe("the touch sizes", () => {
       .filter(([, least, value]) => !/^\d+px$/.test(value) || Number.parseFloat(value) < least)
       .map(([name, least, value]) => `${name} is ${value}, under ${least}px`);
     expect(small).toEqual([]);
+  });
+});
+
+// The node header is a fixed height (--pb-node-header, a geometry token no brand sets) and holds the title over the
+// subtitle, each a line of its own text size at its line height in NodeBox.css; a brand's text sizes must leave both
+// lines whole in it (docs/tokens.md#writing-a-brand).
+describe("the node header", () => {
+  const lineHeight = (selector: string) =>
+    Number.parseFloat(findBlock(cssBlocks(nodeBoxCss), null, selector)?.declarations.get("line-height") ?? "NaN");
+  const cases = [{ name: "base", sets: null }, ...brands.map((brand) => ({ name: brand.name, sets: brand }))];
+
+  it.each(cases)("holds the title over the subtitle: $name", ({ sets }) => {
+    const tokens = tokensInForce(base, sets, "light");
+    const px = (name: string) => Number.parseFloat(resolveToken(tokens, tokens.get(name) ?? ""));
+    const lines =
+      px("--pb-text-lg") * lineHeight(".pb-node-title") + px("--pb-text-sm") * lineHeight(".pb-node-subtitle");
+    expect(lines).toBeGreaterThan(0);
+    expect(lines).toBeLessThanOrEqual(px("--pb-node-header"));
   });
 });
 
