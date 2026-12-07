@@ -116,6 +116,7 @@
 }
 
 .pb-node-title {
+  font-size: var(--pb-text-lg);
   font-weight: 600;
   line-height: 1.3;
 }

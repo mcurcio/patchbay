@@ -12,6 +12,7 @@
   --pb-font-ui: "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
   --pb-text-sm: 13px;
   --pb-text-md: 14px;
+  --pb-text-lg: 17px;
 }
 
 /* The system's dark, while no theme is chosen. */

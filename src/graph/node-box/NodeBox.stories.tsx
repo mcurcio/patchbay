@@ -11,7 +11,7 @@ import { underTouch } from "../../test/touch-rules";
 import { Lamp } from "../lamp";
 import { Meter } from "../meter";
 import { ReductionMeter } from "../reduction-meter";
-import { nodeBoxSize } from "./geometry";
+import { NODE_HEADER, nodeBoxSize } from "./geometry";
 import { NodeBox, type NodeBoxProps, type PortSpec } from "./NodeBox";
 
 /** A level that stays put, for a meter in a port's trailing slot. */
@@ -248,6 +248,39 @@ export const MetersSideBySide: Story = {
       await expect(rect.top).toBeGreaterThanOrEqual(lowest);
       await expect(rect.width).toBe(box.offsetWidth);
     }
+  },
+};
+
+/**
+ * Words too long for the box: the title, in the large text over the small subtitle, and a port's label each cut with an
+ * ellipsis and readable whole in its tooltip, the header still its fixed height.
+ */
+export const LongWords: Story = {
+  args: {
+    title: "Main hall ceiling speakers, north side",
+    subtitle: "hall-north · a mixer of eight inputs into two outputs",
+    inputs: [{ id: "in", label: "Line input from the second stage's desk", typeLabel: "in1" }],
+  },
+  play: async ({ canvas }) => {
+    const box = await canvas.findByRole("group", { name: "Main hall ceiling speakers, north side" });
+    const header = box.querySelector<HTMLElement>(".pb-node-header");
+    await expect(header?.offsetHeight).toBe(NODE_HEADER);
+    for (const selector of [".pb-node-title", ".pb-node-subtitle", ".pb-port-label"]) {
+      const words = box.querySelector<HTMLElement>(selector);
+      if (words === null) throw new Error(`no ${selector}`);
+      await expect(words.scrollWidth).toBeGreaterThan(words.clientWidth);
+    }
+    await expect(canvas.getByText("Main hall ceiling speakers, north side")).toHaveAttribute(
+      "title",
+      "Main hall ceiling speakers, north side",
+    );
+    await expect(canvas.getByText("hall-north · a mixer of eight inputs into two outputs")).toHaveAttribute(
+      "title",
+      "hall-north · a mixer of eight inputs into two outputs",
+    );
+    const size = (selector: string) => Number.parseFloat(getComputedStyle(box.querySelector(selector) ?? box).fontSize);
+    await expect(size(".pb-node-title")).toBeGreaterThan(size(".pb-node-subtitle") + 2);
+    await expect(size(".pb-node-title")).toBeGreaterThan(size(".pb-port-row") + 2);
   },
 };
 

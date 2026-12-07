@@ -55,9 +55,12 @@ export type PortSpec = Omit<PortRowProps, "side">;
 export type MeterRowSpec = MeterRowProps;
 
 export type NodeBoxProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "children" | "role"> & {
-  /** The node's name, one line cut with an ellipsis; a string is also the header's tooltip. Names the box's group. */
+  /**
+   * The node's name, one line in `--pb-text-lg` cut with an ellipsis; a string is also its tooltip, so a cut one can
+   * be read whole. Names the box's group.
+   */
   title: ReactNode;
-  /** The second header line, muted: the node's type. */
+  /** The second header line, muted: the node's type. One line cut with an ellipsis; a string is also its tooltip. */
   subtitle?: ReactNode;
   /** The stripe down the box's start edge, in the tone's colour; none, or one it does not know, in `--pb-line-strong`. */
   tone?: NodeBoxTone;
@@ -164,7 +167,11 @@ export function NodeBox({
           <span id={titleId} className="pb-node-title" title={typeof title === "string" ? title : undefined}>
             {title}
           </span>
-          {subtitle !== undefined && <span className="pb-node-subtitle">{subtitle}</span>}
+          {subtitle !== undefined && (
+            <span className="pb-node-subtitle" title={typeof subtitle === "string" ? subtitle : undefined}>
+              {subtitle}
+            </span>
+          )}
         </div>
         {changeWord !== undefined && (
           <Badge tone={change ?? ""} className="pb-node-change">

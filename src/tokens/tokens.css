@@ -111,12 +111,14 @@
   --pb-node-handle: 10px;
   --pb-node-handle-hit: 20px;
 
-  /* Type: the faces, the two text sizes, and the code boxes' size (shared by a textarea, its highlighted copy and a
-     gutter, so their glyphs line up). */
+  /* Type: the faces, the three text sizes (the large one a node box's title, which must fit the header with the
+     subtitle under it), and the code boxes' size (shared by a textarea, its highlighted copy and a gutter, so their
+     glyphs line up). */
   --pb-font-ui: system-ui, sans-serif;
   --pb-font-code: ui-monospace, monospace;
   --pb-text-sm: 12px;
   --pb-text-md: 13px;
+  --pb-text-lg: 16px;
   --pb-code-size: 12px;
 }
 
