@@ -1,3 +1,9 @@
+## [0.17.0](https://github.com/mcurcio/patchbay/compare/v0.16.0...v0.17.0) (2026-12-07)
+
+### Features
+
+* draw a node's title in a larger text size, --pb-text-lg ([d2d9ea8](https://github.com/mcurcio/patchbay/commit/d2d9ea8795a04f407336098cdace76bab23987af))
+
 ## [0.16.0](https://github.com/mcurcio/patchbay/compare/v0.15.0...v0.16.0) (2026-11-29)
 
 ### Features
