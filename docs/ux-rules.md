@@ -151,7 +151,7 @@ cite them. How to read a rule (Built, The app's, Not yet):
   other in a `role="status"` one, when the reader is free. **Built:** Banner, Toaster.
 - **U42. A live region exists before its words,** as a region added with its words is not reliably
   read. **Built:** Toaster, Button's busy region, CommandPalette's status line, StatusWords,
-  DiagnosticList's count,
+  DiagnosticList's count, Transport's note,
   Banner's two hidden regions, and a labelled Spinner, whose region comes a commit before its
   label ([`components.md`](components.md#news-and-state), Banner;
   [`components.md`](components.md#state), Spinner).

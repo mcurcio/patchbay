@@ -1,0 +1,79 @@
+/* A frame strip (FrameStrip.tsx): a sunken track of equal cells from the inline start (the first frame) to the
+   inline end, the axis's two times under it, then the caption. A colour frame is drawn in its own colour (data, set as
+   --pb-frame-color); a number frame in the accent mixed over the track by its level (--pb-frame-level, 0 to 1); a
+   frame with no value leaves the track. With no frames to show, the track is dashed and holds the reason. */
+.pb-frame-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-space-1);
+  min-inline-size: 0;
+  margin: 0;
+  font-family: var(--pb-font-ui);
+  font-size: var(--pb-text-sm);
+  color: var(--pb-text);
+}
+
+.pb-frame-strip-cells {
+  display: flex;
+  box-sizing: border-box;
+  block-size: 14px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--pb-sunken);
+  border: 1px solid var(--pb-line);
+  border-radius: var(--pb-radius-control);
+}
+
+.pb-frame-strip-cell {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.pb-frame-strip-cell[data-kind="color"] {
+  background: var(--pb-frame-color);
+}
+
+.pb-frame-strip-cell[data-kind="level"] {
+  background: color-mix(in srgb, var(--pb-accent) calc(var(--pb-frame-level) * 100%), var(--pb-sunken));
+}
+
+/* Empty or unavailable: the reason in words on a dashed track, which grows to hold it. */
+.pb-frame-strip-cells.pb-frame-strip-reason {
+  align-items: center;
+  block-size: auto;
+  min-block-size: 14px;
+  padding: var(--pb-space-1) var(--pb-space-2);
+  color: var(--pb-muted);
+  border-style: dashed;
+  border-color: var(--pb-line-strong);
+}
+
+.pb-frame-strip-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pb-space-3);
+  color: var(--pb-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-frame-strip-caption {
+  color: var(--pb-muted);
+}
+
+/* Forced colours: a colour frame is the data, so it keeps its own colour; a level is Highlight at its strength over
+   the track; the track is edged in the system's text colour. */
+@media (forced-colors: active) {
+  .pb-frame-strip-cells {
+    border-color: CanvasText;
+  }
+
+  .pb-frame-strip-cell[data-kind="color"] {
+    forced-color-adjust: none;
+  }
+
+  .pb-frame-strip-cell[data-kind="level"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    opacity: var(--pb-frame-level);
+  }
+}
