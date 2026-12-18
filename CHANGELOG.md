@@ -1,3 +1,13 @@
+## [0.18.0](https://github.com/mcurcio/patchbay/compare/v0.17.0...v0.18.0) (2026-12-18)
+
+### Features
+
+* **composites:** Transport and FrameStrip ([23da4b5](https://github.com/mcurcio/patchbay/commit/23da4b5de423f018144b4d9f3f226a7075b8f003))
+
+### Bug Fixes
+
+* **composites:** Transport and FrameStrip review findings ([501113d](https://github.com/mcurcio/patchbay/commit/501113d9bbc6ec56c386464e50198fcd1f7b62d2))
+
 ## [0.17.0](https://github.com/mcurcio/patchbay/compare/v0.16.0...v0.17.0) (2026-12-07)
 
 ### Features
