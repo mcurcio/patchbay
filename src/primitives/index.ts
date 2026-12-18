@@ -20,6 +20,7 @@ export * from "./pill";
 export * from "./radio-group";
 export {
   DB_TAPER_POINTS,
+  decimalPlaces,
   KNOB_DRAG_PX,
   RANGE_WHEEL_STEP_PX,
   rangeRounded,

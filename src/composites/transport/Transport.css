@@ -1,0 +1,75 @@
+/* A transport (Transport.tsx): the joined play, pause and stop buttons, the rate field, the note and the app's actions
+   in one row that wraps in a narrow pane. sm draws the buttons and the rate field at the compact row height, for a
+   dense header; on touch every target keeps its 36 px. */
+.pb-transport {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pb-space-2) var(--pb-space-3);
+  max-inline-size: 100%;
+  font-family: var(--pb-font-ui);
+  font-size: var(--pb-text-sm);
+  color: var(--pb-text);
+}
+
+.pb-transport[data-size="sm"] {
+  gap: var(--pb-space-1) var(--pb-space-2);
+}
+
+/* The rate's field is as narrow as a rate needs ("0.25"), not the stepper's default nine characters. */
+.pb-transport-rate .pb-number-stepper-input.pb-text-input {
+  inline-size: 6ch;
+  min-inline-size: 4ch;
+}
+
+/* sm: the rate field and its steppers at the compact row height, as the sm buttons beside them (until NumberStepper
+   has a size of its own, pb-q4m). */
+.pb-transport[data-size="sm"] .pb-transport-rate .pb-number-stepper-input.pb-text-input {
+  min-height: var(--pb-row);
+  padding-block: 0;
+  font-size: var(--pb-text-sm);
+}
+
+.pb-transport[data-size="sm"] .pb-transport-rate .pb-button.pb-icon-button {
+  width: var(--pb-row);
+  min-width: var(--pb-row);
+  min-height: var(--pb-row);
+  height: var(--pb-row);
+}
+
+.pb-transport-note {
+  min-width: 0;
+  color: var(--pb-muted);
+}
+
+/* No note: the status region stays in the page, so the next note is read, but takes no room in the row. */
+.pb-transport-note:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pb-transport-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pb-space-2);
+}
+
+/* Touch: the sm rate field and steppers keep the 36 px target every control has there. */
+@media (hover: none) and (pointer: coarse) {
+  .pb-transport[data-size="sm"] .pb-transport-rate .pb-number-stepper-input.pb-text-input {
+    min-height: var(--pb-touch-target);
+    font-size: var(--pb-text-touch);
+  }
+
+  .pb-transport[data-size="sm"] .pb-transport-rate .pb-button.pb-icon-button {
+    width: var(--pb-touch-target);
+    min-width: var(--pb-touch-target);
+    height: var(--pb-touch-target);
+  }
+}

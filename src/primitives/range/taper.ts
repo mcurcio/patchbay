@@ -106,6 +106,15 @@ export function roundToPlaces(value: number, decimals: number): number {
   return Object.is(rounded, -0) ? 0 : rounded;
 }
 
+/** The places a number is written with: the digits after its point (`decimalPlaces(0.25)` is 2, of `1e-7` 7). */
+export function decimalPlaces(value: number): number {
+  const text = String(value);
+  const exponent = /e-(\d+)$/.exec(text);
+  if (exponent !== null) return Number(exponent[1]);
+  const point = text.indexOf(".");
+  return point < 0 ? 0 : text.length - point - 1;
+}
+
 /** The places a spec shows: its `decimals`, 2 by default. */
 export function placesOf(spec: Pick<RangeSpec, "decimals">): number {
   return Math.max(0, Math.floor(spec.decimals ?? 2));

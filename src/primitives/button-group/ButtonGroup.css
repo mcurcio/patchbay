@@ -72,12 +72,25 @@
   border-color: var(--pb-line);
 }
 
+/* Pressed and disabled (the choice in force, which the person cannot change here): the accent on the sunken face stays,
+   so the group still shows which one is in force; the edge is the disabled one. Under forced colours the Highlight
+   outline below marks it, disabled or not. */
+.pb-button-group > .pb-button[aria-pressed="true"]:disabled {
+  color: var(--pb-accent);
+  background: var(--pb-sunken);
+}
+
 /* Forced colours: a pressed button is outlined in the system's highlight, as a tool group's is, so the choice does not
-   rest on the face's colour the system replaced. */
+   rest on the face's colour the system replaced; a pressed one that is disabled keeps the outline, its words in the
+   disabled grey. */
 @media (forced-colors: active) {
   .pb-button-group > .pb-button[aria-pressed="true"]:not(:focus-visible) {
     outline: 2px solid Highlight;
     outline-offset: -3px;
+  }
+
+  .pb-button-group > .pb-button[aria-pressed="true"]:disabled {
+    color: GrayText;
   }
 
   .pb-button-group > .pb-button.pb-icon-button {

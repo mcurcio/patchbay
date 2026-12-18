@@ -128,10 +128,11 @@ through, `ref` included.
   group's arrows); Space or Enter picks.
 - **Look:** the button hovered, pressed or focused is lifted over its neighbours, so its edge and
   its 2 px focus ring are whole. An `IconButton` in a group has `Button`'s face and edge at rest,
-  as its neighbours do. Corners and the overlap are logical, so right-to-left text mirrors the
+  as its neighbours do. A pressed button that is disabled keeps the accent on the sunken face (its edge the
+  disabled one), so a choice the person cannot change here still shows. Corners and the overlap are logical, so right-to-left text mirrors the
   group. On touch each button is at least 36 px tall, as every `Button`. Under forced colours a
   pressed button is outlined in `Highlight` inside its edge, so the choice does not rest on the
-  face the system replaced.
+  face the system replaced; disabled, its words are `GrayText` and the outline stays.
 
 **`EntityLink`**: a reference to another thing (a wire's ends, the thing a toast is about, a row in
 a list of uses): a button drawn as a link in a chip, naming the thing, that asks the app to select
@@ -493,7 +494,8 @@ The taper maps the travel (0 at the min end, 1 at the max end) to the value and 
 moves evenly along the curve its value follows. Pure functions, exported beside the controls, which
 an app may use to place its own ticks: `rangeValueAt(spec, travel)`, `rangeTravelOf(spec, value)`,
 `rangeRounded(spec, value)` (rounded half away from zero to the places, clamped), `rangeValueText(spec,
-value, silence)` (the words) and `rangeValueAfterKey(spec, value, key, shift, mirrored?)` (a key's
+value, silence)` (the words), `decimalPlaces(value)` (the places a number is written with, as
+`NumberStepper` counts its step's) and `rangeValueAfterKey(spec, value, key, shift, mirrored?)` (a key's
 step), on a `RangeSpec` (`min`, `max`, `taper?`, `decimals?`, `unit?`, `minIsSilence?`).
 
 | Taper | Maps |
@@ -1036,6 +1038,97 @@ at the head's far end: the app's Check, Save and Discard), `labels?` (its words,
   as a `Button` is. Its paddings and the stripe are logical, so in right-to-left text the Badge is at
   the right and Drop at the left. It does not animate. Under forced colours a refused row's stripe is
   in `CanvasText`.
+
+### Time
+
+Two parts for a timebase an app runs (a clock, a sequence, a recording) and what comes out of it.
+They need no React Flow, so they sit here rather than in `/graph`: an app with no graph can use them,
+and a graph app puts them in a node's slots (`status`, `controls`, `callout`) or its inspector.
+
+**`Transport`**: steers a running timebase: play, pause and stop, joined in a
+[`ButtonGroup`](#actions) of [`IconButton`](#actions)s (`PlayGlyph`, `PauseGlyph`, `StopGlyph`), then
+its rate in a [`NumberStepper`](#numberstepper), then a short note and the app's actions. The state
+and the rate are the app's ([rule 5](#rules-every-component-keeps)): a press or a step asks, through
+its callback, and nothing changes until the app passes the new value.
+
+```tsx
+<Transport state={clock.state} rate={clock.rate} label="Clock"
+  onPlay={clock.run} onPause={clock.pause} onStop={clock.stop} onRateChange={clock.setRate} />
+```
+
+#### Transport props
+
+| Prop | What it is |
+|---|---|
+| `state` | `"running" \| "paused" \| "stopped"`, open: the button of that state is drawn pressed (`aria-pressed`); one it does not know presses none. Set as `data-state` on the root |
+| `rate?` | The rate, 1 (the normal speed) by default |
+| `onPlay?`, `onPause?`, `onStop?` | Ask to run, pause, stop. A button drawn without its callback is disabled, so it never looks as if it acts. A press on the button already pressed asks nothing, as a segmented `ButtonGroup`'s |
+| `onRateChange?(rate)` | Asks for a new rate: each step and each typed value sent (Enter or the focus leaving), rounded and held to the range, and, when Escape cancels a step, the rate it began at if the app has moved off it (a step or a draft the app never took asks nothing). Without it the rate is read-only (focusable and read, its steppers disabled) |
+| `controls?` | `("play" \| "pause" \| "stop" \| "rate")[]`, the controls drawn, always in that order; every one by default (`transportControls`). One left out is not drawn at all; with no button left there is no button group |
+| `rateMin?`, `rateMax?`, `rateStep?`, `rateDecimals?` | The rate's range and step: 0, none, 0.1 by default ([`NumberStepper`](#numberstepper)'s `min`, `max`, `step`, `decimals`). The places are by default the step's or the rate's, whichever has more, at most three, so a rate finer than its step (1.25 by steps of 0.1) is shown as it is |
+| `note?` | A short note after the controls (how the rate was set: "Set by hand · saved value 2"), in `--pb-muted` |
+| `actions?` | A slot at the end: the app's buttons that act on the note (a `Button` "Keep") |
+| `size?` | `md` (the default) or `sm`, the compact one: the buttons at `--pb-row` and the rate field and its steppers with them, for a node's header or a dense toolbar |
+| `label?` | The group's accessible name, what it steers ("Clock"), winning over `labels.name` |
+| `labels?` | Its words ([rule 8](#rules-every-component-keeps)), English in `defaultTransportLabels` (`TransportLabels`): `name` ("Transport"), `buttons` (the joined buttons' name, read inside the group's: "Playback"), `play`, `pause`, `stop` (the buttons' names and tooltips), `rate` (the field's name, "Rate"), `rateUnit` ("×", after the value and read with it), `slower` and `faster` (the steppers' names) |
+
+Other native `div` props pass through to the root, `ref` included, but a div's media-event handlers
+`onPlay`, `onPause` and `onRateChange`, whose names the transport's callbacks take.
+
+- **Keyboard:** the root is a `role="group"` named by `label`. The buttons are one tab stop (the
+  `ButtonGroup`'s toolbar, named `labels.buttons`, so the group's name is not read twice), the pressed one holding it; the arrows, Home and End move
+  between them, and Space or Enter presses. The rate field is the next tab stop, with the
+  spinbutton's keys ([`NumberStepper`](#numberstepper)); its steppers are pressed, not tabbed to.
+- **The note** is a `role="status"` region, there from the start and taking no room while empty, so
+  a note that comes or changes is read when the screen reader is free ([U42](ux-rules.md#feedback)).
+- **Turning controls off:** an app that does not let the person pause or stop passes no `onPause` or
+  `onStop` (the buttons are drawn, disabled), or leaves them out of `controls` (not drawn). The
+  rate's field is sized for a rate (six characters), so a full transport fits a toolbar; in a node's
+  header the app leaves the rate out (three joined `sm` buttons are 64 px).
+- **Look and touch:** the buttons have `ButtonGroup`'s joined face; a pressed one is in the accent on
+  the sunken face, disabled or not, so a transport with no callbacks still shows its state; a disabled one that is
+  not pressed is muted. The row wraps in a narrow pane. On touch every button and
+  the rate field are 36 px whatever the size. It does not animate beyond its controls' hover colour.
+
+**`FrameStrip`**: one output's values over a span of time, as a strip of equal cells along a time
+axis, one cell a frame, the first at the inline start; under it the axis's two times, then an optional
+caption. A frame is a colour, a number or no value.
+
+```tsx
+<FrameStrip label="Output 1" frames={frames} start={0} end={4.8} caption="The last 48 frames" />
+```
+
+#### FrameStrip props
+
+| Prop | What it is |
+|---|---|
+| `frames` | `(string \| number \| null)[]`, oldest first, evenly spaced from `start` to `end`. A string is a CSS colour, the app's data (not a token), drawn as itself; a number is drawn in `--pb-accent` mixed over the track by its level between `min` and `max`; `null`, a number that is not finite, or a blank string is no value, the track alone |
+| `start`, `end` | The times the first frame begins and the last ends at, in the app's unit |
+| `min?`, `max?` | The levels a number frame is empty and full at: 0 and 1 by default; a number outside is clamped (`frameStripLevel(value, min, max)` is the rule) |
+| `caption?` | Shown under the axis (a `figcaption`): what the strip shows |
+| `reason?` | Why there are no frames to show; given, the strip is unavailable and shows it in place of its frames |
+| `label?` | The figure's accessible name, what it shows ("Output 1"), winning over `labels.name` |
+| `labels?` | Its words ([rule 8](#rules-every-component-keeps)), English in `defaultFrameStripLabels` (`FrameStripLabels`): `name` ("Frames"); `time(time)`, a time on the axis and in a tooltip (the number, at most three decimals; an app with a unit writes its own, adding " s"); `value(value)`, a number frame's value (at most two decimals); `noValue` ("no value"); `frame(time, value)`, a cell's tooltip ("0.5: 0.42"); `summary(count, start, end)`, what the cells are read as ("48 frames from 0 to 4.8"); `empty` ("No frames") |
+
+Other native `figure` props pass through to the root, `ref` included.
+
+- **What is read:** the root is a `<figure>` named by `label`; the cells are one `role="img"` read as
+  `labels.summary`, and the axis is hidden from screen readers, as the summary says its ends. Each
+  frame's time and value are its cell's tooltip, a convenience: a value the person needs read is the
+  app's to write elsewhere ([U47](ux-rules.md#feedback)). The root's `data-status` is `frames`,
+  `empty` or `unavailable`.
+- **Empty and unavailable:** with no frames the strip says `labels.empty`, and with a `reason` it says
+  the reason, in `--pb-muted` on a dashed `--pb-line-strong` track, in words a screen reader reads
+  ([U47](ux-rules.md#feedback)); the axis still says the span.
+- **Size and direction:** it fills its container's width; the track is 14 px high and its cells share
+  it equally, with no gap, so adjacent frames of one value read as one run. The axis's times are in
+  tabular digits. In right-to-left text the first frame is at the right.
+- It takes no focus and does nothing. Its frames come as props, so it re-renders for a new set: an
+  app that adds frames many times a second passes a window of them at the rate it draws, not each
+  frame ([rule 6](#rules-every-component-keeps)).
+- **Forced colours:** a colour frame keeps its own colour (`forced-color-adjust: none`, the colour is
+  the data); a number frame is `CanvasText` at its level's opacity (`Highlight` is the selection's,
+  [U74](ux-rules.md#forced-colours)); the track is edged in `CanvasText`. Nothing animates.
 
 ## Shell (`/shell`)
 
