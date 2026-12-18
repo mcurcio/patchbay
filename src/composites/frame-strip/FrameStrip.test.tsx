@@ -111,6 +111,9 @@ describe("FrameStrip", () => {
 
   it("keeps a colour frame's own colour under forced colours, and animates nothing", () => {
     expect(plain).toMatch(/forced-colors: active[\s\S]*\[data-kind="color"\] \{\s*forced-color-adjust: none;/);
+    // A level is an ordinary mark, CanvasText at its strength; Highlight is the selection's (U74).
+    expect(plain).toMatch(/\[data-kind="level"\] \{[^}]*background: CanvasText;[^}]*opacity: var\(--pb-frame-level\);/);
+    expect(plain).not.toMatch(/Highlight/);
     expect(plain).not.toMatch(/animation|transition/);
   });
 });

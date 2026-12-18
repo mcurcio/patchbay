@@ -6,7 +6,7 @@ import { type ChangeEvent, type CSSProperties, type KeyboardEvent, type ReactNod
 import { AddGlyph, RemoveGlyph } from "../../icons";
 import type { FieldControlProps } from "../field";
 import { IconButton } from "../icon-button";
-import { type RangeGestureCallbacks, roundToPlaces, useRangeGesture } from "../range";
+import { decimalPlaces, type RangeGestureCallbacks, roundToPlaces, useRangeGesture } from "../range";
 import { TextInput } from "../text-input";
 import "./NumberStepper.css";
 
@@ -49,15 +49,6 @@ export type NumberStepperProps = RangeGestureCallbacks &
     style?: CSSProperties;
   };
 
-/** The places a number is written with: the digits after its point. */
-function placesIn(step: number): number {
-  const text = String(step);
-  const exponent = /e-(\d+)$/.exec(text);
-  if (exponent !== null) return Number(exponent[1]);
-  const point = text.indexOf(".");
-  return point < 0 ? 0 : text.length - point - 1;
-}
-
 /** What the person typed as a number: a point or a comma before the decimals; undefined when it is none. */
 function parse(text: string): number | undefined {
   const trimmed = text.trim().replace(",", ".");
@@ -90,7 +81,7 @@ export function NumberStepper({
   onCancel,
 }: NumberStepperProps) {
   const words = { ...defaultNumberStepperLabels, ...labels };
-  const places = Math.max(0, Math.floor(decimals ?? placesIn(step)));
+  const places = Math.max(0, Math.floor(decimals ?? decimalPlaces(step)));
   const interactive = !disabled && !readOnly;
   const gesture = useRangeGesture(value, interactive, { onBegin, onChange, onEnd, onCancel });
   const [draft, setDraft] = useState<string | undefined>(undefined);

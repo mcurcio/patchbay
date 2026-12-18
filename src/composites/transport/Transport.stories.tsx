@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
+import { tokenColor } from "../../test/token-color";
 import { Button } from "../../primitives/button";
 import { Transport, type TransportProps, type TransportState } from "./Transport";
 
@@ -108,6 +109,21 @@ export const WithoutCallbacks: Story = {
   },
 };
 
+/** Read-only: stopped, with no callbacks at all (an app that shows a timebase it does not let the person steer). Every
+ * control is disabled, and the stop button still shows the state: the accent on the sunken face. */
+export const ReadOnly: Story = {
+  args: { state: "stopped", onPlay: undefined, onPause: undefined, onStop: undefined, onRateChange: undefined },
+  play: async ({ canvas, canvasElement }) => {
+    const stop = canvas.getByRole("button", { name: "Stop", pressed: true });
+    await expect(stop).toBeDisabled();
+    await expect(getComputedStyle(stop).backgroundColor).toBe(tokenColor(canvasElement, "sunken"));
+    await expect(getComputedStyle(stop).color).toBe(tokenColor(canvasElement, "accent"));
+    const play = canvas.getByRole("button", { name: "Play" });
+    await expect(play).toBeDisabled();
+    await expect(getComputedStyle(play).backgroundColor).toBe(tokenColor(canvasElement, "raised"));
+  },
+};
+
 /** Controls turned off: only play and the rate are drawn. */
 export const SomeControls: Story = {
   args: { state: "running", controls: ["play", "rate"] },
@@ -172,6 +188,7 @@ export const Labels: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("group", { name: "Clock" })).toBeInTheDocument();
+    await expect(canvas.getByRole("toolbar", { name: "Playback" })).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Abspielen" })).toBeInTheDocument();
   },
 };

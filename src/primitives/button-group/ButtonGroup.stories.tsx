@@ -114,6 +114,24 @@ export const SmallWithDisabled: Story = {
   },
 };
 
+/** Every option disabled, as when the app shows a choice the person cannot change here: the pressed one keeps the accent
+ * on the sunken face, so the choice in force still shows. */
+export const PressedAndDisabled: Story = {
+  args: {
+    label: "View",
+    options: views.map((view) => ({ ...view, disabled: true })),
+    value: "grid",
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const grid = canvas.getByRole("button", { name: "Grid", pressed: true });
+    await expect(grid).toBeDisabled();
+    await expect(getComputedStyle(grid).backgroundColor).toBe(tokenColor(canvasElement, "sunken"));
+    await expect(getComputedStyle(grid).color).toBe(tokenColor(canvasElement, "accent"));
+    const list = canvas.getByRole("button", { name: "List" });
+    await expect(getComputedStyle(list).backgroundColor).toBe(tokenColor(canvasElement, "raised"));
+  },
+};
+
 /** Glyph options, each named by its `name`. */
 export const Glyphs: Story = {
   args: {

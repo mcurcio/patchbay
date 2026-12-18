@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DB_TAPER_POINTS,
+  decimalPlaces,
   rangeRounded,
   rangeTravelOf,
   rangeValueAfterKey,
@@ -79,6 +80,13 @@ describe("the words", () => {
     expect(roundToPlaces(-2.345, 2)).toBe(-2.35);
     expect(Object.is(roundToPlaces(-0.001, 2), 0)).toBe(true);
     expect(rangeRounded(linear, 12.3456)).toBe(10);
+  });
+
+  it("counts the places a number is written with", () => {
+    expect(decimalPlaces(1)).toBe(0);
+    expect(decimalPlaces(0.1)).toBe(1);
+    expect(decimalPlaces(1.25)).toBe(2);
+    expect(decimalPlaces(1e-7)).toBe(7);
   });
 
   it("writes the value at its places with its unit, and silence at a silent min", () => {

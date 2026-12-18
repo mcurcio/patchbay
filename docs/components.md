@@ -128,10 +128,11 @@ through, `ref` included.
   group's arrows); Space or Enter picks.
 - **Look:** the button hovered, pressed or focused is lifted over its neighbours, so its edge and
   its 2 px focus ring are whole. An `IconButton` in a group has `Button`'s face and edge at rest,
-  as its neighbours do. Corners and the overlap are logical, so right-to-left text mirrors the
+  as its neighbours do. A pressed button that is disabled keeps the accent on the sunken face (its edge the
+  disabled one), so a choice the person cannot change here still shows. Corners and the overlap are logical, so right-to-left text mirrors the
   group. On touch each button is at least 36 px tall, as every `Button`. Under forced colours a
   pressed button is outlined in `Highlight` inside its edge, so the choice does not rest on the
-  face the system replaced.
+  face the system replaced; disabled, its words are `GrayText` and the outline stays.
 
 **`EntityLink`**: a reference to another thing (a wire's ends, the thing a toast is about, a row in
 a list of uses): a button drawn as a link in a chip, naming the thing, that asks the app to select
@@ -493,7 +494,8 @@ The taper maps the travel (0 at the min end, 1 at the max end) to the value and 
 moves evenly along the curve its value follows. Pure functions, exported beside the controls, which
 an app may use to place its own ticks: `rangeValueAt(spec, travel)`, `rangeTravelOf(spec, value)`,
 `rangeRounded(spec, value)` (rounded half away from zero to the places, clamped), `rangeValueText(spec,
-value, silence)` (the words) and `rangeValueAfterKey(spec, value, key, shift, mirrored?)` (a key's
+value, silence)` (the words), `decimalPlaces(value)` (the places a number is written with, as
+`NumberStepper` counts its step's) and `rangeValueAfterKey(spec, value, key, shift, mirrored?)` (a key's
 step), on a `RangeSpec` (`min`, `max`, `taper?`, `decimals?`, `unit?`, `minIsSilence?`).
 
 | Taper | Maps |
@@ -1054,29 +1056,27 @@ its callback, and nothing changes until the app passes the new value.
   onPlay={clock.run} onPause={clock.pause} onStop={clock.stop} onRateChange={clock.setRate} />
 ```
 
-#### Proposed props
-
-The names below are as built and open to the owner's review before the release.
+#### Transport props
 
 | Prop | What it is |
 |---|---|
 | `state` | `"running" \| "paused" \| "stopped"`, open: the button of that state is drawn pressed (`aria-pressed`); one it does not know presses none. Set as `data-state` on the root |
 | `rate?` | The rate, 1 (the normal speed) by default |
 | `onPlay?`, `onPause?`, `onStop?` | Ask to run, pause, stop. A button drawn without its callback is disabled, so it never looks as if it acts. A press on the button already pressed asks nothing, as a segmented `ButtonGroup`'s |
-| `onRateChange?(rate)` | Asks for a new rate: each step and each typed value sent (Enter or the focus leaving), rounded and held to the range, and the rate a step began at when Escape cancels it. Without it the rate is read-only (focusable and read, its steppers disabled) |
+| `onRateChange?(rate)` | Asks for a new rate: each step and each typed value sent (Enter or the focus leaving), rounded and held to the range, and, when Escape cancels a step, the rate it began at if the app has moved off it (a step or a draft the app never took asks nothing). Without it the rate is read-only (focusable and read, its steppers disabled) |
 | `controls?` | `("play" \| "pause" \| "stop" \| "rate")[]`, the controls drawn, always in that order; every one by default (`transportControls`). One left out is not drawn at all; with no button left there is no button group |
-| `rateMin?`, `rateMax?`, `rateStep?`, `rateDecimals?` | The rate's range and step: 0, none, 0.1, and the step's places by default ([`NumberStepper`](#numberstepper)'s `min`, `max`, `step`, `decimals`) |
+| `rateMin?`, `rateMax?`, `rateStep?`, `rateDecimals?` | The rate's range and step: 0, none, 0.1 by default ([`NumberStepper`](#numberstepper)'s `min`, `max`, `step`, `decimals`). The places are by default the step's or the rate's, whichever has more, at most three, so a rate finer than its step (1.25 by steps of 0.1) is shown as it is |
 | `note?` | A short note after the controls (how the rate was set: "Set by hand · saved value 2"), in `--pb-muted` |
 | `actions?` | A slot at the end: the app's buttons that act on the note (a `Button` "Keep") |
 | `size?` | `md` (the default) or `sm`, the compact one: the buttons at `--pb-row` and the rate field and its steppers with them, for a node's header or a dense toolbar |
 | `label?` | The group's accessible name, what it steers ("Clock"), winning over `labels.name` |
-| `labels?` | Its words ([rule 8](#rules-every-component-keeps)), English in `defaultTransportLabels` (`TransportLabels`): `name` ("Transport"), `play`, `pause`, `stop` (the buttons' names and tooltips), `rate` (the field's name, "Rate"), `rateUnit` ("×", after the value and read with it), `slower` and `faster` (the steppers' names) |
+| `labels?` | Its words ([rule 8](#rules-every-component-keeps)), English in `defaultTransportLabels` (`TransportLabels`): `name` ("Transport"), `buttons` (the joined buttons' name, read inside the group's: "Playback"), `play`, `pause`, `stop` (the buttons' names and tooltips), `rate` (the field's name, "Rate"), `rateUnit` ("×", after the value and read with it), `slower` and `faster` (the steppers' names) |
 
 Other native `div` props pass through to the root, `ref` included, but a div's media-event handlers
 `onPlay`, `onPause` and `onRateChange`, whose names the transport's callbacks take.
 
 - **Keyboard:** the root is a `role="group"` named by `label`. The buttons are one tab stop (the
-  `ButtonGroup`'s toolbar, named the same), the pressed one holding it; the arrows, Home and End move
+  `ButtonGroup`'s toolbar, named `labels.buttons`, so the group's name is not read twice), the pressed one holding it; the arrows, Home and End move
   between them, and Space or Enter presses. The rate field is the next tab stop, with the
   spinbutton's keys ([`NumberStepper`](#numberstepper)); its steppers are pressed, not tabbed to.
 - **The note** is a `role="status"` region, there from the start and taking no room while empty, so
@@ -1086,7 +1086,8 @@ Other native `div` props pass through to the root, `ref` included, but a div's m
   rate's field is sized for a rate (six characters), so a full transport fits a toolbar; in a node's
   header the app leaves the rate out (three joined `sm` buttons are 64 px).
 - **Look and touch:** the buttons have `ButtonGroup`'s joined face; a pressed one is in the accent on
-  the sunken face, a disabled one muted. The row wraps in a narrow pane. On touch every button and
+  the sunken face, disabled or not, so a transport with no callbacks still shows its state; a disabled one that is
+  not pressed is muted. The row wraps in a narrow pane. On touch every button and
   the rate field are 36 px whatever the size. It does not animate beyond its controls' hover colour.
 
 **`FrameStrip`**: one output's values over a span of time, as a strip of equal cells along a time
@@ -1097,9 +1098,7 @@ caption. A frame is a colour, a number or no value.
 <FrameStrip label="Output 1" frames={frames} start={0} end={4.8} caption="The last 48 frames" />
 ```
 
-#### Proposed props
-
-The names below are as built and open to the owner's review before the release.
+#### FrameStrip props
 
 | Prop | What it is |
 |---|---|
@@ -1128,8 +1127,8 @@ Other native `figure` props pass through to the root, `ref` included.
   app that adds frames many times a second passes a window of them at the rate it draws, not each
   frame ([rule 6](#rules-every-component-keeps)).
 - **Forced colours:** a colour frame keeps its own colour (`forced-color-adjust: none`, the colour is
-  the data); a number frame is `Highlight` at its level's opacity; the track is edged in
-  `CanvasText`. Nothing animates.
+  the data); a number frame is `CanvasText` at its level's opacity (`Highlight` is the selection's,
+  [U74](ux-rules.md#forced-colours)); the track is edged in `CanvasText`. Nothing animates.
 
 ## Shell (`/shell`)
 

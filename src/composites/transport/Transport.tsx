@@ -5,7 +5,7 @@
 // without its callback is disabled (the rate, read-only), so it never looks as if it acts.
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { PauseGlyph, PlayGlyph, StopGlyph } from "../../icons";
-import { type ButtonSize, ButtonGroup, IconButton, NumberStepper } from "../../primitives";
+import { type ButtonSize, ButtonGroup, decimalPlaces, IconButton, NumberStepper } from "../../primitives";
 import "./Transport.css";
 
 /** The timebase's state, the app's: running, paused or stopped; any other string presses no button. */
@@ -21,6 +21,8 @@ export const transportControls: readonly TransportControl[] = ["play", "pause", 
 export interface TransportLabels {
   /** The group's name, when no `label` is given: "Transport". */
   name: string;
+  /** The joined buttons' name, read inside the group's: "Playback". */
+  buttons: string;
   /** The play button's name and tooltip: "Play". */
   play: string;
   /** The pause button's name and tooltip: "Pause". */
@@ -39,6 +41,7 @@ export interface TransportLabels {
 
 export const defaultTransportLabels: TransportLabels = {
   name: "Transport",
+  buttons: "Playback",
   play: "Play",
   pause: "Pause",
   stop: "Stop",
@@ -63,8 +66,8 @@ export type TransportProps = Omit<
   onPause?: () => void;
   /** Asks to stop. Without it the stop button is disabled. */
   onStop?: () => void;
-  /** Asks for a new rate: each step or typed value, and the rate a step began at when Escape cancels it. Without it
-   * the rate is read-only. */
+  /** Asks for a new rate: each step or typed value, and, when Escape cancels a step, the rate it began at if that is
+   * not the rate now. Without it the rate is read-only. */
   onRateChange?: (rate: number) => void;
   /** The controls drawn, always in the order play, pause, stop, rate; every one by default. */
   controls?: readonly TransportControl[];
@@ -74,7 +77,8 @@ export type TransportProps = Omit<
   rateMax?: number;
   /** What a rate step adds or takes away: 0.1 by default. */
   rateStep?: number;
-  /** The places the rate is rounded to and shown at: by default the step's. */
+  /** The places the rate is rounded to and shown at: by default the step's or the rate's, whichever has more, at most
+   * three. */
   rateDecimals?: number;
   /** A short note after the controls (how the rate was set), read politely when it changes. */
   note?: ReactNode;
@@ -87,6 +91,9 @@ export type TransportProps = Omit<
   /** Words to replace; the rest keep their defaults. */
   labels?: Partial<TransportLabels>;
 };
+
+/** The most places a rate is shown at by default. */
+const maxRatePlaces = 3;
 
 export function Transport({
   state,
@@ -111,6 +118,8 @@ export function Transport({
   const words = { ...defaultTransportLabels, ...labels };
   const name = label ?? words.name;
   const shown = new Set(controls);
+  // A rate finer than its step (1.25 by steps of 0.1) is shown as it is, not rounded to the step.
+  const places = rateDecimals ?? Math.min(Math.max(decimalPlaces(rateStep), decimalPlaces(rate)), maxRatePlaces);
   // A press on the button of the state already in force asks nothing, as a segmented ButtonGroup's pressed option.
   const button = (control: "play" | "pause" | "stop", pressedIn: TransportState, ask: (() => void) | undefined) => {
     if (!shown.has(control)) return null;
@@ -149,7 +158,7 @@ export function Transport({
       data-state={state}
     >
       {anyButton && (
-        <ButtonGroup className="pb-transport-buttons" label={name}>
+        <ButtonGroup className="pb-transport-buttons" label={words.buttons}>
           {buttons}
         </ButtonGroup>
       )}
@@ -160,13 +169,20 @@ export function Transport({
           min={rateMin}
           max={rateMax}
           step={rateStep}
-          decimals={rateDecimals}
+          decimals={places}
           unit={words.rateUnit}
           label={words.rate}
           labels={{ decrease: words.slower, increase: words.faster }}
           readOnly={onRateChange === undefined}
           onChange={onRateChange}
-          onCancel={onRateChange}
+          onCancel={
+            onRateChange === undefined
+              ? undefined
+              : (start) => {
+                  // Escape asks for the rate the step began at only when the app has moved off it.
+                  if (start !== rate) onRateChange(start);
+                }
+          }
         />
       )}
       <span className="pb-transport-note" role="status">

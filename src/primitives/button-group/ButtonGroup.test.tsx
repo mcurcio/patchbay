@@ -147,6 +147,17 @@ describe("ButtonGroup", () => {
     expect(onKeyDown).toHaveBeenCalled();
   });
 
+  it("keeps a pressed button's face when it is disabled, and its outline under forced colours", () => {
+    expect(plain).toMatch(
+      /\.pb-button-group > \.pb-button\[aria-pressed="true"\]:disabled \{\s*color: var\(--pb-accent\);\s*background: var\(--pb-sunken\);/,
+    );
+    const forced = /@media \(forced-colors: active\) \{([\s\S]*)\}\s*$/.exec(plain)?.[1] ?? "";
+    expect(forced).toMatch(
+      /\.pb-button\[aria-pressed="true"\]:not\(:focus-visible\) \{\s*outline: 2px solid Highlight;/,
+    );
+    expect(forced).toMatch(/\.pb-button\[aria-pressed="true"\]:disabled \{\s*color: GrayText;/);
+  });
+
   it("rounds only the group's ends, with logical corners", () => {
     expect(plain).toMatch(/> \.pb-button \{\s*border-radius: 0;/);
     expect(plain).toMatch(/> \.pb-button:first-child \{\s*border-start-start-radius: var\(--pb-radius-control\);/);

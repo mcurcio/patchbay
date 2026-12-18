@@ -1,5 +1,6 @@
 export {
   DB_TAPER_POINTS,
+  decimalPlaces,
   placesOf,
   rangeRounded,
   rangeTravelOf,

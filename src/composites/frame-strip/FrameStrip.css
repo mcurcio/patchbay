@@ -60,8 +60,8 @@
   color: var(--pb-muted);
 }
 
-/* Forced colours: a colour frame is the data, so it keeps its own colour; a level is Highlight at its strength over
-   the track; the track is edged in the system's text colour. */
+/* Forced colours: a colour frame is the data, so it keeps its own colour; a level is the system's text colour at its
+   strength over the track (an ordinary mark: Highlight is the selection's); the track is edged in the same colour. */
 @media (forced-colors: active) {
   .pb-frame-strip-cells {
     border-color: CanvasText;
@@ -73,7 +73,7 @@
 
   .pb-frame-strip-cell[data-kind="level"] {
     forced-color-adjust: none;
-    background: Highlight;
+    background: CanvasText;
     opacity: var(--pb-frame-level);
   }
 }
